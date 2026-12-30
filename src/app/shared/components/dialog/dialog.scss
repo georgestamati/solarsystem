@@ -1,5 +1,5 @@
 .dialog {
-  width: min(480px, calc(100vw - 2 * var(--space-4)));
+  width: min(30rem, calc(100vw - 2 * var(--space-4)));
   max-height: calc(100dvh - 2 * var(--space-8));
   padding: 0;
   color: var(--color-text);
@@ -8,7 +8,7 @@
   border-radius: var(--radius-md);
 
   &--wide {
-    width: min(1100px, calc(100vw - 2 * var(--space-4)));
+    width: min(70rem, calc(100vw - 2 * var(--space-4)));
   }
 
   &::backdrop {

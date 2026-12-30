@@ -10,6 +10,11 @@
   box-sizing: border-box;
 }
 
+html {
+  // Everything is measured in rem, so it grows along on very large screens.
+  font-size: clamp(100%, 0.55vw + 0.4vh, 175%);
+}
+
 html,
 body {
   height: 100%;

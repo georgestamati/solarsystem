@@ -4,7 +4,8 @@
     @for (body of bodies(); track body.name) {
       <div class="size__body">
         <div
-          class="size__disc"
+          class="disc"
+          [class.disc--tiny]="body.size < TINY_PX"
           [style.width.px]="body.size"
           [style.height.px]="body.size"
           [style.backgroundImage]="body.name | texture"></div>

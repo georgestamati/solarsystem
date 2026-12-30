@@ -18,6 +18,8 @@ interface SearchResult {
   /** For a moon, the planet it orbits. */
   sublabel?: string;
   route: string;
+  /** The body itself, in the address of its planet. */
+  queryParams?: Record<string, string>;
 }
 
 @Component({
@@ -48,9 +50,19 @@ export class SearchDialog {
     }
 
     const moons: SearchResult[] = this.planets().flatMap(({ name, moons = [] }) =>
-      moons.map((moon) => ({ label: moon.name, sublabel: name, route: `/${name}` })),
+      moons.map((moon) => ({
+        label: moon.name,
+        sublabel: name,
+        route: `/${name}`,
+        queryParams: { moon: moon.name },
+      })),
     );
-    return [...planets, ...moons].filter(({ label }) => label.includes(query));
+    const results = [...planets, ...moons].filter(({ label }) => label.includes(query));
+    // Names that start with the text come first.
+    return [
+      ...results.filter(({ label }) => label.startsWith(query)),
+      ...results.filter(({ label }) => !label.startsWith(query)),
+    ];
   });
 
   /** Back to the first result whenever the results change. */
@@ -97,8 +109,12 @@ export class SearchDialog {
     }
   }
 
-  protected select(result: SearchResult): void {
+  protected select({ route, queryParams = {} }: SearchResult): void {
     this.isOpen.set(false);
-    void this.router.navigateByUrl(result.route);
+    void this.router.navigate([route], {
+      queryParams,
+      // Points at the same moon again
+      onSameUrlNavigation: 'reload',
+    });
   }
 }

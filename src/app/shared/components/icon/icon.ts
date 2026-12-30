@@ -25,7 +25,7 @@ export type IconName = keyof typeof ICONS;
 @Component({
   selector: 'app-icon',
   template: `
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         [attr.d]="path()"
         fill="none"
@@ -36,7 +36,15 @@ export type IconName = keyof typeof ICONS;
       />
     </svg>
   `,
-  styles: ':host { display: inline-flex; }',
+  styles: `
+    :host {
+      display: inline-flex;
+    }
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  `,
 })
 export class Icon {
   readonly name = input.required<IconName>();

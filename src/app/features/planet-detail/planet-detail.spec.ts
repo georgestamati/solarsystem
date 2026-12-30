@@ -175,6 +175,14 @@ describe('PlanetDetail', () => {
     expect(escape()).toBe(false);
   });
 
+  it('points at the moon in the address', () => {
+    document.body.append(host);
+    fixture.componentRef.setInput('moon', 'titan');
+    fixture.detectChanges();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Titan');
+    expect(host.querySelector('.moon--open strong')?.textContent).toBe('Titan');
+  });
+
   it('leaves Escape to an open dialog, and forgets the card on another planet', () => {
     const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
     host.querySelector('.moon')!.dispatchEvent(new Event('mouseenter'));

@@ -1,5 +1,5 @@
 .compare {
-  max-width: 960px;
+  max-width: 60rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
 
@@ -20,8 +20,8 @@
   }
 
   &__thumb {
-    width: 24px;
-    height: 24px;
+    width: 1.5rem;
+    height: 1.5rem;
     background-size: cover;
     border-radius: 50%;
   }
@@ -50,8 +50,6 @@
     // One unit is a pixel, or less where three planets would not fit side by side
     width: calc(var(--size) * min(1px, 0.25vw));
     aspect-ratio: 1;
-    background-size: cover;
-    border-radius: 50%;
     transition: width var(--duration-slow) ease;
   }
 

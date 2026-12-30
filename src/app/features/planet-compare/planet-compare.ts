@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { planetProfile } from '../../core/utils/profile';
-import { toScale } from '../../core/utils/scale';
+import { TINY_PX, toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
 const MAX_SIZE_PX = 96;
@@ -16,6 +16,7 @@ const MAX_SIZE_PX = 96;
 export class PlanetCompare {
   protected readonly allPlanets = inject(PlanetDataService).planets;
   protected readonly maxSelected = 3;
+  protected readonly TINY_PX = TINY_PX;
 
   /** Names, in the order in which they were picked. */
   protected readonly selected = signal<string[]>([]);

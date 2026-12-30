@@ -44,36 +44,38 @@
   </div>
 }
 
-<!-- Only extends the reach of the links inside, which work with the keyboard. -->
-<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-<div class="scene" appParallax (click)="openNearest($event)">
-  <div class="orbit-lines"></div>
-  <div class="galaxy" #galaxyRef>
-    @for (planet of planets(); track planet.name) {
-      <div class="orbit orbit--{{ planet.name }}">
-        <div class="planet-wrap">
-          <a
-            class="planet"
-            [routerLink]="['/', planet.name]"
-            [attr.aria-label]="'Open ' + (planet.name | titlecase) + ' details'"
-            (click)="audio.playClick()">
-            <span
-              class="planet__surface"
-              [style.--texture]="planet.name | texture"
-              [style.viewTransitionName]="'planet-' + planet.name"></span>
-            @if (planet.hasRings) {
-              <span class="planet__rings"></span>
-            }
-            @if (planet.name === 'earth') {
-              <span class="orbit orbit--moon">
-                <span class="planet-wrap">
-                  <span class="planet"><span class="planet__surface" [style.--texture]="moonTexture"></span></span>
+<div class="sky">
+  <!-- Only extends the reach of the links inside, which work with the keyboard. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div class="scene" appParallax (click)="openNearest($event)">
+    <div class="orbit-lines"></div>
+    <div class="galaxy" #galaxyRef>
+      @for (planet of planets(); track planet.name) {
+        <div class="orbit orbit--{{ planet.name }}">
+          <div class="planet-wrap">
+            <a
+              class="planet"
+              [routerLink]="['/', planet.name]"
+              [attr.aria-label]="'Open ' + (planet.name | titlecase) + ' details'"
+              (click)="audio.playClick()">
+              <span
+                class="planet__surface"
+                [style.--texture]="planet.name | texture"
+                [style.viewTransitionName]="'planet-' + planet.name"></span>
+              @if (planet.hasRings) {
+                <span class="planet__rings"></span>
+              }
+              @if (planet.name === 'earth') {
+                <span class="orbit orbit--moon">
+                  <span class="planet-wrap">
+                    <span class="planet"><span class="planet__surface" [style.--texture]="moonTexture"></span></span>
+                  </span>
                 </span>
-              </span>
-            }
-          </a>
+              }
+            </a>
+          </div>
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
 </div>

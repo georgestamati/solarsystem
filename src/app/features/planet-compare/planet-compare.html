@@ -23,7 +23,8 @@
       @for (planet of selectedPlanets(); track planet.name) {
         <div class="compare__size">
           <div
-            class="compare__disc"
+            class="disc compare__disc"
+            [class.disc--tiny]="relativeSize(planet) < TINY_PX"
             [style.--size]="relativeSize(planet)"
             [style.backgroundImage]="planet.name | texture"></div>
           {{ planet.name | titlecase }}

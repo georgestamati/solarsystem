@@ -32,17 +32,17 @@
   --text-display: clamp(2rem, 8vw, 4rem);
 
   // Space
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
 
   // Shape
   --radius-sm: 4px;
   --radius-md: 8px;
-  --control-size: 40px;
+  --control-size: 2.5rem;
 
   // Motion
   --duration-fast: 0.2s;
@@ -64,7 +64,7 @@
   --z-banner: 20;
 }
 
-[data-theme='light'] {
+@mixin light-theme {
   color-scheme: light;
 
   --color-bg: #e9eff7;
@@ -83,6 +83,17 @@
   --image-star-mask: none;
 }
 
+[data-theme='light'] {
+  @include light-theme;
+}
+
+// Until the app has started, unless theme.js has found a saved choice
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    @include light-theme;
+  }
+}
+
 [data-motion-paused] {
   --endless: paused;
   --duration-slow: 0s;
@@ -92,8 +103,7 @@
 
 // High contrast themes replace colours by a few of the system's. These draw shapes, and would vanish.
 @media (forced-colors: active) {
-  :root,
-  [data-theme='light'] {
+  :root:root {
     --color-orbit: CanvasText;
     --color-belt: color-mix(in srgb, CanvasText 30%, transparent);
     --image-stars: none;

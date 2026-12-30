@@ -131,8 +131,8 @@
   }
 
   &__card {
-    --width: 330px;
-    --half-height: 165px;
+    --width: 20.5rem;
+    --half-height: 10.25rem;
 
     // Next to the moon, but always inside the page
     position: absolute;
@@ -195,7 +195,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 640px;
+  max-width: 40rem;
   min-height: 0;
   padding: var(--space-6) var(--space-6) var(--space-6) 0;
 
@@ -206,7 +206,7 @@
 
   &__panel {
     flex: 0 1 auto;
-    min-height: 120px;
+    min-height: 7.5rem;
     padding: var(--space-4);
     overflow-y: auto;
 
@@ -232,7 +232,7 @@
     gap: var(--space-4);
 
     > * {
-      flex: 1 1 220px;
+      flex: 1 1 13.75rem;
     }
   }
 

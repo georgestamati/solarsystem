@@ -69,6 +69,18 @@
   }
 }
 
+// A body in a comparison of sizes
+.disc {
+  background-size: cover;
+  border-radius: 50%;
+
+  // Next to the Sun, planets are hardly larger than a pixel.
+  &--tiny {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 5px;
+  }
+}
+
 // Hidden until it is reached with the Tab key
 .skip-link {
   position: absolute;
@@ -106,7 +118,7 @@
 
 kbd {
   display: inline-block;
-  min-width: 28px;
+  min-width: 1.75rem;
   padding: 2px 6px;
   font: inherit;
   font-size: var(--text-xs);
