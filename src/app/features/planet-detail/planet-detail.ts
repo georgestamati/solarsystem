@@ -8,10 +8,12 @@ import {
   input,
   linkedSignal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter } from 'rxjs';
 import { KeyboardService } from '../../core/services/keyboard.service';
 import { PlanetDataService, type StagePosition } from '../../core/services/planet-data.service';
 import { SpeechService } from '../../core/services/speech.service';
@@ -59,6 +61,9 @@ export class PlanetDetail {
 
   /** Route param `:planetName`, bound by the router via withComponentInputBinding(). */
   readonly planetName = input.required<string>();
+
+  /** Query param `?moon=`, set by the search. */
+  readonly moon = input<string>();
 
   /** Undefined until the data has been loaded. */
   readonly planet = computed(() => this.data.getPlanet(this.planetName()));
@@ -142,7 +147,20 @@ export class PlanetDetail {
 
   private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
 
+  private readonly moonDiscs = viewChildren<ElementRef<HTMLElement>>('moonDisc');
+
   constructor() {
+    // The focus opens the card. This has to follow each navigation, which moves the focus
+    // to the page, and wait for the data.
+    const navigation = toSignal(
+      inject(Router).events.pipe(filter((event) => event instanceof NavigationEnd)),
+    );
+    afterRenderEffect(() => {
+      navigation();
+      const index = this.satellites().findIndex(({ name }) => name === this.moon());
+      this.moonDiscs()[index]?.nativeElement.focus();
+    });
+
     // The panel element is reused, so new content would keep the old scroll position.
     afterRenderEffect(() => {
       this.planet();

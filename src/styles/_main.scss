@@ -10,6 +10,12 @@
   box-sizing: border-box;
 }
 
+html {
+  // Everything is measured in rem, so it grows along on very large screens.
+  // The fixed half keeps browser zoom working, which makes the viewport smaller.
+  font-size: clamp(100%, 50% + min(0.5vw, 0.92vh), 200%);
+}
+
 html,
 body {
   height: 100%;

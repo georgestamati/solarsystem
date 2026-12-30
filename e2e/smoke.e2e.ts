@@ -21,7 +21,17 @@ test('finds a moon with the keyboard', async ({ page }) => {
   await page.keyboard.press('Control+K');
   await page.getByRole('combobox').fill('titan');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/saturn');
+  await expect(page).toHaveURL('/saturn?moon=titan');
+  await expect(page.getByRole('tooltip', { name: 'Titan' })).toBeVisible();
+
+  // Finding the same moon again points at it again.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip', { name: 'Titan' })).toBeHidden();
+  await page.keyboard.press('Control+K');
+  await page.getByRole('combobox').fill('titan');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('tooltip', { name: 'Titan' })).toBeVisible();
+
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL('/uranus');
 });

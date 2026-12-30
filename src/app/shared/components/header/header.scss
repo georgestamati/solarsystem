@@ -18,6 +18,19 @@
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
+
+    // Fades out at the sides where there is more to scroll to
+    @supports (animation-timeline: scroll()) {
+      mask: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-start),
+        #000 calc(100% - var(--fade-end)),
+        transparent
+      );
+      animation: fade-sides linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 
   &__link {
@@ -60,12 +73,29 @@
     flex-shrink: 0;
   }
 
-  @media (max-width: $bp-lg) {
+  // A phone on its side has no height to spare for two rows.
+  @media (max-width: $bp-lg) and ((min-height: $bp-short) or (max-width: $bp-sm)) {
     flex-direction: column-reverse;
     align-items: stretch;
 
     &__actions {
       justify-content: flex-end;
     }
+  }
+}
+
+@keyframes fade-sides {
+  from {
+    --fade-start: 0px;
+    --fade-end: 2rem;
+  }
+  5%,
+  95% {
+    --fade-start: 2rem;
+    --fade-end: 2rem;
+  }
+  to {
+    --fade-start: 2rem;
+    --fade-end: 0px;
   }
 }

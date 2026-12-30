@@ -55,10 +55,13 @@ describe('Header', () => {
   });
 
   it('marks the current page', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockClear();
     await TestBed.inject(Router).navigateByUrl('/mars');
     await fixture.whenStable();
     const current = host.querySelectorAll('[aria-current="page"]');
     expect([...current].map((link) => link.textContent.trim())).toEqual(['Mars']);
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(current[0]);
   });
 
   it('opens search and help', () => {

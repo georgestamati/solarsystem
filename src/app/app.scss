@@ -6,7 +6,8 @@
   // Lets wide children scroll inside the page instead of widening it
   grid-template-columns: minmax(0, 1fr);
   height: 100dvh;
-  overflow: hidden;
+  // Unlike "hidden", this also keeps scrollIntoView() and focus() from moving the page.
+  overflow: clip;
   background: var(--color-bg) var(--image-stars) center / cover no-repeat;
 
   // Dark blotches drifting over the stars make them twinkle.

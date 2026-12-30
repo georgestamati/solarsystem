@@ -69,6 +69,21 @@
   }
 }
 
+// A body in a comparison of sizes
+.disc {
+  // --size is in pixels at the usual text size, or less where a page has no room.
+  width: calc(var(--size) * var(--disc-unit, 0.0625rem));
+  aspect-ratio: 1;
+  background-size: cover;
+  border-radius: 50%;
+
+  // Next to the Sun, planets are hardly larger than a pixel.
+  &--tiny {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 5px;
+  }
+}
+
 // Hidden until it is reached with the Tab key
 .skip-link {
   position: absolute;
@@ -78,7 +93,7 @@
   background: var(--color-bg);
 
   &:not(:focus) {
-    transform: translateY(-100%);
+    transform: translateY(-110%); // rounding would leave a line at 100%
   }
 }
 
@@ -106,7 +121,7 @@
 
 kbd {
   display: inline-block;
-  min-width: 28px;
+  min-width: 1.75rem;
   padding: 2px 6px;
   font: inherit;
   font-size: var(--text-xs);

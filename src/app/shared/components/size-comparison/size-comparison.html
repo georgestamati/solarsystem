@@ -4,9 +4,9 @@
     @for (body of bodies(); track body.name) {
       <div class="size__body">
         <div
-          class="size__disc"
-          [style.width.px]="body.size"
-          [style.height.px]="body.size"
+          class="disc"
+          [class.disc--tiny]="body.size < TINY_PX"
+          [style.--size]="body.size"
           [style.backgroundImage]="body.name | texture"></div>
         {{ body.name | titlecase }}
       </div>

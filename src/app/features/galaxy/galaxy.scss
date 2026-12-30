@@ -1,11 +1,16 @@
+@use '../../../styles/variables' as *;
 @use 'scene';
 
 :host {
-  display: block;
   position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   height: 100%;
+}
+
+.sky {
   container-type: size;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .speed-control {
@@ -31,5 +36,17 @@
     width: 100%;
     accent-color: var(--color-accent);
     cursor: pointer;
+  }
+
+  // On a phone on its side the panel would cover the planets, so it becomes a bar below them.
+  @media (max-height: $bp-short) and (min-width: $bp-sm) {
+    position: static;
+    grid-row: 2;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-1) var(--space-4);
+    border-width: 1px 0 0;
+    border-radius: 0;
   }
 }

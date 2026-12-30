@@ -25,16 +25,16 @@ describe('SearchDialog', () => {
   let fixture: ComponentFixture<SearchDialog>;
   let host: HTMLElement;
   const searchOpen = signal(false);
-  const navigateByUrl = vi.fn().mockResolvedValue(true);
+  const navigate = vi.fn().mockResolvedValue(true);
 
   beforeEach(() => {
-    navigateByUrl.mockClear();
+    navigate.mockClear();
     searchOpen.set(true);
     TestBed.configureTestingModule({
       providers: [
         providePlanets(PLANETS),
         { provide: KeyboardService, useValue: { searchOpen } },
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: { navigate } },
       ],
     });
     fixture = TestBed.createComponent(SearchDialog);
@@ -72,6 +72,11 @@ describe('SearchDialog', () => {
     expect(results()).toEqual(['Phobos Moon of Mars']);
   });
 
+  it('puts names that start with the text first', () => {
+    type('i');
+    expect(results()).toEqual(['Io Moon of Jupiter', 'Jupiter', 'Deimos Moon of Mars']);
+  });
+
   it('says so when nothing matches', () => {
     type('pluto');
     expect(results()).toEqual([]);
@@ -80,7 +85,7 @@ describe('SearchDialog', () => {
 
     press('ArrowDown');
     press('Enter');
-    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('moves through the results with the arrow keys, wrapping around', () => {
@@ -125,7 +130,10 @@ describe('SearchDialog', () => {
   it('opens the active result on Enter and closes', () => {
     type('io');
     press('Enter');
-    expect(navigateByUrl).toHaveBeenCalledWith('/jupiter');
+    expect(navigate).toHaveBeenCalledWith(['/jupiter'], {
+      queryParams: { moon: 'io' },
+      onSameUrlNavigation: 'reload',
+    });
     expect(searchOpen()).toBe(false);
   });
 
@@ -142,7 +150,7 @@ describe('SearchDialog', () => {
     fixture.detectChanges();
     expect(active()).toBe(option);
     option.click();
-    expect(navigateByUrl).toHaveBeenCalledWith('/mars');
+    expect(navigate).toHaveBeenCalledWith(['/mars'], expect.objectContaining({ queryParams: {} }));
   });
 
   it('starts empty each time it opens', () => {

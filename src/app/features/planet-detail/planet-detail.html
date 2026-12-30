@@ -32,6 +32,7 @@
               (focusout)="leaveMoon(moon.name)">
               @if (moon.hasPage) {
                 <a
+                  #moonDisc
                   class="moon__disc"
                   [routerLink]="['/', moon.name]"
                   [style.backgroundImage]="cssUrl(moon.texture)"
@@ -39,6 +40,7 @@
                   [attr.aria-describedby]="'moon-' + moon.name"></a>
               } @else {
                 <button
+                  #moonDisc
                   class="moon__disc"
                   type="button"
                   [style.backgroundImage]="cssUrl(moon.texture)"

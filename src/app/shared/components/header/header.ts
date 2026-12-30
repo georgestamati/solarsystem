@@ -38,4 +38,9 @@ export class Header {
   protected readonly fullscreenLabel = computed(() =>
     this.fullscreen.isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen',
   );
+
+  /** On phones the links do not all fit. */
+  protected reveal(link: HTMLElement): void {
+    link.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }

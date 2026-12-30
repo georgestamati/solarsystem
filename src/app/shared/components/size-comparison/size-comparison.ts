@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
-import { EARTH_DIAMETER_KM, toScale } from '../../../core/utils/scale';
+import { EARTH_DIAMETER_KM, TINY_PX, toScale } from '../../../core/utils/scale';
 import { TexturePipe } from '../../pipes/texture-pipe';
 
 const MAX_SIZE_PX = 96;
@@ -14,6 +14,8 @@ const MAX_SIZE_PX = 96;
 export class SizeComparison {
   readonly planetName = input.required<string>();
   readonly diameterKm = input.required<number>();
+
+  protected readonly TINY_PX = TINY_PX;
 
   protected readonly bodies = computed(() => {
     const largest = Math.max(this.diameterKm(), EARTH_DIAMETER_KM);
