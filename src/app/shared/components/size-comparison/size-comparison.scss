@@ -4,6 +4,10 @@
   font-size: var(--text-sm);
   text-align: center;
 
+  &__card {
+    height: 100%;
+  }
+
   &__title,
   &__diameter {
     color: var(--color-text-muted);

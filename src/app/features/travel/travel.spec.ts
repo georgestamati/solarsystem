@@ -35,8 +35,12 @@ describe('Travel', () => {
       ['Sun', '170.7 years'],
     ]);
 
-    [...host.querySelectorAll('button')].at(-1)!.click();
-    fixture.detectChanges();
+    // The second time changes nothing.
+    for (let i = 0; i < 2; i++) {
+      [...host.querySelectorAll('button')].at(-1)!.click();
+      fixture.detectChanges();
+      expect(host.querySelector('[aria-selected=true]')?.textContent.trim()).toBe('Light');
+    }
     expect(host.querySelector('[role=status]')?.textContent).toBe('Light: 1,079,251,200 km/h');
     expect(times()).toEqual([
       ['Moon', '1.3 seconds'],

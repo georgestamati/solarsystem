@@ -250,6 +250,7 @@ $sideways: '(max-height: #{$short - 0.02px}) and (min-width: #{$bp-sm + 0.02px})
   }
 
   &__panel {
+    display: block;
     flex: 0 1 auto;
     min-height: 7.5rem;
 
@@ -287,9 +288,7 @@ $sideways: '(max-height: #{$short - 0.02px}) and (min-width: #{$bp-sm + 0.02px})
 }
 
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 // The text on its own, all of it

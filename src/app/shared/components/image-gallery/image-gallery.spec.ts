@@ -3,7 +3,6 @@ import { ImageGallery } from './image-gallery';
 
 describe('ImageGallery', () => {
   let fixture: ComponentFixture<ImageGallery>;
-  let host: HTMLElement;
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ImageGallery);
@@ -15,22 +14,24 @@ describe('ImageGallery', () => {
     ]);
     fixture.componentRef.setInput('open', true);
     fixture.detectChanges();
-    host = fixture.nativeElement as HTMLElement;
   });
 
+  const dialog = () => document.querySelector<HTMLElement>('mat-dialog-container');
   const shown = () => {
     fixture.detectChanges();
-    return host.querySelector('img')?.alt;
+    return dialog()?.querySelector('img')?.alt;
   };
   const click = (label: string) => {
-    host.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click();
+    dialog()!.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click();
   };
   const press = (key: string) =>
-    host.querySelector('img')!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    dialog()!
+      .querySelector('img')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
   it('starts with the first image', () => {
     expect(shown()).toBe('Mars');
-    expect(host.querySelector('figcaption')?.textContent).toContain('1 of 3');
+    expect(dialog()!.querySelector('figcaption')?.textContent).toContain('1 of 3');
   });
 
   it('steps through the images with the buttons, wrapping around', () => {
@@ -51,9 +52,9 @@ describe('ImageGallery', () => {
   it('says that an image is loading, and when it could not be loaded', () => {
     const status = () => {
       fixture.detectChanges();
-      return host.querySelector('[role=status]')!.textContent.trim();
+      return dialog()!.querySelector('[role=status]')!.textContent.trim();
     };
-    const image = () => host.querySelector('img')!;
+    const image = () => dialog()!.querySelector('img')!;
     expect(status()).toBe('Loading…');
     image().dispatchEvent(new Event('load'));
     expect(status()).toBe('');
@@ -66,10 +67,11 @@ describe('ImageGallery', () => {
     expect(status()).toContain('could not be loaded');
   });
 
-  it('closes, and starts over when it is opened again', () => {
+  it('closes, and starts over when it is opened again', async () => {
     click('Next image');
     click('Close gallery');
-    expect(shown()).toBeUndefined();
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(dialog()).toBeNull());
     fixture.componentInstance.open.set(true);
     expect(shown()).toBe('Mars');
   });

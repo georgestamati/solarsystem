@@ -13,6 +13,7 @@ import {
 import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
+import { provideIcons } from './core/icons/icons';
 import { routes } from './app.routes';
 import { PageMetaStrategy } from './core/services/page-meta-strategy';
 import { PageTransitionService } from './core/services/page-transition.service';
@@ -32,6 +33,7 @@ export const appConfig: ApplicationConfig = {
           inject(PageTransitionService).start(transition),
       }),
     ),
+    provideIcons(),
     { provide: TitleStrategy, useExisting: PageMetaStrategy },
     provideHttpClient(withInterceptors([retryInterceptor])),
     // The options class is abstract and only describes this object, so there is nothing to instantiate.

@@ -1,32 +1,33 @@
 @if (facts().length > 0) {
-  <section
-    class="facts-carousel panel"
-    aria-label="Did you know?"
-    aria-roledescription="carousel"
-    (mouseenter)="isHovered.set(true)"
-    (mouseleave)="isHovered.set(false)"
-    (focusin)="onFocus($event)"
-    (focusout)="isFocused.set(false)">
-    <h2 class="facts-carousel__label">Did you know?</h2>
-    <!-- Announced when the user changes it, but not when it rotates by itself. -->
-    <p class="facts-carousel__text" [attr.aria-live]="isRotating() ? 'off' : 'polite'">{{ facts()[index()] }}</p>
-    @if (facts().length > 1) {
-      <div class="facts-carousel__controls">
-        <button
-          class="btn btn--icon"
-          type="button"
-          [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
-          (click)="togglePlaying()">
-          <app-icon [name]="isPlaying() ? 'pause' : 'play'" />
-        </button>
-        <button class="btn btn--icon" type="button" aria-label="Previous fact" (click)="step(-1)">
-          <app-icon name="previous" />
-        </button>
-        <span class="facts-carousel__position">{{ index() + 1 }} of {{ facts().length }}</span>
-        <button class="btn btn--icon" type="button" aria-label="Next fact" (click)="step(1)">
-          <app-icon name="next" />
-        </button>
-      </div>
-    }
-  </section>
+  <mat-card appearance="outlined" class="facts-carousel__card"
+    ><section
+      class="facts-carousel"
+      aria-label="Did you know?"
+      aria-roledescription="carousel"
+      (mouseenter)="isHovered.set(true)"
+      (mouseleave)="isHovered.set(false)"
+      (focusin)="onFocus($event)"
+      (focusout)="isFocused.set(false)">
+      <h2 class="facts-carousel__label">Did you know?</h2>
+      <!-- Announced when the user changes it, but not when it rotates by itself. -->
+      <p class="facts-carousel__text" [attr.aria-live]="isRotating() ? 'off' : 'polite'">{{ facts()[index()] }}</p>
+      @if (facts().length > 1) {
+        <div class="facts-carousel__controls">
+          <button
+            matIconButton
+            type="button"
+            [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
+            (click)="togglePlaying()">
+            <mat-icon [svgIcon]="isPlaying() ? 'pause' : 'play_arrow'" />
+          </button>
+          <button matIconButton type="button" aria-label="Previous fact" (click)="step(-1)">
+            <mat-icon svgIcon="chevron_left" />
+          </button>
+          <span class="facts-carousel__position">{{ index() + 1 }} of {{ facts().length }}</span>
+          <button matIconButton type="button" aria-label="Next fact" (click)="step(1)">
+            <mat-icon svgIcon="chevron_right" />
+          </button>
+        </div>
+      }</section
+  ></mat-card>
 }

@@ -56,11 +56,22 @@ describe('Missions', () => {
     expect(location.path()).toBe('/missions');
   });
 
+  it('keeps one destination selected when that one is pressed again', () => {
+    const selected = () =>
+      [...host.querySelectorAll('[aria-selected=true]')].map((chip) => chip.textContent.trim());
+    press('All');
+    expect(selected()).toEqual(['All']);
+    press('Uranus');
+    press('Uranus');
+    expect(selected()).toEqual(['Uranus']);
+    expect(names()).toEqual(['Voyager 2']);
+  });
+
   it('takes the planet from the address, if there is such a planet', () => {
     fixture.componentRef.setInput('body', 'earth');
     fixture.detectChanges();
     expect(names()).toEqual(['Apollo 11', 'Chang’e 4']);
-    expect(host.querySelector('[aria-pressed=true]')?.textContent.trim()).toBe('Moon');
+    expect(host.querySelector('[aria-selected=true]')?.textContent.trim()).toBe('Moon');
     expect(host.querySelector<HTMLElement>('.missions__disc')?.style.backgroundImage).toContain(
       'moon',
     );

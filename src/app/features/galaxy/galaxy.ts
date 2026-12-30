@@ -12,6 +12,12 @@ import {
 } from '@angular/core';
 import { Location, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { AudioService } from '../../core/services/audio.service';
 import { MotionService } from '../../core/services/motion.service';
 import {
@@ -26,6 +32,7 @@ import { DAYS_PER_YEAR } from '../../core/utils/profile';
 import { onRevisit } from '../../core/utils/revisit';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { Parallax } from '../../shared/directives/parallax';
+import { Invalid } from '../../shared/directives/invalid';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
 export type Speed = 'still' | 'day' | 'month' | 'year';
@@ -55,7 +62,22 @@ const TOUCH_RADIUS_PX = 22;
 
 @Component({
   selector: 'app-galaxy',
-  imports: [Parallax, RouterLink, TexturePipe, TitleCasePipe],
+  imports: [
+    Invalid,
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatError,
+    MatFormField,
+    MatIcon,
+    MatIconButton,
+    MatInput,
+    MatLabel,
+    MatTooltip,
+    Parallax,
+    RouterLink,
+    TexturePipe,
+    TitleCasePipe,
+  ],
   templateUrl: './galaxy.html',
   styleUrl: './galaxy.scss',
 })

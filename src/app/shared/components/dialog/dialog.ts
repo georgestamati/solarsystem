@@ -1,73 +1,75 @@
 import {
   afterRenderEffect,
   Component,
-  type ElementRef,
   inject,
   input,
   model,
+  output,
+  type TemplateRef,
+  untracked,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { PageTransitionService } from '../../../core/services/page-transition.service';
 
+/** Not in every browser, and not yet among the types of TypeScript. */
+declare const CloseWatcher: (new () => EventTarget & { destroy(): void }) | undefined;
+
 /**
- * Modal window on top of the native `<dialog>`, which traps focus, closes on Escape
- * and returns focus to the opener. A click on the backdrop closes it too.
+ * Modal window whose content stays in the template of its owner. Material traps the focus,
+ * closes it on Escape or a click outside, and returns the focus to the opener.
  */
 @Component({
   selector: 'app-dialog',
-  template: `
-    <!-- Keyboard users close the dialog with Escape, which the browser handles. -->
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-    <dialog
-      #dialog
-      class="dialog"
-      [class.dialog--wide]="wide()"
-      [attr.aria-label]="label()"
-      (pointerdown)="pressedBackdrop = isBackdrop($event)"
-      (click)="onClick($event)"
-      (close)="open.set(false)"
-    >
-      <div class="dialog__body"><ng-content /></div>
-    </dialog>
-  `,
-  styleUrl: './dialog.scss',
+  template: `<ng-template #content><ng-content /></ng-template>`,
 })
 export class Dialog {
   readonly label = input.required<string>();
   readonly open = model(false);
   readonly wide = input(false);
+  /** Keys that are pressed anywhere while the dialog is open. */
+  readonly keyPressed = output<KeyboardEvent>();
 
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly content = viewChild.required<TemplateRef<unknown>>('content');
 
   constructor() {
+    const dialogs = inject(MatDialog);
     const pageTransition = inject(PageTransitionService);
+    const viewContainerRef = inject(ViewContainerRef);
 
-    // After render, so that the content exists when the browser looks for what to focus.
+    // After render, so that the content exists when Material looks for what to focus.
     afterRenderEffect({
-      write: () => {
-        const dialog = this.dialog().nativeElement;
-        if (this.open() && !dialog.open) {
-          // It would hide the dialog until it ends.
-          pageTransition.skip();
-          dialog.showModal();
-        } else if (!this.open() && dialog.open) {
-          dialog.close();
+      mixedReadWrite: (onCleanup) => {
+        if (!this.open()) {
+          return;
         }
+        // It would hide the dialog until it ends.
+        pageTransition.skip();
+        const dialog = untracked(() =>
+          dialogs.open(this.content(), {
+            viewContainerRef,
+            ariaLabel: this.label(),
+            backdropClass: 'dialog-backdrop',
+            width: this.wide() ? '70rem' : '30rem',
+            maxWidth: 'calc(100vw - 2rem)',
+            maxHeight: 'calc(100dvh - 2rem)',
+            // At once, for those who start to type
+            delayFocusTrap: false,
+            exitAnimationDuration: 0,
+          }),
+        );
+        const closed = dialog.beforeClosed().subscribe(() => this.open.set(false));
+        dialog.keydownEvents().subscribe((event) => this.keyPressed.emit(event));
+        // The back button of a phone closes the dialog too, instead of leaving the page.
+        const watcher = typeof CloseWatcher === 'undefined' ? undefined : new CloseWatcher();
+        watcher?.addEventListener('close', () => dialog.close());
+        onCleanup(() => {
+          closed.unsubscribe();
+          watcher?.destroy();
+          dialog.close();
+        });
       },
     });
-  }
-
-  /** A click also counts as one on the dialog when text is dragged out of it. */
-  protected pressedBackdrop = false;
-
-  protected onClick(event: MouseEvent): void {
-    if (this.pressedBackdrop && this.isBackdrop(event)) {
-      this.open.set(false);
-    }
-  }
-
-  /** The body covers the whole dialog, so only the backdrop targets the element itself. */
-  protected isBackdrop(event: Event): boolean {
-    return event.target === this.dialog().nativeElement;
   }
 }

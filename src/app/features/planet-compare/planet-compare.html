@@ -2,20 +2,21 @@
   <h1 class="page-title">Compare planets</h1>
   <p class="page-intro compare__hint">Select up to {{ maxSelected }} to compare.</p>
 
-  <div class="compare__selector" role="group" aria-label="Planets to compare">
+  <mat-chip-listbox class="compare__selector" multiple aria-label="Planets to compare">
     @for (planet of allPlanets(); track planet.name) {
-      <button
-        class="btn btn--quiet"
-        type="button"
-        [class.btn--active]="isSelected(planet.name)"
+      <mat-chip-option
+        [selected]="isSelected(planet.name)"
         [disabled]="!isSelected(planet.name) && selected().length >= maxSelected"
-        [attr.aria-pressed]="isSelected(planet.name)"
-        (click)="toggle(planet.name)">
-        <span class="compare__thumb" [style.backgroundImage]="planet.name | texture"></span>
+        (selectionChange)="$event.isUserInput && toggle(planet.name)">
+        <span
+          matChipAvatar
+          aria-hidden="true"
+          class="compare__thumb"
+          [style.backgroundImage]="planet.name | texture"></span>
         {{ planet.name | titlecase }}
-      </button>
+      </mat-chip-option>
     }
-  </div>
+  </mat-chip-listbox>
 
   @if (selectedPlanets().length > 0) {
     <h2 class="compare__subtitle">Size, to scale</h2>

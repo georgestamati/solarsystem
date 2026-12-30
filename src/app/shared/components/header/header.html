@@ -14,72 +14,73 @@
 
   <div class="header__actions">
     <button
-      class="btn btn--icon"
+      matIconButton
       type="button"
       aria-label="Search"
-      title="Search (Ctrl+K)"
+      matTooltip="Search (Ctrl+K)"
       (click)="keyboard.searchOpen.set(true)">
-      <app-icon name="search" />
+      <mat-icon svgIcon="search" />
     </button>
     <button
-      class="btn btn--icon"
+      matIconButton
       type="button"
       [attr.aria-label]="themeLabel()"
-      [title]="themeLabel()"
+      [matTooltip]="themeLabel()"
       (click)="theme.toggle()">
-      <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+      <mat-icon [svgIcon]="theme.theme() === 'dark' ? 'light_mode' : 'dark_mode'" />
     </button>
     @if (!motion.isReducedBySystem()) {
       <button
-        class="btn btn--icon header__motion"
+        matIconButton
+        class="header__motion"
         type="button"
         [attr.aria-label]="motionLabel()"
-        [title]="motionLabel()"
+        [matTooltip]="motionLabel()"
         (click)="motion.togglePaused()">
-        <app-icon [name]="motion.isPaused() ? 'play' : 'pause'" />
+        <mat-icon [svgIcon]="motion.isPaused() ? 'play_arrow' : 'pause'" />
       </button>
     }
     @if (voice.isSupported) {
       <button
-        class="btn btn--icon"
+        matIconButton
         type="button"
         aria-label="Voice commands"
-        [class.btn--active]="voice.isListening()"
+        [class.header__voice--on]="voice.isListening()"
         [attr.aria-pressed]="voice.isListening()"
-        [title]="
+        [matTooltip]="
           voice.isListening()
             ? 'Listening. Say a planet, “profile”, “gallery” or “back”.'
             : 'Turn on voice commands (uses the microphone)'
         "
         (click)="voice.toggle()">
-        <app-icon name="mic" />
+        <mat-icon svgIcon="mic" />
       </button>
     }
     <button
-      class="btn btn--icon"
+      matIconButton
       type="button"
       [attr.aria-label]="soundLabel()"
-      [title]="soundLabel()"
+      [matTooltip]="soundLabel()"
       (click)="audio.toggleMute()">
-      <app-icon [name]="audio.isMuted() ? 'volume-off' : 'volume-on'" />
+      <mat-icon [svgIcon]="audio.isMuted() ? 'volume_off' : 'volume_up'" />
     </button>
     @if (fullscreen.isSupported) {
       <button
-        class="btn btn--icon"
+        matIconButton
         type="button"
         [attr.aria-label]="fullscreenLabel()"
-        [title]="fullscreenLabel() + (keyboard.singleKeysEnabled() ? ' (F)' : '')"
+        [matTooltip]="fullscreenLabel() + (keyboard.singleKeysEnabled() ? ' (F)' : '')"
         (click)="fullscreen.toggle()">
-        <app-icon [name]="fullscreen.isFullscreen() ? 'shrink' : 'expand'" />
+        <mat-icon [svgIcon]="fullscreen.isFullscreen() ? 'fullscreen_exit' : 'fullscreen'" />
       </button>
     }
     <button
-      class="btn btn--icon"
+      matIconButton
       type="button"
       aria-label="Keyboard shortcuts"
-      [title]="'Keyboard shortcuts' + (keyboard.singleKeysEnabled() ? ' (?)' : '')"
+      [matTooltip]="'Keyboard shortcuts' + (keyboard.singleKeysEnabled() ? ' (?)' : '')"
       (click)="keyboard.helpOpen.set(true)">
-      <app-icon name="help" />
+      <mat-icon svgIcon="help" />
     </button>
   </div>
 </header>

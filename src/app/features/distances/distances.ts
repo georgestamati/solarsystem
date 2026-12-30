@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MotionService } from '../../core/services/motion.service';
 import { isStar, PlanetDataService } from '../../core/services/planet-data.service';
 import { lightHours } from '../../core/utils/light';
@@ -38,7 +40,7 @@ interface Stop {
 /** The solar system to scale, from the top to the bottom of a very long page. */
 @Component({
   selector: 'app-distances',
-  imports: [DecimalPipe, RouterLink, TitleCasePipe],
+  imports: [DecimalPipe, MatButton, MatIcon, RouterLink, TitleCasePipe],
   templateUrl: './distances.html',
   styleUrl: './distances.scss',
 })

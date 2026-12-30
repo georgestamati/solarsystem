@@ -9,8 +9,12 @@ import {
 } from '@angular/core';
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatCard } from '@angular/material/card';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { isStar, type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { parseDateValue, toDateValue } from '../../core/utils/dates';
+import { Invalid } from '../../shared/directives/invalid';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
 const MIN_BIRTH_DATE = '1900-01-01';
@@ -30,7 +34,19 @@ interface Birthdays {
 /** What someone would weigh and how old they would be on each planet. */
 @Component({
   selector: 'app-you',
-  imports: [DatePipe, DecimalPipe, RouterLink, TexturePipe, TitleCasePipe],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    Invalid,
+    MatCard,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    RouterLink,
+    TexturePipe,
+    TitleCasePipe,
+  ],
   templateUrl: './you.html',
   styleUrl: './you.scss',
   host: {

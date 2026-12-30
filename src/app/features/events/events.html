@@ -6,18 +6,20 @@
   </p>
   <ol class="events">
     @for (event of events; track $index) {
-      <li class="events__event panel">
-        <span class="events__disc" [style.backgroundImage]="event.planet | texture"></span>
-        <div class="events__body">
-          <time class="events__date" [attr.datetime]="event.day">{{ event.time | date: 'd MMMM y' : 'UTC' }}</time>
-          <h2 class="events__name">{{ event.planet | titlecase }} {{ event.kind }}</h2>
-          <p>{{ event.text }}</p>
-          <a routerLink="/galaxy" [queryParams]="{ date: event.day }"
-            >See it in the galaxy<span class="visually-hidden"
-              >: {{ event.planet | titlecase }}, {{ event.day }}</span
-            ></a
-          >
-        </div>
+      <li class="events__item">
+        <mat-card appearance="outlined" class="events__event">
+          <span class="events__disc" [style.backgroundImage]="event.planet | texture"></span>
+          <div class="events__body">
+            <time class="events__date" [attr.datetime]="event.day">{{ event.time | date: 'd MMMM y' : 'UTC' }}</time>
+            <h2 class="events__name">{{ event.planet | titlecase }} {{ event.kind }}</h2>
+            <p>{{ event.text }}</p>
+            <a routerLink="/galaxy" [queryParams]="{ date: event.day }"
+              >See it in the galaxy<span class="visually-hidden"
+                >: {{ event.planet | titlecase }}, {{ event.day }}</span
+              ></a
+            >
+          </div>
+        </mat-card>
       </li>
     }
   </ol>

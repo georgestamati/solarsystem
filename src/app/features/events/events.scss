@@ -7,9 +7,12 @@
   padding: 0;
   list-style: none;
 
-  &__event {
-    display: flex;
+  &__item {
     break-inside: avoid;
+  }
+
+  &__event {
+    flex-direction: row;
     gap: var(--space-4);
     padding: var(--space-4);
   }

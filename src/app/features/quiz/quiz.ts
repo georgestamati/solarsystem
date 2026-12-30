@@ -9,9 +9,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { isStar, type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { readPreference, writePreference } from '../../core/utils/storage';
-import { Icon } from '../../shared/components/icon/icon';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 import { createQuiz, type Question } from './questions';
 
@@ -19,7 +20,7 @@ const STORAGE_KEY = 'quiz-best';
 
 @Component({
   selector: 'app-quiz',
-  imports: [Icon, TexturePipe, TitleCasePipe],
+  imports: [MatButton, MatIcon, TexturePipe, TitleCasePipe],
   templateUrl: './quiz.html',
   styleUrl: './quiz.scss',
 })

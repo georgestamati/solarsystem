@@ -2,14 +2,16 @@
   <h1 class="page-title">Discover</h1>
   <ul class="discover">
     @for (page of pages; track page.path) {
-      <li class="discover__card panel">
-        <span class="discover__disc" [style.backgroundImage]="page.planet | texture"></span>
-        <div>
-          <h2 class="discover__name">
-            <a class="discover__link" [routerLink]="['/', page.path]">{{ page.name }}</a>
-          </h2>
-          <p class="discover__text">{{ page.text }}</p>
-        </div>
+      <li>
+        <mat-card appearance="outlined" class="discover__card">
+          <span class="discover__disc" [style.backgroundImage]="page.planet | texture"></span>
+          <div>
+            <h2 class="discover__name">
+              <a class="discover__link" [routerLink]="['/', page.path]">{{ page.name }}</a>
+            </h2>
+            <p class="discover__text">{{ page.text }}</p>
+          </div>
+        </mat-card>
       </li>
     }
   </ul>

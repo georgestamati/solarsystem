@@ -61,7 +61,10 @@ describe('Distances', () => {
     scrollTo(1800);
     expect(position()).toContain('180 million km');
     expect(position()).toContain('10 minutes');
-    expect(buttons().map(({ textContent }) => textContent.trim())).toEqual(['↑ Earth', '↓ Mars']);
+    expect(buttons().map(({ textContent }) => textContent.trim())).toEqual([
+      'Previous: Earth',
+      'Next: Mars',
+    ]);
 
     scrollTo(-300);
     expect(position()).toContain('0 million km');

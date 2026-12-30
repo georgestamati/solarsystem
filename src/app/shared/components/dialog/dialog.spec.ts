@@ -1,11 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { PageTransitionService } from '../../../core/services/page-transition.service';
 import { Dialog } from './dialog';
 
 @Component({
   imports: [Dialog],
-  template: `<app-dialog label="Demo" [(open)]="open"><p>Content</p></app-dialog>`,
+  template: `<app-dialog label="Demo" [(open)]="open">Content</app-dialog>`,
 })
 class HostComponent {
   readonly open = signal(false);
@@ -13,63 +14,78 @@ class HostComponent {
 
 describe('Dialog', () => {
   let fixture: ComponentFixture<HostComponent>;
-  let dialog: HTMLDialogElement;
 
   beforeEach(() => {
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
-    dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog')!;
   });
 
-  const open = (value: boolean) => {
+  const openDialogs = () => TestBed.inject(MatDialog).openDialogs;
+  const container = () => document.querySelector('mat-dialog-container');
+  const open = async (value: boolean) => {
     fixture.componentInstance.open.set(value);
-    fixture.detectChanges();
+    await fixture.whenStable();
   };
 
-  it('is closed at first and has a name', () => {
-    expect(dialog.open).toBe(false);
-    expect(dialog.getAttribute('aria-label')).toBe('Demo');
+  it('is closed at first', () => {
+    expect(container()).toBeNull();
   });
 
-  it('follows the open state', () => {
-    const showModal = vi.spyOn(dialog, 'showModal');
-    open(true);
-    expect(showModal).toHaveBeenCalledTimes(1);
-    expect(dialog.open).toBe(true);
+  it('follows the open state', async () => {
+    await open(true);
+    expect(openDialogs()).toHaveLength(1);
+    expect(container()?.getAttribute('aria-label')).toBe('Demo');
 
-    open(false);
-    expect(dialog.open).toBe(false);
+    await open(false);
+    await vi.waitFor(() => expect(container()).toBeNull());
   });
 
-  it('ends the animation between two pages, which would cover it', () => {
+  it('has the focus at once', async () => {
+    await open(true);
+    expect(container()?.contains(document.activeElement)).toBe(true);
+  });
+
+  it('ends the animation between two pages, which would cover it', async () => {
     const skip = vi.spyOn(TestBed.inject(PageTransitionService), 'skip');
-    open(true);
+    await open(true);
     expect(skip).toHaveBeenCalledTimes(1);
   });
 
-  it('reports when the browser closes it, for example on Escape', () => {
-    open(true);
-    dialog.close();
+  it('closes on a click beside it, and can be opened again', async () => {
+    await open(true);
+    document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
     expect(fixture.componentInstance.open()).toBe(false);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(container()).toBeNull());
+    await open(true);
+    expect(container()).not.toBeNull();
   });
 
-  it('closes on a click on the backdrop, but not on the content', () => {
-    open(true);
-    const press = (element: Element) =>
-      element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    const content = dialog.querySelector('p')!;
-
-    press(content);
-    content.click();
-    expect(fixture.componentInstance.open()).toBe(true);
-
-    // Dragging from the content to the backdrop ends in a click on the dialog.
-    press(content);
-    dialog.click();
-    expect(fixture.componentInstance.open()).toBe(true);
-
-    press(dialog);
-    dialog.click();
+  it('closes with the back button of a phone', async () => {
+    let watcher: EventTarget | undefined;
+    const destroy = vi.fn();
+    vi.stubGlobal(
+      'CloseWatcher',
+      class extends EventTarget {
+        readonly destroy = destroy;
+        constructor() {
+          super();
+          // eslint-disable-next-line @typescript-eslint/no-this-alias
+          watcher = this;
+        }
+      },
+    );
+    await open(true);
+    watcher?.dispatchEvent(new Event('close'));
     expect(fixture.componentInstance.open()).toBe(false);
+    await fixture.whenStable();
+    expect(destroy).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('goes away together with its owner', async () => {
+    await open(true);
+    fixture.destroy();
+    await vi.waitFor(() => expect(container()).toBeNull());
   });
 });

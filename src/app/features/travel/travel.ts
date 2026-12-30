@@ -1,6 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import {
+  MatChipListbox,
+  MatChipOption,
+  type MatChipSelectionChange,
+} from '@angular/material/chips';
 import { isStar, PlanetDataService } from '../../core/services/planet-data.service';
 import { SPEED_OF_LIGHT } from '../../core/utils/light';
 import { formatDuration } from '../../core/utils/profile';
@@ -21,7 +26,7 @@ const VEHICLES = [
 /** How long it takes from the Earth to the other bodies. */
 @Component({
   selector: 'app-travel',
-  imports: [DecimalPipe, RouterLink, TitleCasePipe],
+  imports: [DecimalPipe, MatChipListbox, MatChipOption, RouterLink, TitleCasePipe],
   templateUrl: './travel.html',
   styleUrl: './travel.scss',
 })
@@ -54,6 +59,19 @@ export class Travel {
     }));
     return [...moons, ...others].sort((a, b) => a.distanceKm - b.distanceKm);
   });
+
+  protected onChipChange(
+    { isUserInput, selected, source }: MatChipSelectionChange,
+    vehicle: typeof CAR,
+  ): void {
+    if (isUserInput) {
+      if (selected) {
+        this.vehicle.set(vehicle);
+      } else {
+        source.select(); // One of them always is
+      }
+    }
+  }
 
   protected readonly trips = computed(() =>
     this.destinations().map((destination) => ({

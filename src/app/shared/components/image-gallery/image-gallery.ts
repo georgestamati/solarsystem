@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal, model } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { Dialog } from '../dialog/dialog';
-import { Icon } from '../icon/icon';
 
 export interface GalleryImage {
   src: string;
@@ -9,7 +10,7 @@ export interface GalleryImage {
 
 @Component({
   selector: 'app-image-gallery',
-  imports: [Dialog, Icon],
+  imports: [Dialog, MatIcon, MatIconButton],
   templateUrl: './image-gallery.html',
   styleUrl: './image-gallery.scss',
 })
@@ -30,6 +31,12 @@ export class ImageGallery {
     source: () => ({ image: this.current(), open: this.open() }),
     computation: () => 'loading',
   });
+
+  protected onKey({ key }: KeyboardEvent): void {
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      this.step(key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
 
   protected step(offset: 1 | -1): void {
     const count = this.images().length;

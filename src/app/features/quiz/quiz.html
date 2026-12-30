@@ -9,10 +9,12 @@
         <li>
           <button
             type="button"
-            class="quiz__option btn btn--quiet"
+            matButton="outlined"
+            class="quiz__option"
+            disabledInteractive
+            [disabled]="!!picked()"
             [class.quiz__option--right]="picked() && option.name === q.answer"
             [class.quiz__option--wrong]="option.name === picked() && option.name !== q.answer"
-            [attr.aria-disabled]="picked() ? true : null"
             (click)="pick(option.name)">
             <span class="quiz__disc" [style.backgroundImage]="option.name | texture"></span>
             <span class="quiz__name">
@@ -23,9 +25,9 @@
             </span>
             @if (picked()) {
               @if (option.name === q.answer) {
-                <app-icon name="check" />
+                <mat-icon svgIcon="check" />
               } @else if (option.name === picked()) {
-                <app-icon name="close" />
+                <mat-icon svgIcon="close" />
               }
             }
           </button>
@@ -40,7 +42,7 @@
         }
       </p>
       @if (picked()) {
-        <button type="button" class="btn" (click)="next()">
+        <button type="button" matButton="filled" (click)="next()">
           {{ isLast() ? 'See the result' : 'Next question' }}
         </button>
       }
@@ -48,12 +50,12 @@
   } @else if (isFinished()) {
     <h2 #heading class="quiz__question" tabindex="-1">You got {{ score() }} of {{ questions().length }} right</h2>
     <p class="page-intro quiz__intro">Your best result so far: {{ best() }} of {{ questions().length }}.</p>
-    <button type="button" class="btn" (click)="start()">Play again</button>
+    <button type="button" matButton="filled" (click)="start()">Play again</button>
   } @else {
     <p class="page-intro quiz__intro">
       Ten questions about the planets and their moons, in a different mix every time. All the answers are on the pages
       of this app.
     </p>
-    <button type="button" class="btn" [disabled]="!isReady()" (click)="start()">Start the quiz</button>
+    <button type="button" matButton="filled" [disabled]="!isReady()" (click)="start()">Start the quiz</button>
   }
 </div>

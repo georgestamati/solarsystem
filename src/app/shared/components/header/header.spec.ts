@@ -109,10 +109,13 @@ describe('Header', () => {
   });
 
   it('mentions the single character shortcuts only while they work', () => {
-    expect(button('Keyboard shortcuts').title).toContain('(?)');
+    const description = () =>
+      document.getElementById(button('Keyboard shortcuts').getAttribute('aria-describedby') ?? '')
+        ?.textContent ?? '';
+    expect(description()).toContain('(?)');
     keyboard.singleKeysEnabled.set(false);
     fixture.detectChanges();
-    expect(button('Keyboard shortcuts').title).not.toContain('(?)');
+    expect(description()).not.toContain('(?)');
   });
 
   it('hides the buttons that would do nothing', () => {

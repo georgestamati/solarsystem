@@ -28,7 +28,7 @@ for (const [url, title, text] of [
 test('the galaxy has its planets, and all the buttons their place', async ({ page }) => {
   await page.goto('/galaxy');
   await expect(page.getByRole('link', { name: /^Open .* details$/ })).toHaveCount(9);
-  await expect(page.getByRole('group', { name: 'Time per second' })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Time per second' })).toBeVisible();
   const header = page.getByRole('banner');
   for (const name of ['Pause animations', 'Voice commands', 'Enter fullscreen']) {
     await expect(header.getByRole('button', { name })).toBeVisible();
@@ -39,7 +39,7 @@ test('has no controls for motion where the system asks for less', async ({ page 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/galaxy');
   await expect(page.getByRole('button', { name: 'Pause animations' })).toBeHidden();
-  await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
+  await expect(page.getByRole('radiogroup', { name: 'Time per second' })).toBeHidden();
 });
 
 test.describe('with only the script for the preferences', () => {
@@ -52,7 +52,7 @@ test.describe('with only the script for the preferences', () => {
     );
     await page.goto('/galaxy');
     await expect(page.getByRole('button', { name: 'Pause animations' })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
+    await expect(page.getByRole('radiogroup', { name: 'Time per second' })).toBeHidden();
   });
 });
 
@@ -116,7 +116,7 @@ test.describe('on a slow connection', () => {
     });
     start();
     await expect(page.locator('[ngh]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Jupiter' }).click();
+    await page.getByRole('option', { name: 'Jupiter' }).click();
     await expect(page).toHaveURL(/jupiter/);
     await expect(page.locator('body')).not.toHaveAttribute('data-lost');
   });

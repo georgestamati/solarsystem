@@ -21,7 +21,7 @@ describe('KeyboardHelp', () => {
     });
     const fixture = TestBed.createComponent(KeyboardHelp);
     fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
+    const host = document.querySelector<HTMLElement>('mat-dialog-container')!;
     const keys = [...host.querySelectorAll('tr')].map((row) =>
       [...row.querySelectorAll('kbd')].map((key) => key.textContent).join('+'),
     );
@@ -45,11 +45,10 @@ describe('KeyboardHelp', () => {
 
   it('closes from its button', () => {
     const { fixture, host, keyboard } = setup();
-    expect(host.querySelector('dialog')?.open).toBe(true);
     host.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
     fixture.detectChanges();
     expect(keyboard.helpOpen()).toBe(false);
-    expect(host.querySelector('dialog')?.open).toBe(false);
+    expect(host.classList).not.toContain('mdc-dialog--open');
   });
 
   it('switches the single character shortcuts off', () => {

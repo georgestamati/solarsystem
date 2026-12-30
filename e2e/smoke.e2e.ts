@@ -15,6 +15,35 @@ test('leads from the welcome page to a planet', async ({ page }) => {
   await expect(page.getByRole('tabpanel')).toContainText('Red Planet');
 });
 
+test('changes tabs with the keyboard, without leaving the planet', async ({ page }) => {
+  await page.goto('/mars');
+  await expect(page.locator('[ngh]')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Profile' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const introduction = page.getByRole('tab', { name: 'Introduction' });
+  await expect(introduction).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(introduction).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Introduction' })).toContainText('Red Planet');
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Description' })).toBeFocused();
+  await page.keyboard.press('ArrowRight'); // Around to the first one
+  await expect(page.getByRole('tab', { name: 'Profile' })).toBeFocused();
+  await expect(page).toHaveURL('/mars');
+});
+
+test('sets the speed with the arrow keys', async ({ page }) => {
+  await page.goto('/galaxy?date=2000-01-01');
+  await expect(page.locator('[ngh]')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Stop' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Day' })).toBeChecked();
+  await expect(page).toHaveURL('/galaxy');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('radio', { name: 'Stop' })).toBeChecked();
+  await expect(page).toHaveURL(/date=2000/);
+});
+
 test('finds a moon with the keyboard', async ({ page }) => {
   await page.goto('/galaxy');
   // The shortcuts work once the app has started.
@@ -65,7 +94,7 @@ test('shows where the planets are on a date', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Today' }).click();
   await expect(page).toHaveURL(/date=\d{4}-\d\d-\d\d$/);
-  await page.getByRole('button', { name: 'Month' }).click();
+  await page.getByRole('radio', { name: 'Month' }).click();
   await expect(page).toHaveURL('/galaxy');
 });
 
@@ -77,10 +106,10 @@ test('lets time pass, with the date and the planets in step', async ({ page }) =
       .locator('.orbit--mars')
       .evaluate((orbit) => parseFloat(orbit.style.getPropertyValue('--angle')));
   const start = await angle();
-  await page.getByRole('button', { name: 'Year' }).click();
+  await page.getByRole('radio', { name: 'Year' }).click();
   await expect(page).toHaveURL('/galaxy');
   await expect(field).toHaveValue(/^200[1-9]/);
-  await page.getByRole('button', { name: 'Stop' }).click();
+  await page.getByRole('radio', { name: 'Stop' }).click();
 
   await expect(page).toHaveURL(/date=/);
   const day = new URL(page.url()).searchParams.get('date') ?? '';
@@ -104,9 +133,9 @@ test('lets the date be typed part by part', async ({ page }) => {
   await page.keyboard.type('1066');
   await expect(page.getByText('Pick a day from 1600 to 3000.')).toBeHidden();
   await page.keyboard.press('Shift+Tab');
-  await page.getByRole('button', { name: 'Month' }).focus();
+  await page.getByRole('radio', { name: 'Month' }).focus();
   await expect(page.getByText('Pick a day from 1600 to 3000.')).toBeVisible();
-  await page.getByRole('button', { name: 'Month' }).click();
+  await page.getByRole('radio', { name: 'Month' }).click();
   await expect(field).toHaveValue(/^20/);
   await expect(page.getByText('Pick a day from 1600 to 3000.')).toBeHidden();
 });
@@ -120,7 +149,7 @@ test('starts over with a link to the page that is open', async ({ page }) => {
   await expect(page).toHaveURL('/galaxy');
   await field.blur();
   await expect(field).toHaveValue(/^20/);
-  await expect(page.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'Month' })).toBeChecked();
 });
 
 test('leads from an event to the sky of that day', async ({ page }) => {
@@ -144,12 +173,12 @@ test('leads from a planet to its missions and back', async ({ page }) => {
   await page.getByRole('link', { name: 'Space missions' }).click();
   await expect(page).toHaveURL('/missions?body=neptune');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Voyager 2']);
-  await page.getByRole('button', { name: 'Sun' }).click();
+  await page.getByRole('option', { name: 'Sun' }).click();
   await expect(page).toHaveURL('/missions?body=sun');
   await page.getByRole('main').getByRole('link', { name: 'Sun' }).first().click();
   await expect(page.getByRole('heading', { name: 'Sun', level: 1 })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('button', { name: 'Sun' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('option', { name: 'Sun', selected: true })).toBeVisible();
 });
 
 for (const height of [340, 1920]) {
@@ -159,28 +188,28 @@ for (const height of [340, 1920]) {
     const names = ['Sun', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus'];
     const status = page.getByRole('main').getByRole('status');
     await expect(page.getByText('0 million km', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: '↑ Sun' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Previous: Sun' })).toBeDisabled();
     for (const name of [...names.slice(1), 'Neptune']) {
-      await page.getByRole('button', { name: `↓ ${name}` }).press('Enter');
+      await page.getByRole('button', { name: `Next: ${name}` }).press('Enter');
       await expect(status).toContainText(name);
       await expect(page.getByRole('heading', { name })).toBeInViewport();
     }
     // The focus stays where it is, although the button leads no further.
-    const down = page.getByRole('button', { name: '↓ Neptune' });
+    const down = page.getByRole('button', { name: 'Next: Neptune' });
     await expect(down).toBeDisabled();
     await expect(down).toBeFocused();
     for (const name of names.reverse()) {
-      await page.getByRole('button', { name: `↑ ${name}` }).press('Enter');
+      await page.getByRole('button', { name: `Previous: ${name}` }).press('Enter');
       await expect(status).toContainText(name);
     }
-    await expect(page.getByRole('button', { name: '↑ Sun' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Previous: Sun' })).toBeFocused();
   });
 }
 
 test('jumps two planets further with two quick presses', async ({ page }) => {
   await page.goto('/distances');
-  await page.getByRole('button', { name: '↓ Mercury' }).click();
-  await page.getByRole('button', { name: '↓ Venus' }).click();
+  await page.getByRole('button', { name: 'Next: Mercury' }).click();
+  await page.getByRole('button', { name: 'Next: Venus' }).click();
   await expect(page.getByRole('main').getByRole('status')).toContainText('Venus');
 });
 
@@ -195,13 +224,13 @@ test('brings the events up to date after a while', async ({ page }) => {
 
 test('compares planets', async ({ page }) => {
   await page.goto('/compare');
-  const selector = page.getByRole('group', { name: 'Planets to compare' });
+  const selector = page.getByRole('listbox', { name: 'Planets to compare' });
   const diameters = page.getByRole('row', { name: /Diameter/ });
   await expect(diameters).toContainText('6,792 km'); // Earth and Mars are an example
-  await selector.getByRole('button', { name: 'Mars' }).click();
-  await selector.getByRole('button', { name: 'Jupiter' }).click();
+  await selector.getByRole('option', { name: 'Mars' }).click();
+  await selector.getByRole('option', { name: 'Jupiter' }).click();
   await expect(diameters).toContainText('142,984 km');
-  await expect(selector.getByRole('button', { name: 'Jupiter' })).toBeFocused();
+  await expect(selector.getByRole('option', { name: 'Jupiter' })).toBeFocused();
 
   // The comparison has an address of its own.
   await expect(page).toHaveURL('/compare?planets=earth,jupiter');

@@ -2,18 +2,13 @@
   <h1 class="page-title">Travel time</h1>
   <p class="page-intro">How long would it take to get there from the Earth?</p>
 
-  <div class="travel__vehicles" role="group" aria-label="Means of travel">
+  <mat-chip-listbox class="travel__vehicles" aria-label="Means of travel">
     @for (option of vehicles; track option.name) {
-      <button
-        type="button"
-        class="btn btn--quiet"
-        [class.btn--active]="vehicle() === option"
-        [attr.aria-pressed]="vehicle() === option"
-        (click)="vehicle.set(option)">
+      <mat-chip-option [selected]="vehicle() === option" (selectionChange)="onChipChange($event, option)">
         {{ option.name }}
-      </button>
+      </mat-chip-option>
     }
-  </div>
+  </mat-chip-listbox>
   <p class="travel__speed" role="status">{{ vehicle().name }}: {{ vehicle().speed | number }} km/h</p>
 
   <div class="travel__scroller">

@@ -30,11 +30,18 @@
       <span class="distances__light">Light takes {{ light() }}</span>
     </p>
     <div class="distances__buttons">
-      <button type="button" class="btn btn--quiet" [attr.aria-disabled]="!previous()" (click)="jumpTo(previous())">
-        ↑ {{ previous()?.name ?? 'sun' | titlecase }}
+      <button
+        matButton="outlined"
+        type="button"
+        disabledInteractive
+        [disabled]="!previous()"
+        (click)="jumpTo(previous())">
+        <mat-icon svgIcon="arrow_upward" /><span class="visually-hidden">Previous: </span
+        >{{ previous()?.name ?? 'sun' | titlecase }}
       </button>
-      <button type="button" class="btn btn--quiet" [attr.aria-disabled]="!next()" (click)="jumpTo(next())">
-        ↓ {{ next()?.name ?? 'neptune' | titlecase }}
+      <button matButton="outlined" type="button" disabledInteractive [disabled]="!next()" (click)="jumpTo(next())">
+        <mat-icon svgIcon="arrow_downward" /><span class="visually-hidden">Next: </span
+        >{{ next()?.name ?? 'neptune' | titlecase }}
       </button>
     </div>
     <p class="visually-hidden" role="status">{{ arrival() }}</p>

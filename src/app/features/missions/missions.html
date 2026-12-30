@@ -2,26 +2,13 @@
   <h1 class="page-title">Space missions</h1>
   <p class="page-intro">A selection of the spacecraft that went to the Sun, the planets and their moons.</p>
 
-  <div class="missions__filter" role="group" aria-label="Destination">
-    <button
-      type="button"
-      class="btn btn--quiet"
-      [class.btn--active]="!selected()"
-      [attr.aria-pressed]="!selected()"
-      (click)="select(undefined)">
-      All
-    </button>
-    @for (body of bodies; track body) {
-      <button
-        type="button"
-        class="btn btn--quiet"
-        [class.btn--active]="selected() === body"
-        [attr.aria-pressed]="selected() === body"
-        (click)="select(body)">
-        {{ nameOf(body) | titlecase }}
-      </button>
+  <mat-chip-listbox class="missions__filter" aria-label="Destination">
+    @for (body of [undefined, ...bodies]; track body) {
+      <mat-chip-option [selected]="selected() === body" (selectionChange)="onChipChange($event, body)">
+        {{ body ? (nameOf(body) | titlecase) : 'All' }}
+      </mat-chip-option>
     }
-  </div>
+  </mat-chip-listbox>
   <p class="visually-hidden" role="status">
     {{ missions().length }} {{ missions().length === 1 ? 'mission' : 'missions' }}
   </p>
@@ -30,7 +17,7 @@
     @for (mission of missions(); track mission.name) {
       <li class="missions__mission">
         <p class="missions__year">{{ mission.launched }}</p>
-        <div class="missions__card panel">
+        <mat-card appearance="outlined" class="missions__card">
           <h2 class="missions__name">{{ mission.name }}</h2>
           <p class="missions__agency">{{ mission.agency }}</p>
           <p>{{ mission.text }}</p>
@@ -45,7 +32,7 @@
               </li>
             }
           </ul>
-        </div>
+        </mat-card>
       </li>
     }
   </ol>

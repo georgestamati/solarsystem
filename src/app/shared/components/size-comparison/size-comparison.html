@@ -1,17 +1,19 @@
-<figure class="size panel">
-  <figcaption class="size__title">Size next to Earth, to scale</figcaption>
-  <div class="size__bodies" aria-hidden="true">
-    @for (body of bodies(); track body.name) {
-      <div class="size__body">
-        <div
-          class="disc"
-          [class.disc--tiny]="body.size < TINY_PX"
-          [style.--size]="body.size"
-          [style.backgroundImage]="body.name | texture"></div>
-        {{ body.name | titlecase }}
-      </div>
-    }
-  </div>
-  <p>{{ ratio() }}</p>
-  <p class="size__diameter">Diameter: {{ diameterKm() | number }} km</p>
-</figure>
+<mat-card appearance="outlined" class="size__card"
+  ><figure class="size">
+    <figcaption class="size__title">Size next to Earth, to scale</figcaption>
+    <div class="size__bodies" aria-hidden="true">
+      @for (body of bodies(); track body.name) {
+        <div class="size__body">
+          <div
+            class="disc"
+            [class.disc--tiny]="body.size < TINY_PX"
+            [style.--size]="body.size"
+            [style.backgroundImage]="body.name | texture"></div>
+          {{ body.name | titlecase }}
+        </div>
+      }
+    </div>
+    <p>{{ ratio() }}</p>
+    <p class="size__diameter">Diameter: {{ diameterKm() | number }} km</p>
+  </figure></mat-card
+>
