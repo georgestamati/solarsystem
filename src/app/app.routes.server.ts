@@ -5,6 +5,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
   { path: 'galaxy', renderMode: RenderMode.Prerender },
   { path: 'compare', renderMode: RenderMode.Prerender },
+  { path: 'you', renderMode: RenderMode.Prerender },
+  { path: 'quiz', renderMode: RenderMode.Prerender },
   {
     path: ':planetName',
     renderMode: RenderMode.Prerender,

@@ -4,64 +4,46 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/mixins' as *;
 
-// One entry per body: orbit radius, body size and starting point on the orbit. Sizes are
-// stylised, not to scale. The tilt of the axis and the orbital period come from the data, as
-// --axis and --period. All orbits share one plane: the real inclinations are barely visible,
-// and browsers cut intersecting 3D planes into pieces.
+// One entry per body: orbit radius and body size. Sizes are stylised, not to scale. The tilt of
+// the axis, the orbital period and the starting point (as a part of the orbit) come from the
+// component, as --axis, --period and --phase. All orbits share one plane: the real inclinations
+// are barely visible, and browsers cut intersecting 3D planes into pieces.
 $bodies: (
   sun: (
     orbit: 2em,
     size: 12em,
-    top: 50%,
-    left: 50%,
   ),
   mercury: (
     orbit: 2.7em,
     size: 0.8em,
-    top: 50%,
-    left: 0,
   ),
   venus: (
     orbit: 3.2em,
     size: 1.4em,
-    top: 50%,
-    left: 100%,
   ),
   earth: (
     orbit: 4em,
     size: 1.3em,
-    top: 100%,
-    left: 50%,
   ),
   mars: (
     orbit: 5em,
     size: 0.7em,
-    top: 50%,
-    left: 100%,
   ),
   jupiter: (
     orbit: 7em,
     size: 2em,
-    top: 50%,
-    left: 0,
   ),
   saturn: (
     orbit: 9em,
     size: 1.2em,
-    top: 0,
-    left: 50%,
   ),
   uranus: (
     orbit: 11em,
     size: 0.6em,
-    top: 50%,
-    left: 100%,
   ),
   neptune: (
     orbit: 13em,
     size: 0.5em,
-    top: 100%,
-    left: 50%,
   ),
 );
 
@@ -161,13 +143,18 @@ $bodies: (
   height: 12em;
   margin: -6em 0 0 -6em;
   transform-style: preserve-3d;
-  animation: orbit var(--period) linear infinite var(--endless);
+  animation: orbit var(--period) calc(var(--period) * var(--phase) * -1) linear infinite
+    var(--endless);
 }
 
 .planet-wrap {
+  // Longitudes are counted from the right, against the clock.
   position: absolute;
+  top: 50%;
+  left: 100%;
   transform-style: preserve-3d;
-  animation: face-viewer var(--period) linear infinite var(--endless);
+  animation: face-viewer var(--period) calc(var(--period) * var(--phase) * -1) linear infinite
+    var(--endless);
 }
 
 .planet {
@@ -198,9 +185,6 @@ $bodies: (
     font-size: map.get($body, orbit);
 
     > .planet-wrap {
-      top: map.get($body, top);
-      left: map.get($body, left);
-
       > .planet {
         font-size: map.get($body, size);
 
@@ -218,6 +202,7 @@ $bodies: (
 
 .orbit--sun {
   > .planet-wrap {
+    left: 50%;
     transform: rotateX(calc(-1 * var(--tilt))); // cancels the tilt of the scene
   }
 
@@ -246,6 +231,7 @@ $bodies: (
 .orbit--moon {
   --axis: 0deg;
   --period: 1s;
+  --phase: 0;
 
   width: 1.8em;
   height: 1.8em;

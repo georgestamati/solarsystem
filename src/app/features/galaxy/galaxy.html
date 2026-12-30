@@ -1,48 +1,54 @@
 <h1 class="visually-hidden">The solar system</h1>
 
-@if (!isMotionReduced()) {
-  <div class="speed-control panel" role="group" aria-label="Orbit speed control">
-    <span class="speed-control__label">Orbit speed</span>
-    <div class="speed-control__presets">
-      <button
-        type="button"
-        class="btn btn--quiet"
-        [class.btn--active]="speedMode() === 'real'"
-        [attr.aria-pressed]="speedMode() === 'real'"
-        (click)="setSpeedMode('real')"
-        title="Real orbital proportions">
-        Real
-      </button>
-      <button
-        type="button"
-        class="btn btn--quiet"
-        [class.btn--active]="speedMode() === 'uniform'"
-        [attr.aria-pressed]="speedMode() === 'uniform'"
-        (click)="setSpeedMode('uniform')"
-        title="All planets orbit at the same speed">
-        Uniform
-      </button>
-      <button
-        type="button"
-        class="btn btn--quiet"
-        [class.btn--active]="speedMode() === 'custom'"
-        [attr.aria-pressed]="speedMode() === 'custom'"
-        (click)="setSpeedMode('custom')"
-        title="Custom speed multiplier">
-        {{ customSpeed() }}×
-      </button>
+<div class="controls panel">
+  <div class="controls__group">
+    <label class="controls__label" for="date">See the planets on a date</label>
+    <div class="controls__row">
+      <input
+        #dateField
+        id="date"
+        class="field"
+        type="date"
+        [min]="minDate"
+        [max]="maxDate"
+        [attr.aria-invalid]="isDateInvalid()"
+        [attr.aria-describedby]="isDateInvalid() ? 'date-error' : null"
+        (change)="onDateChange($event)"
+        (blur)="checkDate()" />
+      <button type="button" class="btn btn--quiet" (click)="showToday()">Today</button>
     </div>
-    <input
-      class="speed-control__slider"
-      type="range"
-      min="1"
-      max="200"
-      step="1"
-      [value]="customSpeed()"
-      (input)="onCustomSpeedChange($event)"
-      aria-label="Speed multiplier" />
+    <p id="date-error" class="controls__error" role="status">
+      {{ isDateInvalid() ? 'Pick a day from 1800 to 2050.' : '' }}
+    </p>
   </div>
-}
+  @if (!isMotionReduced()) {
+    <div class="controls__group controls__group--speed" role="group" aria-labelledby="speed-label">
+      <span id="speed-label" class="controls__label">Orbit speed</span>
+      <div class="controls__row">
+        @for (mode of speedModes; track mode.id) {
+          <button
+            type="button"
+            class="btn btn--quiet"
+            [class.btn--active]="isActive(mode.id)"
+            [attr.aria-pressed]="isActive(mode.id)"
+            [title]="mode.title"
+            (click)="setSpeedMode(mode.id)">
+            {{ mode.label ?? customSpeed() + '×' }}
+          </button>
+        }
+      </div>
+      <input
+        class="controls__slider"
+        type="range"
+        min="1"
+        max="200"
+        step="1"
+        [value]="customSpeed()"
+        (input)="onCustomSpeedChange($event)"
+        aria-label="Speed multiplier" />
+    </div>
+  }
+</div>
 
 <div class="sky">
   <!-- Only extends the reach of the links inside, which work with the keyboard. -->
@@ -51,7 +57,11 @@
     <div class="orbit-lines"></div>
     <div class="galaxy" #galaxyRef>
       @for (planet of planets(); track planet.name) {
-        <div class="orbit orbit--{{ planet.name }}" [style.--axis]="axis(planet)" [style.--period]="period(planet)">
+        <div
+          class="orbit orbit--{{ planet.name }}"
+          [style.--axis]="axis(planet)"
+          [style.--period]="period(planet)"
+          [style.--phase]="phase(planet)">
           <div class="planet-wrap">
             <a
               class="planet"

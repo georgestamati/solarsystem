@@ -1,9 +1,12 @@
+import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { MotionService } from '../../core/services/motion.service';
 import { PlanetDataService } from '../../core/services/planet-data.service';
+import { toDateValue } from '../../core/utils/dates';
+import { heliocentricLongitude } from '../../core/utils/orbits';
 import { aBody } from '../../../testing/planets';
 import { Galaxy } from './galaxy';
 
@@ -29,15 +32,18 @@ describe('Galaxy', () => {
   let host: HTMLElement;
   let stubs: ReturnType<typeof makeStubs>;
   const updatePlaybackRate = vi.fn();
+  const animation = { currentTime: 0, playbackRate: 1 };
 
   beforeEach(() => {
     updatePlaybackRate.mockReset();
     // jsdom has no Web Animations: give every orbit one animation.
     vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
-      {
+      Object.assign(animation, {
+        currentTime: 5000,
+        playbackRate: 1,
         effect: { getTiming: () => ({ duration: ORBIT_MS }) },
         updatePlaybackRate,
-      } as unknown as Animation,
+      }) as unknown as Animation,
     ]);
 
     stubs = makeStubs();
@@ -60,9 +66,11 @@ describe('Galaxy', () => {
   });
 
   const buttonLabelled = (label: string) =>
-    [...host.querySelectorAll<HTMLButtonElement>('.speed-control button')].find((button) =>
+    [...host.querySelectorAll<HTMLButtonElement>('.controls button')].find((button) =>
       button.textContent.includes(label),
     )!;
+
+  const dateField = () => host.querySelector<HTMLInputElement>('input[type=date]')!;
 
   it('renders every body as a link to its page', () => {
     const links = [...host.querySelectorAll('a.planet')];
@@ -122,7 +130,7 @@ describe('Galaxy', () => {
   });
 
   it('switches to custom mode, at exactly that speed, when the slider moves', () => {
-    const slider = host.querySelector<HTMLInputElement>('.speed-control__slider')!;
+    const slider = host.querySelector<HTMLInputElement>('.controls__slider')!;
     slider.value = '50';
     slider.dispatchEvent(new Event('input'));
     fixture.detectChanges();
@@ -170,6 +178,96 @@ describe('Galaxy', () => {
   it('has no speed control while motion is reduced', () => {
     stubs.isReduced.set(true);
     fixture.detectChanges();
-    expect(host.querySelector('.speed-control')).toBeNull();
+    expect(host.querySelector('.controls__slider')).toBeNull();
+    expect(dateField()).not.toBeNull();
+  });
+
+  describe('on a date', () => {
+    const phases = () =>
+      ['earth', 'mars'].map((name) =>
+        Number(
+          host.querySelector<HTMLElement>(`.orbit--${name}`)!.style.getPropertyValue('--phase'),
+        ),
+      );
+    const pick = (value: string) => {
+      dateField().value = value;
+      dateField().dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+
+    it('starts with the sky of today, moving', () => {
+      expect(dateField().value).toBe('');
+      expect(phases()[0]).toBeCloseTo(heliocentricLongitude('earth', new Date()) / 360, 3);
+    });
+
+    it('puts the planets in their places, holds them there, and has an address', () => {
+      const location = TestBed.inject(Location);
+      pick('2022-12-08'); // Mars and Earth on the same side of the Sun
+      const [earth = 0, mars = 1] = phases();
+      expect(Math.abs(earth - mars)).toBeLessThan(0.005);
+      expect(animation.currentTime).toBe(0);
+      expect(animation.playbackRate).toBe(0);
+      expect(buttonLabelled('Real').getAttribute('aria-pressed')).toBe('false');
+      expect(location.path()).toBe('/galaxy?date=2022-12-08');
+
+      buttonLabelled('Real').click();
+      fixture.detectChanges();
+      expect(phases()).toEqual([earth, mars]);
+      expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
+      expect(dateField().value).toBe('');
+      expect(location.path()).toBe('/galaxy');
+    });
+
+    it('shows today on demand', () => {
+      buttonLabelled('Today').click();
+      fixture.detectChanges();
+      expect(dateField().value).toBe(toDateValue(new Date()));
+      expect(animation.playbackRate).toBe(0);
+    });
+
+    it('takes the date from the address', () => {
+      fixture.componentRef.setInput('date', '1969-07-20');
+      fixture.detectChanges();
+      expect(dateField().value).toBe('1969-07-20');
+      fixture.componentRef.setInput('date', 'soon');
+      fixture.detectChanges();
+      expect(dateField().value).toBe('');
+      expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
+    });
+
+    it('moves on when the date is cleared', () => {
+      pick('2022-12-08');
+      pick('');
+      expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
+    });
+
+    it('goes back to the state of the address when its own link is used', async () => {
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/galaxy');
+      pick('2022-12-08');
+      await router.navigateByUrl('/galaxy', { onSameUrlNavigation: 'reload' });
+      fixture.detectChanges();
+      expect(dateField().value).toBe('');
+      expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
+    });
+
+    it('explains which days it can show, once the user has left the field', () => {
+      pick('1066-10-14');
+      expect(dateField().getAttribute('aria-invalid')).toBe('false');
+      dateField().dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(dateField().getAttribute('aria-invalid')).toBe('true');
+      expect(host.querySelector('#date-error')!.textContent).toContain('from 1800 to 2050');
+
+      buttonLabelled('Real').click();
+      fixture.detectChanges();
+      expect(dateField().value).toBe('');
+      expect(dateField().getAttribute('aria-invalid')).toBe('false');
+    });
+
+    it('ignores days it cannot calculate', () => {
+      pick('1066-10-14');
+      expect(animation.playbackRate).toBe(1);
+    });
   });
 });

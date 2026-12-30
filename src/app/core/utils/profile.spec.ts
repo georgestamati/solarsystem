@@ -24,12 +24,14 @@ describe('profile', () => {
       moonCount: 0,
       axialTiltDeg: 177.4,
       inclinationDeg: 3.4,
+      gravity: 8.9,
     });
     expect(planetProfile(venus)).toEqual([
       { label: 'Diameter', value: '12,104 km' },
       { label: 'Rotation period', value: '243.02 days' },
       { label: 'Distance from the Sun', value: '108,200,000 km' },
       { label: 'Orbit period', value: '224.7 days' },
+      { label: 'Gravity', value: '8.9 m/s²' },
       { label: 'Known moons', value: '0' },
       { label: 'Axial tilt', value: '177.4°' },
       { label: 'Orbit inclination', value: '3.4°' },

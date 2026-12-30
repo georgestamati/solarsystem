@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 test.use({ javaScriptEnabled: false });
 
@@ -6,6 +6,8 @@ for (const [url, title, text] of [
   ['/', 'Solar System', 'Explore'],
   ['/galaxy', 'Galaxy – Solar System', 'The solar system'],
   ['/compare', 'Compare planets – Solar System', 'Neptune'],
+  ['/you', 'You in space – Solar System', '26.4 kg'],
+  ['/quiz', 'Quiz – Solar System', 'Start the quiz'],
   ['/sun', 'Sun – Solar System', '5,500 °C'],
   ['/mars', 'Mars – Solar System', '6,792 km'],
 ] as const) {
@@ -46,5 +48,49 @@ test.describe('with only the script for the preferences', () => {
     await page.goto('/galaxy');
     await expect(page.getByRole('button', { name: 'Pause animations' })).toBeVisible();
     await expect(page.getByRole('slider')).toBeHidden();
+  });
+});
+
+test.describe('on a slow connection', () => {
+  test.use({ javaScriptEnabled: true });
+
+  /** Opens a page, and returns a function that lets the app start. */
+  const openWithoutApp = async (page: Page, url: string) => {
+    let start: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (start = resolve));
+    await page.route(/(main|chunk).*\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(url, { waitUntil: 'commit' });
+    return start;
+  };
+
+  test('the app keeps a weight that was entered before it started', async ({ page }) => {
+    const start = await openWithoutApp(page, '/you');
+    const weight = page.getByLabel('Weight on Earth');
+    await weight.fill('100');
+    start();
+    const jupiter = page.getByRole('listitem').filter({ hasText: 'Jupiter' });
+    await expect(jupiter).toContainText('235.7 kg');
+    await expect(weight).toHaveValue('100');
+  });
+
+  test('the app shows a date that was picked before it started', async ({ page }) => {
+    const start = await openWithoutApp(page, '/galaxy');
+    const date = page.getByLabel('See the planets on a date');
+    await date.fill('1969-07-20');
+    start();
+    await expect(page).toHaveURL('/galaxy?date=1969-07-20');
+    await expect(date).toHaveValue('1969-07-20');
+  });
+
+  test('the quiz can only be started once the app has', async ({ page }) => {
+    const start = await openWithoutApp(page, '/quiz');
+    const button = page.getByRole('button', { name: 'Start the quiz' });
+    await expect(button).toBeDisabled();
+    start();
+    await button.click();
+    await expect(page.getByText('Question 1 of 10')).toBeVisible();
   });
 });

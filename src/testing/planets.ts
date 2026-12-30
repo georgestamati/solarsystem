@@ -26,6 +26,7 @@ export const aBody = ({ companions, moons, ...body }: BodyFixture): Star | Plane
   ...FIGURES,
   inclinationDeg: 1,
   moonCount: 0,
+  gravity: 5,
   axialTiltDeg: 20,
   coreTemperatureC: 2000,
   surfaceTemperatureC: 1000,

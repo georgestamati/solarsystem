@@ -1,10 +1,11 @@
 @use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
 @use 'scene';
 
 :host {
   position: relative;
   display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template: minmax(12rem, 1fr) auto / minmax(0, 1fr);
   height: 100%;
 
   // The page has no height of its own on paper.
@@ -18,22 +19,33 @@
   overflow: clip;
 }
 
-.speed-control {
+.controls {
   position: absolute;
   bottom: var(--space-4);
   left: var(--space-4);
   z-index: var(--z-raised);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
   padding: var(--space-3);
 
-  // The template leaves it out as well, but only once the app has started.
-  :host-context([data-motion-paused]) & {
+  @media print {
     display: none;
   }
 
-  @media print, (prefers-reduced-motion: reduce) {
-    display: none;
+  &__group {
+    display: grid;
+    gap: var(--space-2);
+
+    // The template leaves it out as well, but only once the app has started.
+    &--speed {
+      :host-context([data-motion-paused]) & {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        display: none;
+      }
+    }
   }
 
   &__label {
@@ -41,7 +53,15 @@
     color: var(--color-text-muted);
   }
 
-  &__presets {
+  &__error {
+    font-size: var(--text-sm);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__row {
     display: flex;
     gap: var(--space-1);
   }
@@ -53,15 +73,26 @@
     cursor: pointer;
   }
 
-  // On a phone on its side the panel would cover the planets, so it becomes a bar below them.
-  @media (max-height: $bp-short) and (min-width: $bp-sm) {
+  // On a phone the panel would cover the planets, so it becomes a bar below them.
+  @media (max-width: $bp-sm), (max-height: $bp-short) {
     position: static;
     grid-row: 2;
-    grid-template-columns: auto auto 1fr;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-1) var(--space-4);
     border-width: 1px 0 0;
     border-radius: 0;
+  }
+
+  // In a single row on one that lies on its side
+  @media (max-height: $bp-short) and (min-width: $bp-sm) {
+    grid-template-columns: auto 1fr;
+    padding: var(--space-1) var(--space-4);
+
+    &__group {
+      grid-auto-flow: column;
+      align-items: center;
+    }
+
+    &__label {
+      @include visually-hidden;
+    }
   }
 }

@@ -95,6 +95,7 @@
     {
       "name": "mercury",
       "diameterKm": 4879,
+      "gravity": 3.7,
       "rotationHours": 1407.6,
       "distanceKm": 57900000,
       "orbitDays": 87.97,
@@ -123,6 +124,7 @@
     {
       "name": "venus",
       "diameterKm": 12104,
+      "gravity": 8.9,
       "rotationHours": 5832.5,
       "distanceKm": 108200000,
       "orbitDays": 224.7,
@@ -153,6 +155,7 @@
     {
       "name": "earth",
       "diameterKm": 12756,
+      "gravity": 9.8,
       "rotationHours": 23.93,
       "distanceKm": 149600000,
       "orbitDays": 365.25,
@@ -196,6 +199,7 @@
     {
       "name": "mars",
       "diameterKm": 6792,
+      "gravity": 3.7,
       "rotationHours": 24.62,
       "distanceKm": 228000000,
       "orbitDays": 686.98,
@@ -254,6 +258,7 @@
     {
       "name": "jupiter",
       "diameterKm": 142984,
+      "gravity": 23.1,
       "rotationHours": 9.93,
       "distanceKm": 778500000,
       "orbitDays": 4332.59,
@@ -337,6 +342,7 @@
     {
       "name": "saturn",
       "diameterKm": 120536,
+      "gravity": 9,
       "rotationHours": 10.66,
       "distanceKm": 1432000000,
       "orbitDays": 10759.22,
@@ -460,6 +466,7 @@
     {
       "name": "uranus",
       "diameterKm": 51118,
+      "gravity": 8.7,
       "rotationHours": 17.24,
       "distanceKm": 2867000000,
       "orbitDays": 30685.4,
@@ -563,6 +570,7 @@
     {
       "name": "neptune",
       "diameterKm": 49528,
+      "gravity": 11,
       "rotationHours": 16.11,
       "distanceKm": 4515000000,
       "orbitDays": 60189,

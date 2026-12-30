@@ -35,6 +35,18 @@ export const routes: Routes = [
       import('./features/planet-compare/planet-compare').then((m) => m.PlanetCompare),
   },
   {
+    path: 'you',
+    title: 'You in space – Solar System',
+    data: { description: 'Find out your weight and your age on the other planets.' },
+    loadComponent: () => import('./features/you/you').then((m) => m.You),
+  },
+  {
+    path: 'quiz',
+    title: 'Quiz – Solar System',
+    data: { description: 'Ten questions about the planets and their moons.' },
+    loadComponent: () => import('./features/quiz/quiz').then((m) => m.Quiz),
+  },
+  {
     path: ':planetName',
     title: planetTitle,
     resolve: { description: planetDescription },

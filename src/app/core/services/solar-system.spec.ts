@@ -51,6 +51,7 @@ describe('solar-system.json', () => {
     expectBetween(planet.diameterKm, 4_000, 150_000);
     expectBetween(planet.rotationHours, 9, 6_000);
     expectBetween(planet.axialTiltDeg, 0, 180);
+    expectBetween(planet.gravity, 3, 25);
     expectBetween(planet.inclinationDeg, 0, 8);
     expect(planet.moonCount).toBeGreaterThanOrEqual(planet.moons?.length ?? 0);
   });

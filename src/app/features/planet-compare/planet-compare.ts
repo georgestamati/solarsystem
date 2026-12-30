@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Location, TitleCasePipe } from '@angular/common';
 import { type Planet, type Star, PlanetDataService } from '../../core/services/planet-data.service';
 import { planetProfile } from '../../core/utils/profile';
+import { onRevisit } from '../../core/utils/revisit';
 import { TINY_PX, toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
@@ -24,13 +25,15 @@ export class PlanetCompare {
   protected readonly maxSelected = 3;
   protected readonly TINY_PX = TINY_PX;
 
-  /** Names, in the order in which they were picked. */
-  protected readonly selected = linkedSignal(() => {
+  private readonly requested = computed(() => {
     const names = new Set((this.planets() ?? EXAMPLE).split(','));
     return [...names]
       .filter((name) => this.allPlanets().some((planet) => planet.name === name))
       .slice(0, this.maxSelected);
   });
+
+  /** Names, in the order in which they were picked. */
+  protected readonly selected = linkedSignal(() => this.requested());
 
   protected readonly selectedPlanets = computed(() =>
     this.selected().flatMap((name) => this.allPlanets().find((p) => p.name === name) ?? []),
@@ -49,6 +52,10 @@ export class PlanetCompare {
   private readonly largestKm = computed(() =>
     Math.max(...this.selectedPlanets().map((p) => p.diameterKm)),
   );
+
+  constructor() {
+    onRevisit(() => this.selected.set(this.requested()));
+  }
 
   protected toggle(name: string): void {
     this.selected.update((names) =>

@@ -1,0 +1,59 @@
+<div class="quiz">
+  <h1 class="quiz__title">Quiz</h1>
+
+  @if (question(); as q) {
+    <p class="quiz__progress">Question {{ index() + 1 }} of {{ questions().length }} · Score {{ score() }}</p>
+    <h2 #heading class="quiz__question" tabindex="-1">{{ q.text }}</h2>
+    <ul class="quiz__options">
+      @for (option of q.options; track option.name) {
+        <li>
+          <button
+            type="button"
+            class="quiz__option btn btn--quiet"
+            [class.quiz__option--right]="picked() && option.name === q.answer"
+            [class.quiz__option--wrong]="option.name === picked() && option.name !== q.answer"
+            [attr.aria-disabled]="picked() ? true : null"
+            (click)="pick(option.name)">
+            <span class="quiz__disc" [style.backgroundImage]="option.name | texture"></span>
+            <span class="quiz__name">
+              {{ option.name | titlecase }}
+              @if (picked() && option.detail) {
+                <small class="quiz__detail">{{ option.detail }}</small>
+              }
+            </span>
+            @if (picked()) {
+              @if (option.name === q.answer) {
+                <app-icon name="check" />
+              } @else if (option.name === picked()) {
+                <app-icon name="close" />
+              }
+            }
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="quiz__footer">
+      <!-- Always there, because screen readers only announce changes. -->
+      <p role="status">
+        @if (picked()) {
+          {{ picked() === q.answer ? 'Right!' : 'Not quite. The answer is ' + (q.answer | titlecase) + '.' }}
+        }
+      </p>
+      @if (picked()) {
+        <button type="button" class="btn" (click)="next()">
+          {{ isLast() ? 'See the result' : 'Next question' }}
+        </button>
+      }
+    </div>
+  } @else if (isFinished()) {
+    <h2 #heading class="quiz__question" tabindex="-1">You got {{ score() }} of {{ questions().length }} right</h2>
+    <p class="quiz__intro">Your best result so far: {{ best() }} of {{ questions().length }}.</p>
+    <button type="button" class="btn" (click)="start()">Play again</button>
+  } @else {
+    <p class="quiz__intro">
+      Ten questions about the planets and their moons, in a different mix every time. All the answers are on the pages
+      of this app.
+    </p>
+    <button type="button" class="btn" [disabled]="!isReady()" (click)="start()">Start the quiz</button>
+  }
+</div>

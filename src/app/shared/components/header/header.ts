@@ -19,7 +19,7 @@ import { Icon } from '../icon/icon';
 })
 export class Header {
   private readonly injector = inject(Injector);
-  protected readonly pages = ['galaxy', ...PLANET_NAMES, 'compare'];
+  protected readonly pages = ['galaxy', ...PLANET_NAMES, 'compare', 'you', 'quiz'];
   protected readonly keyboard = inject(KeyboardService);
   protected readonly theme = inject(ThemeService);
   protected readonly motion = inject(MotionService);

@@ -37,6 +37,8 @@ export interface Moon extends OrbitingBody {
 export interface Planet extends OrbitingBody, Texts {
   /** All known moons, not only the ones listed in `moons`. */
   moonCount: number;
+  /** In m/s², including the effect of rotation. For gas and ice giants at the cloud tops. */
+  gravity: number;
   axialTiltDeg: number;
   hasRings?: boolean;
   moons?: Moon[];
