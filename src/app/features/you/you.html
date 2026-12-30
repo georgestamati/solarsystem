@@ -1,0 +1,69 @@
+<div class="you">
+  <h1 class="you__title">You in space</h1>
+  <p class="you__hint">Your weight and your age on the other planets. What you enter stays on this page.</p>
+
+  <form class="you__form" (submit)="$event.preventDefault()">
+    <label class="you__field">
+      Weight on Earth (kg)
+      <input
+        class="field"
+        type="number"
+        inputmode="decimal"
+        min="1"
+        step="any"
+        [max]="maxWeight"
+        [value]="weightText()"
+        [attr.aria-invalid]="!weight()"
+        [attr.aria-describedby]="weight() ? null : 'weight-error'"
+        (input)="weightText.set(valueOf($event))" />
+      @if (!weight()) {
+        <span id="weight-error" class="you__error">Enter a weight up to {{ maxWeight }} kg.</span>
+      }
+    </label>
+    <label class="you__field">
+      Date of birth
+      <input
+        class="field"
+        type="date"
+        autocomplete="bday"
+        [min]="minBirthDate"
+        [max]="maxBirthDate"
+        [value]="birthDateText()"
+        [attr.aria-invalid]="!birthDate()"
+        [attr.aria-describedby]="birthDate() ? null : 'birth-date-error'"
+        (input)="birthDateText.set(valueOf($event))" />
+      @if (!birthDate()) {
+        <span id="birth-date-error" class="you__error">Enter a day from 1900 until today.</span>
+      }
+    </label>
+  </form>
+
+  <ul class="you__planets">
+    @for (planet of results(); track planet.name) {
+      <li class="you__planet panel">
+        <span class="you__disc" [style.backgroundImage]="planet.name | texture"></span>
+        <h2 class="you__name">
+          <a [routerLink]="['/', planet.name]">{{ planet.name | titlecase }}</a>
+        </h2>
+        <dl class="you__figures">
+          <div>
+            <dt>Weight</dt>
+            <dd>{{ planet.weight ? (planet.weight | number: '1.0-1') + ' kg' : '—' }}</dd>
+          </div>
+          <div>
+            <dt>Age</dt>
+            <dd>{{ planet.age === undefined ? '—' : (planet.age | number: '1.1-1') + ' years' }}</dd>
+          </div>
+          <div>
+            <dt>Next birthday</dt>
+            <dd>{{ planet.nextBirthday ? (planet.nextBirthday | date: 'd MMM y' : 'UTC') : '—' }}</dd>
+          </div>
+        </dl>
+      </li>
+    }
+  </ul>
+  <p class="you__hint">
+    A scale made for Earth would show these weights. Jupiter, Saturn, Uranus and Neptune have no ground to stand on; the
+    figures are for the top of their clouds. A year is one orbit around the Sun.
+  </p>
+</div>

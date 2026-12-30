@@ -54,13 +54,13 @@ test.describe('on a phone', () => {
 
   test('a planet opens when a finger only just misses it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/galaxy');
+    await page.goto('/galaxy?date=2022-12-08');
     const neptune = page.getByRole('link', { name: 'Open Neptune details' });
     const box = await neptune.boundingBox();
     expect(box).not.toBeNull();
     const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
     // 15px away from the centre is far outside the visible disc.
-    await page.touchscreen.tap(x + width / 2 + 15, y + height / 2);
+    await page.touchscreen.tap(x + width / 2 - 15, y + height / 2);
     await expect(page).toHaveURL('/neptune');
   });
 });

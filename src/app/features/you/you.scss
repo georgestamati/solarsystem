@@ -1,0 +1,89 @@
+.you {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+
+  &__title {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+  }
+
+  &__hint {
+    max-width: 70ch;
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  &__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: var(--space-6) 0;
+  }
+
+  &__field {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    width: 14rem;
+    font-size: var(--text-sm);
+
+    .field {
+      width: 100%;
+
+      &[aria-invalid='true'] {
+        border-color: currentColor;
+        border-style: dashed;
+      }
+    }
+  }
+
+  &__planets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__planet {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  &__disc {
+    width: 3rem;
+    height: 3rem;
+    background-size: cover;
+    border-radius: 50%;
+  }
+
+  &__name {
+    font-size: var(--text-lg);
+  }
+
+  &__figures {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--text-sm);
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    dt {
+      color: var(--color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+}

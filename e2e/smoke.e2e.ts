@@ -37,6 +37,29 @@ test('finds a moon with the keyboard', async ({ page }) => {
   await expect(page).toHaveURL('/uranus');
 });
 
+test('shows where the planets are on a date', async ({ page }) => {
+  await page.goto('/galaxy?date=2022-12-08');
+  const direction = async (name: string) => {
+    const planet = await page.getByRole('link', { name: `Open ${name} details` }).boundingBox();
+    const sun = await page.getByRole('link', { name: 'Open Sun details' }).boundingBox();
+    const centre = (box: typeof planet) => [
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    ];
+    const [[x = 0, y = 0], [sunX = 0, sunY = 0]] = [centre(planet), centre(sun)];
+    return Math.atan2(y - sunY, x - sunX);
+  };
+  // Mars and Earth on the same side of the Sun, once the scene has come in
+  await expect(async () => {
+    expect(Math.abs((await direction('Mars')) - (await direction('Earth')))).toBeLessThan(0.1);
+  }).toPass();
+
+  await page.getByRole('button', { name: 'Today' }).click();
+  await expect(page).toHaveURL(/date=\d{4}-\d\d-\d\d$/);
+  await page.getByRole('button', { name: 'Real' }).click();
+  await expect(page).toHaveURL('/galaxy');
+});
+
 test('compares planets', async ({ page }) => {
   await page.goto('/compare');
   const selector = page.getByRole('group', { name: 'Planets to compare' });
@@ -52,6 +75,29 @@ test('compares planets', async ({ page }) => {
   await page.reload();
   await expect(diameters).toContainText('142,984 km');
   await expect(diameters).not.toContainText('6,792 km');
+});
+
+test('tells the weight and the age on other planets', async ({ page }) => {
+  await page.goto('/you');
+  await page.getByLabel('Weight on Earth').fill('100');
+  await page.getByLabel('Date of birth').fill('1990-05-17');
+  const jupiter = page.getByRole('listitem').filter({ hasText: 'Jupiter' });
+  await expect(jupiter).toContainText('235.7 kg');
+  await expect(jupiter).toContainText(/\d\.\d years/);
+});
+
+test('plays a round of the quiz with the keyboard', async ({ page }) => {
+  await page.goto('/quiz');
+  await page.getByRole('button', { name: 'Start' }).press('Enter');
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByText(`Question ${i} of 10`)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({ hasText: /Right|Not quite/ })).toBeVisible();
+    await page.getByRole('button', { name: i < 10 ? 'Next question' : 'See the result' }).click();
+  }
+  await expect(page.getByRole('heading', { name: /You got \d+ of 10 right/ })).toBeFocused();
 });
 
 test('remembers the theme', async ({ page }) => {

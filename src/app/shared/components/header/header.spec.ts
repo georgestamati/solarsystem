@@ -50,7 +50,13 @@ describe('Header', () => {
 
   it('links to every page, without waiting for the data', () => {
     const links = [...host.querySelectorAll('nav a')].map((link) => link.getAttribute('href'));
-    expect(links).toEqual(['/galaxy', ...PLANET_NAMES.map((name) => `/${name}`), '/compare']);
+    expect(links).toEqual([
+      '/galaxy',
+      ...PLANET_NAMES.map((name) => `/${name}`),
+      '/compare',
+      '/you',
+      '/quiz',
+    ]);
   });
 
   it('marks the current page', async () => {

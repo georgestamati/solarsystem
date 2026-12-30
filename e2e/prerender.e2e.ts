@@ -6,6 +6,8 @@ for (const [url, title, text] of [
   ['/', 'Solar System', 'Explore'],
   ['/galaxy', 'Galaxy – Solar System', 'The solar system'],
   ['/compare', 'Compare planets – Solar System', 'Neptune'],
+  ['/you', 'You in space – Solar System', '26.4 kg'],
+  ['/quiz', 'Quiz – Solar System', 'Start the quiz'],
   ['/sun', 'Sun – Solar System', '5,500 °C'],
   ['/mars', 'Mars – Solar System', '6,792 km'],
 ] as const) {

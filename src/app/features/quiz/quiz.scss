@@ -1,0 +1,94 @@
+.quiz {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+
+  &__title {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+  }
+
+  &__intro {
+    max-width: 60ch;
+    margin: var(--space-2) 0 var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  &__progress {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  &__question {
+    margin: var(--space-6) 0 var(--space-4);
+    font-size: var(--text-lg);
+
+    // It only has the focus to be read out.
+    &:focus {
+      outline: 0;
+    }
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 4.5rem;
+    background: var(--color-surface);
+
+    &[aria-disabled] {
+      cursor: default;
+
+      &:hover:not(:disabled) {
+        background: var(--color-surface);
+      }
+    }
+
+    &--right {
+      border-color: var(--color-accent);
+      box-shadow: inset 0 0 0 1px var(--color-accent);
+    }
+
+    &--wrong {
+      border-style: dashed;
+    }
+  }
+
+  &__disc {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-size: cover;
+    border-radius: 50%;
+  }
+
+  &__name {
+    flex: 1;
+    text-align: left;
+  }
+
+  &__detail {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-size);
+    margin-top: var(--space-4);
+  }
+}

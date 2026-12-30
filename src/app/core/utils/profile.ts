@@ -40,6 +40,7 @@ export const planetProfile = (body: Star | Planet): ProfileEntry[] => [
     : [
         { label: 'Distance from the Sun', value: km(body.distanceKm) },
         { label: 'Orbit period', value: orbitPeriod(body.orbitDays) },
+        { label: 'Gravity', value: `${format(body.gravity)} m/s²` },
         { label: 'Known moons', value: format(body.moonCount) },
         { label: 'Axial tilt', value: degrees(body.axialTiltDeg) },
         { label: 'Orbit inclination', value: degrees(body.inclinationDeg) },
