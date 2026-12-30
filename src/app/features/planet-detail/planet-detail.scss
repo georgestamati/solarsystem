@@ -57,7 +57,7 @@ $sideways: '(max-height: #{$short - 0.02px}) and (min-width: #{$bp-sm + 0.02px})
     left: 0;
     width: 100cqw;
     height: 100cqh;
-    overflow: hidden;
+    overflow: clip;
 
     @container #{$stacked} {
       height: 100%;

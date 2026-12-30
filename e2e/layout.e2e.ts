@@ -11,6 +11,14 @@ test('brings the link of the current page into view on a phone', async ({ page }
   await expect(nav.getByRole('link', { name: 'Uranus' })).toBeInViewport({ ratio: 1 });
 });
 
+test('keeps the page in place when it brings a link or a moon into view', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.goto('/uranus?moon=oberon');
+  await expect(page.getByRole('tooltip', { name: 'Oberon' })).toBeVisible();
+  const { x, y } = (await page.getByRole('banner').boundingBox()) ?? {};
+  expect([x, y]).toEqual([0, 0]);
+});
+
 test('fits a card on the screen of a phone on its side, above the text', async ({ page }) => {
   await page.setViewportSize(SIDEWAYS);
   await page.goto('/mars?moon=deimos');

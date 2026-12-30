@@ -10,7 +10,7 @@
 
 .sky {
   container-type: size;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .speed-control {
