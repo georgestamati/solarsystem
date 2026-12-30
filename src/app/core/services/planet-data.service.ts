@@ -41,7 +41,7 @@ export interface SolarSystem {
   planets: Planet[];
 }
 
-const DATA_URL = 'data/planets.json';
+const DATA_URL = 'data/solar-system.json';
 
 @Injectable({ providedIn: 'root' })
 export class PlanetDataService {

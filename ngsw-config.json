@@ -27,7 +27,7 @@
   "dataGroups": [
     {
       "name": "planets-api",
-      "urls": ["/data/planets.json"],
+      "urls": ["/data/solar-system.json"],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 10,

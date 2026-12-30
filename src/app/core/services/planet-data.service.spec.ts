@@ -26,7 +26,7 @@ describe('PlanetDataService', () => {
 
   afterEach(() => http.verify());
 
-  const pendingRequest = () => http.expectOne('data/planets.json');
+  const pendingRequest = () => http.expectOne('data/solar-system.json');
   const settle = () => TestBed.inject(ApplicationRef).whenStable();
 
   it('is loading, with no planets, until the request completes', async () => {

@@ -1,7 +1,8 @@
+import { moonProfile } from '../utils/profile';
 import { type SolarSystem } from './planet-data.service';
-import planetsData from '../../../assets/data/planets.json';
+import planetsData from '../../../assets/data/solar-system.json';
 
-describe('planets.json', () => {
+describe('solar-system.json', () => {
   // The assignment also checks the file against the types the app uses.
   const { planets }: SolarSystem = planetsData;
   const orbiting = planets.filter(({ name }) => name !== 'sun');
@@ -26,6 +27,15 @@ describe('planets.json', () => {
     );
     expect(planet.moonCount).toBeGreaterThanOrEqual(planet.moons?.length ?? 0);
   });
+
+  it.each(planets.flatMap(({ moons = [] }) => moons))(
+    'shows that $name always turns the same side to its planet',
+    (moon) => {
+      const valueOf = (label: string) =>
+        moonProfile(moon).find((entry) => entry.label === label)?.value;
+      expect(valueOf('Rotation period')).toBe(valueOf('Orbit period'));
+    },
+  );
 
   it('lists the planets outwards from the Sun', () => {
     const distances = orbiting.map(({ distanceKm }) => distanceKm ?? 0);

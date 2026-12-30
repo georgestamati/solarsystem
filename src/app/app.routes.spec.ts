@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import planetsData from '../assets/data/planets.json';
+import planetsData from '../assets/data/solar-system.json';
 import { routes } from './app.routes';
 import { MotionService } from './core/services/motion.service';
 import { providePlanets } from './core/services/testing';

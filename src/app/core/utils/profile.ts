@@ -18,7 +18,7 @@ export const formatDuration = (hours: number): string => {
     return `${format(hours, 1)} hours`;
   }
   return days < 2 * DAYS_PER_YEAR
-    ? `${format(days, 1)} days`
+    ? `${format(days)} days`
     : `${format(days / DAYS_PER_YEAR, 1)} years`;
 };
 

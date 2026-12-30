@@ -5,8 +5,9 @@ describe('profile', () => {
     [9.93, '9.9 hours'],
     [47.9, '47.9 hours'],
     [48, '2 days'],
-    [5832.5, '243 days'],
-    [686.98 * 24, '687 days'],
+    [5832.5, '243.02 days'],
+    [365.25 * 24, '365.25 days'],
+    [686.98 * 24, '686.98 days'],
     [60_189 * 24, '164.8 years'],
   ])('writes %d hours as %s', (hours, text) => {
     expect(formatDuration(hours)).toBe(text);

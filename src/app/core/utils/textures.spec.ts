@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import planetsData from '../../../assets/data/planets.json';
+import planetsData from '../../../assets/data/solar-system.json';
 import { cssUrl, moonTexture, planetTexture } from './textures';
 
 const assetExists = (path: string) => existsSync(join(process.cwd(), 'src/assets', path));
