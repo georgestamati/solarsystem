@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
 @use '../../../styles/variables' as *;
 @use '../../../styles/mixins' as *;
 
@@ -68,7 +69,10 @@ $bodies: (
   // Set by the parallax directive
   --parallax-x: 0deg;
   --parallax-z: 0deg;
-  --view: rotateX(calc(70deg - var(--parallax-x))) rotateZ(var(--parallax-z));
+  --tilt: 70deg;
+  // How far the bodies lean back towards a viewer who looks from higher up
+  --lean: 0deg;
+  --view: rotateX(calc(var(--tilt) - var(--parallax-x))) rotateZ(var(--parallax-z));
 
   position: relative;
   width: 100%;
@@ -78,6 +82,12 @@ $bodies: (
   // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
   font-size: min(100cqw / 166, 100cqh / 66);
   animation: scene-in var(--duration-enter) ease both;
+
+  // Looking from higher up fills more of a tall screen.
+  @container (max-aspect-ratio: 9 / 10) {
+    --tilt: 45deg;
+    --lean: 25deg;
+  }
 }
 
 .galaxy {
@@ -193,6 +203,14 @@ $bodies: (
 
       > .planet {
         font-size: map.get($body, size);
+
+        // Tall screens are narrow, and would make the small planets hard to see and to hit.
+        @container (max-aspect-ratio: 9 / 10) {
+          font-size: math.max(
+            map.get($body, size),
+            math.div(5em, math.div(map.get($body, orbit), 1em))
+          );
+        }
       }
     }
   }
@@ -200,7 +218,7 @@ $bodies: (
 
 .orbit--sun {
   > .planet-wrap {
-    transform: rotateX(-70deg); // cancels the tilt of the scene
+    transform: rotateX(calc(-1 * var(--tilt))); // cancels the tilt of the scene
   }
 
   .planet__surface {
@@ -265,10 +283,10 @@ $bodies: (
 // Counter-rotates against the orbit so that the disc keeps facing the viewer.
 @keyframes face-viewer {
   from {
-    transform: rotateX(-90deg) rotateY(360deg);
+    transform: rotateX(-90deg) rotateY(360deg) rotateX(var(--lean));
   }
   to {
-    transform: rotateX(-90deg) rotateY(0);
+    transform: rotateX(-90deg) rotateY(0) rotateX(var(--lean));
   }
 }
 

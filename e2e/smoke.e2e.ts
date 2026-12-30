@@ -40,9 +40,18 @@ test('finds a moon with the keyboard', async ({ page }) => {
 test('compares planets', async ({ page }) => {
   await page.goto('/compare');
   const selector = page.getByRole('group', { name: 'Planets to compare' });
-  await selector.getByRole('button', { name: 'Earth' }).click();
+  const diameters = page.getByRole('row', { name: /Diameter/ });
+  await expect(diameters).toContainText('6,792 km'); // Earth and Mars are an example
+  await selector.getByRole('button', { name: 'Mars' }).click();
   await selector.getByRole('button', { name: 'Jupiter' }).click();
-  await expect(page.getByRole('row', { name: /Diameter/ })).toContainText('142,984 km');
+  await expect(diameters).toContainText('142,984 km');
+  await expect(selector.getByRole('button', { name: 'Jupiter' })).toBeFocused();
+
+  // The comparison has an address of its own.
+  await expect(page).toHaveURL('/compare?planets=earth,jupiter');
+  await page.reload();
+  await expect(diameters).toContainText('142,984 km');
+  await expect(diameters).not.toContainText('6,792 km');
 });
 
 test('remembers the theme', async ({ page }) => {

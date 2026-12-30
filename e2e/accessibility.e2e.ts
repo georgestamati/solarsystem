@@ -20,7 +20,7 @@ const states: Record<string, (page: Page) => Promise<unknown>> = {
   comparison: async (page) => {
     await page.goto('/compare');
     await page.getByRole('button', { name: 'Sun', exact: true }).click();
-    await page.getByRole('button', { name: 'Mars', exact: true }).click();
+    await expect(page.getByRole('table')).toContainText('1,391,400 km');
   },
   search: async (page) => {
     await openGalaxy(page);

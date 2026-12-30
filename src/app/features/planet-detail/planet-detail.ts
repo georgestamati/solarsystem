@@ -49,6 +49,8 @@ interface Satellite {
   profile: ProfileEntry[];
   /** Planets around the Sun lead to their own page. */
   hasPage: boolean;
+  /** Half of the map is dark. */
+  isPartial: boolean;
 }
 
 @Component({
@@ -116,6 +118,7 @@ export class PlanetDetail {
               hdTexture: planetTexture(name, 'hd'),
               profile: planetProfile(companion),
               hasPage: true,
+              isPartial: false,
             }
           : [];
       });
@@ -127,6 +130,7 @@ export class PlanetDetail {
       hdTexture: moonTexture(planet.name, moon.name),
       profile: moonProfile(moon),
       hasPage: false,
+      isPartial: moon.hasPartialMap ?? false,
     }));
   });
 
@@ -142,9 +146,11 @@ export class PlanetDetail {
     return planet
       ? [
           { src: planetTexture(planet.name, 'hd'), caption: titleCase(planet.name) },
-          ...this.satellites().map(({ name, hdTexture }) => ({
+          ...this.satellites().map(({ name, hdTexture, isPartial }) => ({
             src: hdTexture,
-            caption: titleCase(name),
+            caption: isPartial
+              ? `${titleCase(name)}, whose dark part no spacecraft has photographed`
+              : titleCase(name),
           })),
         ]
       : [];

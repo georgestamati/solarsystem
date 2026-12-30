@@ -1,11 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Location, TitleCasePipe } from '@angular/common';
 import { type Planet, type Star, PlanetDataService } from '../../core/services/planet-data.service';
 import { planetProfile } from '../../core/utils/profile';
 import { TINY_PX, toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
 const MAX_SIZE_PX = 96;
+
+/** What a visitor sees who has not picked anything yet. */
+const EXAMPLE = 'earth,mars';
 
 @Component({
   selector: 'app-planet-compare',
@@ -14,12 +17,22 @@ const MAX_SIZE_PX = 96;
   styleUrl: './planet-compare.scss',
 })
 export class PlanetCompare {
+  private readonly location = inject(Location);
+
+  /** Query param: names with commas in between, so that a comparison has an address. */
+  readonly planets = input<string>();
+
   protected readonly allPlanets = inject(PlanetDataService).planets;
   protected readonly maxSelected = 3;
   protected readonly TINY_PX = TINY_PX;
 
   /** Names, in the order in which they were picked. */
-  protected readonly selected = signal<string[]>([]);
+  protected readonly selected = linkedSignal(() => {
+    const names = new Set((this.planets() ?? EXAMPLE).split(','));
+    return [...names]
+      .filter((name) => this.allPlanets().some((planet) => planet.name === name))
+      .slice(0, this.maxSelected);
+  });
 
   protected readonly selectedPlanets = computed(() =>
     this.selected().flatMap((name) => this.allPlanets().find((p) => p.name === name) ?? []),
@@ -44,6 +57,12 @@ export class PlanetCompare {
       names.includes(name)
         ? names.filter((n) => n !== name)
         : [...names, name].slice(0, this.maxSelected),
+    );
+    // Not by the router, for which this would be a new page: it would scroll up and move the focus.
+    this.location.replaceState(
+      '/compare',
+      `planets=${this.selected().join(',')}`,
+      this.location.getState(),
     );
   }
 

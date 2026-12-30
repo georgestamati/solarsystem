@@ -84,6 +84,15 @@ test('applies the saved preferences before the app has started', async ({ page }
   );
 });
 
+test('shows planets on a phone large enough to tap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/galaxy');
+  const mercury = await page.getByRole('link', { name: 'Open Mercury details' }).boundingBox();
+  expect(mercury?.width).toBeGreaterThan(9);
+  expect(mercury?.height).toBeGreaterThan(8);
+});
+
 test('prints the figures and nothing that does not belong on paper', async ({ page }) => {
   await page.goto('/mars');
   await expect(page.getByRole('tabpanel')).toContainText('6,792 km');
