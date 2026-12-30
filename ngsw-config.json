@@ -16,7 +16,7 @@
           "/img/*.png",
           "/img/planets/*.jpg",
           "!/img/planets/*-hd.jpg",
-          "/img/moons/earth/*.jpg"
+          "/img/moons/**"
         ]
       }
     },

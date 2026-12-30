@@ -105,6 +105,7 @@ describe('KeyboardService', () => {
     press('ArrowLeft', { altKey: true });
     press('f', { ctrlKey: true });
     press('ArrowRight', { metaKey: true });
+    press('ArrowRight', { shiftKey: true }); // extends a selection
     expect(router.navigateByUrl).not.toHaveBeenCalled();
     expect(fullscreen.toggle).not.toHaveBeenCalled();
   });

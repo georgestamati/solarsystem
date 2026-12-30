@@ -35,9 +35,14 @@
           </li>
         }
       </ul>
-      @if (results().length === 0) {
-        <p class="search__empty" role="status">{{ emptyText() }}</p>
-      }
+      <!-- Always there, because screen readers only announce changes. -->
+      <div role="status">
+        @if (results().length === 0) {
+          <p class="search__empty">{{ emptyText() }}</p>
+        } @else if (query()) {
+          <p class="visually-hidden">Results: {{ results().length }}</p>
+        }
+      </div>
       <p class="search__hint"><kbd>↑</kbd> <kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</p>
     </div>
   }

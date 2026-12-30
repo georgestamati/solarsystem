@@ -63,8 +63,8 @@ export class KeyboardService {
     }
 
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      // A slider uses them too.
-      if (!dialogOpen && !targetMatches('input')) {
+      // A slider uses them too, and with Shift they extend a selection of text.
+      if (!e.shiftKey && !dialogOpen && !targetMatches('input')) {
         this.openNeighbour(e.key === 'ArrowLeft' ? -1 : 1);
       }
       return;

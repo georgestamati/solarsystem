@@ -11,11 +11,18 @@ const BAR_COLORS: Record<Theme, string> = { dark: '#000000', light: '#e9eff7' };
 
 @Service()
 export class ThemeService {
-  private readonly current = signal(this.initialTheme());
+  private readonly systemIsLight = mediaQuery('(prefers-color-scheme: light)');
+  private readonly current = signal(this.savedTheme() ?? this.systemTheme());
 
   readonly theme = this.current.asReadonly();
 
   constructor() {
+    this.systemIsLight?.addEventListener('change', () => {
+      if (!this.savedTheme()) {
+        this.current.set(this.systemTheme());
+      }
+    });
+
     const doc = inject(DOCUMENT);
     // Not in prerendered pages, where preferences.js and the system setting decide.
     afterRenderEffect(() => {
@@ -28,17 +35,18 @@ export class ThemeService {
     });
   }
 
-  /** Only an explicit choice is stored; until then the system setting decides on each visit. */
+  /** Only an explicit choice is stored; until then the theme follows the system setting. */
   toggle(): void {
     this.current.update((theme) => (theme === 'dark' ? 'light' : 'dark'));
     writePreference(STORAGE_KEY, this.current());
   }
 
-  private initialTheme(): Theme {
-    const stored = readPreference(STORAGE_KEY);
-    if (stored === 'dark' || stored === 'light') {
-      return stored;
-    }
-    return mediaQuery('(prefers-color-scheme: light)')?.matches ? 'light' : 'dark';
+  private savedTheme(): Theme | undefined {
+    const saved = readPreference(STORAGE_KEY);
+    return saved === 'dark' || saved === 'light' ? saved : undefined;
+  }
+
+  private systemTheme(): Theme {
+    return this.systemIsLight?.matches ? 'light' : 'dark';
   }
 }

@@ -9,6 +9,21 @@ test('brings the link of the current page into view on a phone', async ({ page }
   await expect(nav.getByRole('link', { name: 'Neptune' })).toBeInViewport({ ratio: 1 });
   await nav.getByRole('link', { name: 'Uranus' }).click();
   await expect(nav.getByRole('link', { name: 'Uranus' })).toBeInViewport({ ratio: 1 });
+  await page.goto('/compare');
+  await expect(nav.getByRole('link', { name: 'Compare' })).toBeInViewport({ ratio: 1 });
+});
+
+test('returns to where the user was with the back button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/mars');
+  const main = page.getByRole('main');
+  await main.evaluate((element) => (element.scrollTop = 250));
+  await page.getByRole('link', { name: 'Jupiter' }).click();
+  await expect(page.getByRole('heading', { name: 'Jupiter', level: 1 })).toBeVisible();
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(0);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(250);
 });
 
 test('keeps the page in place when it brings a link or a moon into view', async ({ page }) => {

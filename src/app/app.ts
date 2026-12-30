@@ -1,4 +1,11 @@
-import { Component, type ElementRef, inject, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  type ElementRef,
+  inject,
+  Injector,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -43,7 +50,18 @@ export class App {
         keyboard.helpOpen.set(false);
       });
 
-    // All pages scroll in <main>, which the router does not reset.
+    // All pages scroll in <main>, so the scroll position is not up to the browser or the router:
+    // new pages start at the top, and Back and Forward return to where the user was.
+    const injector = inject(Injector);
+    const positions = new Map<number, number>();
+    let pageId = 0;
+    let restored: number | undefined;
+    router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        positions.set(pageId, this.main().nativeElement.scrollTop);
+        restored = event.restoredState?.navigationId;
+      }
+    });
     router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -51,7 +69,13 @@ export class App {
       )
       .subscribe(({ id }) => {
         const main = this.main().nativeElement;
+        const top = restored === undefined ? 0 : (positions.get(restored) ?? 0);
+        pageId = id;
         main.scrollTop = 0;
+        if (top) {
+          // Once the page is as long as it was
+          afterNextRender(() => (main.scrollTop = top), { injector });
+        }
         // Lets keyboard and screen reader users start with the new page, not after the first load.
         if (id > 1) {
           main.focus();

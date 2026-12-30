@@ -4,10 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
+import { VoiceService } from '../../../core/services/voice.service';
 
 /**
- * Says when the planet data is still on its way, when it or a page could not be loaded, and
- * when there is a new version of the app.
+ * Says when the planet data is still on its way, when it or a page could not be loaded, when
+ * voice commands have failed, and when there is a new version of the app.
  */
 @Component({
   selector: 'app-status',
@@ -36,6 +37,19 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
           </button>
         </div>
       </div>
+    } @else if (voice.failure(); as message) {
+      <div class="status status--update panel" role="alert">
+        <p>{{ message }}</p>
+        <div class="status__actions">
+          <button
+            type="button"
+            class="btn btn--quiet"
+            (click)="voice.failure.set(undefined); focusPage()"
+          >
+            Close
+          </button>
+        </div>
+      </div>
     }
     <!-- Always there, because screen readers only announce changes. -->
     <div role="status">
@@ -45,9 +59,12 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
     </div>
   `,
   styleUrl: './app-status.scss',
+  host: { '(document:visibilitychange)': 'lookForUpdate()' },
 })
 export class AppStatus {
   protected readonly data = inject(PlanetDataService);
+  protected readonly voice = inject(VoiceService);
+  private readonly updates = inject(SwUpdate);
   private readonly location = inject(Location);
   private readonly doc = inject(DOCUMENT);
 
@@ -58,14 +75,13 @@ export class AppStatus {
   protected readonly update = signal<string | undefined>(undefined);
 
   constructor() {
-    const updates = inject(SwUpdate);
-    updates.versionUpdates.pipe(takeUntilDestroyed()).subscribe(({ type }) => {
+    this.updates.versionUpdates.pipe(takeUntilDestroyed()).subscribe(({ type }) => {
       if (type === 'VERSION_READY') {
         this.update.set('A new version is available.');
       }
     });
     // The files of this version are gone, from the cache and from the server.
-    updates.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.updates.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => {
       this.update.set('This version is out of date and may stop working.');
     });
 
@@ -78,6 +94,15 @@ export class AppStatus {
           this.failedUrl.set(undefined);
         }
       });
+  }
+
+  /** Otherwise the service worker only looks when the app is loaded, which may be days ago. */
+  protected lookForUpdate(): void {
+    if (this.updates.isEnabled && this.doc.visibilityState === 'visible') {
+      this.updates.checkForUpdate().catch(() => {
+        // No network; the next time will do.
+      });
+    }
   }
 
   /**

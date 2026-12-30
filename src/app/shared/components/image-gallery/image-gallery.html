@@ -6,7 +6,29 @@
   (keydown.arrowright)="step(1)">
   @if (open() && current(); as image) {
     <figure class="gallery">
-      <img class="gallery__image" [src]="image.src" [alt]="image.caption" />
+      <div class="gallery__frame">
+        <!-- A new element for each image, or the previous one would stay until the next has loaded. -->
+        @for (src of [image.src]; track src) {
+          <img
+            class="gallery__image"
+            [class.gallery__image--missing]="state() === 'failed'"
+            [src]="src"
+            [alt]="image.caption"
+            (load)="state.set('loaded')"
+            (error)="state.set('failed')" />
+        }
+        <!-- Always there, because screen readers only announce changes. -->
+        <div class="gallery__state" role="status">
+          @switch (state()) {
+            @case ('loading') {
+              <p class="gallery__loading">Loading…</p>
+            }
+            @case ('failed') {
+              <p>This image could not be loaded.</p>
+            }
+          }
+        </div>
+      </div>
       <figcaption class="gallery__bar">
         <button class="btn btn--icon" type="button" aria-label="Previous image" (click)="step(-1)">
           <app-icon name="previous" />

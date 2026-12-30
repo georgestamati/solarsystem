@@ -48,6 +48,24 @@ describe('ImageGallery', () => {
     expect(shown()).toBe('Mars');
   });
 
+  it('says that an image is loading, and when it could not be loaded', () => {
+    const status = () => {
+      fixture.detectChanges();
+      return host.querySelector('[role=status]')!.textContent.trim();
+    };
+    const image = () => host.querySelector('img')!;
+    expect(status()).toBe('Loading…');
+    image().dispatchEvent(new Event('load'));
+    expect(status()).toBe('');
+
+    const first = image();
+    click('Next image');
+    expect(status()).toBe('Loading…');
+    expect(image()).not.toBe(first);
+    image().dispatchEvent(new Event('error'));
+    expect(status()).toContain('could not be loaded');
+  });
+
   it('closes, and starts over when it is opened again', () => {
     click('Next image');
     click('Close gallery');
