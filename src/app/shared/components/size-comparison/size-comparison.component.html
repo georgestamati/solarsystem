@@ -7,8 +7,7 @@
         class="size-comp__circle size-comp__circle--earth"
         [style.width.px]="earthSize"
         [style.height.px]="earthSize"
-        aria-label="Earth"
-      ></div>
+        aria-label="Earth"></div>
       <span class="size-comp__label">Earth</span>
     </div>
 
@@ -19,8 +18,7 @@
         [style.width.px]="relativeSize()"
         [style.height.px]="relativeSize()"
         [style.backgroundImage]="'url(assets/img/' + planetName() + '.jpg)'"
-        [attr.aria-label]="planetName()"
-      ></div>
+        [attr.aria-label]="planetName()"></div>
       <span class="size-comp__label">{{ planetName() | titlecase }}</span>
     </div>
   </div>

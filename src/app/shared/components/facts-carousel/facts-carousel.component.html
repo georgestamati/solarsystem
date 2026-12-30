@@ -6,8 +6,7 @@
     (focus)="isPaused.set(true)"
     (blur)="isPaused.set(false)"
     aria-live="polite"
-    aria-label="Did you know?"
-  >
+    aria-label="Did you know?">
     <div class="facts-carousel__label">Did you know?</div>
     <p class="facts-carousel__text">{{ currentFact() }}</p>
     <div class="facts-carousel__controls">
@@ -19,8 +18,7 @@
             class="facts-carousel__dot"
             [class.active]="currentIndex() === i"
             (click)="currentIndex.set(i)"
-            [attr.aria-label]="'Fact ' + (i + 1)"
-          ></button>
+            [attr.aria-label]="'Fact ' + (i + 1)"></button>
         }
       </div>
       <button type="button" class="facts-carousel__btn" (click)="next()" aria-label="Next fact">&#8250;</button>
