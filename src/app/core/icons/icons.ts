@@ -24,16 +24,8 @@ import help from './help.svg' with { loader: 'text' };
 import lightMode from './light_mode.svg' with { loader: 'text' };
 import mic from './mic.svg' with { loader: 'text' };
 import pause from './pause.svg' with { loader: 'text' };
-import photoLibrary from './photo_library.svg' with {
-  loader: 'text',
-};
 import playArrow from './play_arrow.svg' with { loader: 'text' };
-import rocketLaunch from './rocket_launch.svg' with {
-  loader: 'text',
-};
 import search from './search.svg' with { loader: 'text' };
-import stop from './stop.svg' with { loader: 'text' };
-import today from './today.svg' with { loader: 'text' };
 import volumeOff from './volume_off.svg' with { loader: 'text' };
 import volumeUp from './volume_up.svg' with { loader: 'text' };
 
@@ -52,12 +44,8 @@ const ICONS: Record<string, string> = {
   light_mode: lightMode,
   mic,
   pause,
-  photo_library: photoLibrary,
   play_arrow: playArrow,
-  rocket_launch: rocketLaunch,
   search,
-  stop,
-  today,
   volume_off: volumeOff,
   volume_up: volumeUp,
 };

@@ -11,6 +11,7 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
+import { MAT_RIPPLE_GLOBAL_OPTIONS, type RippleGlobalOptions } from '@angular/material/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideIcons } from './core/icons/icons';
@@ -34,6 +35,10 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideIcons(),
+    {
+      provide: MAT_RIPPLE_GLOBAL_OPTIONS,
+      useValue: { disabled: true } satisfies RippleGlobalOptions,
+    },
     { provide: TitleStrategy, useExisting: PageMetaStrategy },
     provideHttpClient(withInterceptors([retryInterceptor])),
     // The options class is abstract and only describes this object, so there is nothing to instantiate.

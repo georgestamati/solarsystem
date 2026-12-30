@@ -58,7 +58,7 @@ src/
 ```
 
 - **Colours, type sizes and spacing** are custom properties in `src/styles/_tokens.scss`, with a dark and a light theme.
-- **Buttons, fields, chips, tabs, cards and dialogs** come from [Angular Material](https://material.angular.dev). `src/styles/_material.scss` gives them the colours and sizes of the tokens.
+- **Buttons, fields, chips, tabs, cards and dialogs** come from [Angular Material](https://material.angular.dev). `src/styles/_material.scss` gives them the look of this app: the colours and sizes of the tokens, outlined buttons, and a filled one for what is selected.
 - **Icons** are [Material Symbols](https://fonts.google.com/icons) by Google (Apache License 2.0), stored in `src/app/core/icons`. A new one needs its SVG file there (rounded, weight 400) and a line in `icons.ts`.
 - **Figures** are stored as plain numbers in `src/assets/data/solar-system.json`. `src/app/core/utils/profile.ts` adds the units.
 - **The pages behind “Discover”** are listed in `src/app/core/utils/pages.ts`. The missions are in `src/app/features/missions/mission-list.ts`.

@@ -2,7 +2,7 @@
   <h1 class="page-title">Travel time</h1>
   <p class="page-intro">How long would it take to get there from the Earth?</p>
 
-  <mat-chip-listbox class="travel__vehicles" aria-label="Means of travel">
+  <mat-chip-listbox class="travel__vehicles" hideSingleSelectionIndicator aria-label="Means of travel">
     @for (option of vehicles; track option.name) {
       <mat-chip-option [selected]="vehicle() === option" (selectionChange)="onChipChange($event, option)">
         {{ option.name }}

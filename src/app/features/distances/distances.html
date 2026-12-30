@@ -32,6 +32,7 @@
     <div class="distances__buttons">
       <button
         matButton="outlined"
+        class="quiet-button"
         type="button"
         disabledInteractive
         [disabled]="!previous()"
@@ -39,7 +40,13 @@
         <mat-icon svgIcon="arrow_upward" /><span class="visually-hidden">Previous: </span
         >{{ previous()?.name ?? 'sun' | titlecase }}
       </button>
-      <button matButton="outlined" type="button" disabledInteractive [disabled]="!next()" (click)="jumpTo(next())">
+      <button
+        matButton="outlined"
+        class="quiet-button"
+        type="button"
+        disabledInteractive
+        [disabled]="!next()"
+        (click)="jumpTo(next())">
         <mat-icon svgIcon="arrow_downward" /><span class="visually-hidden">Next: </span
         >{{ next()?.name ?? 'neptune' | titlecase }}
       </button>

@@ -53,7 +53,7 @@ export class Dialog {
             backdropClass: 'dialog-backdrop',
             width: this.wide() ? '70rem' : '30rem',
             maxWidth: 'calc(100vw - 2rem)',
-            maxHeight: 'calc(100dvh - 2rem)',
+            maxHeight: 'calc(100dvh - 4rem)',
             // At once, for those who start to type
             delayFocusTrap: false,
             exitAnimationDuration: 0,
