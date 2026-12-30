@@ -73,6 +73,13 @@
     flex-shrink: 0;
   }
 
+  // The template leaves it out as well, but only once the app has started.
+  &__motion {
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
+  }
+
   @media print {
     display: none;
   }

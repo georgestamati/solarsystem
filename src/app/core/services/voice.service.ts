@@ -2,6 +2,7 @@ import { computed, effect, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { PLANET_NAMES } from '../utils/planet-names';
+import { isPrerendering } from '../utils/prerendering';
 import { urlPath } from '../utils/url';
 import { SpeechService } from './speech.service';
 
@@ -48,7 +49,7 @@ export class VoiceService {
   private aborting = false;
 
   readonly commands$ = this.commands.asObservable();
-  readonly isSupported = this.recognition !== null;
+  readonly isSupported = this.recognition !== null || isPrerendering();
   readonly isListening = this.listening.asReadonly();
 
   constructor() {

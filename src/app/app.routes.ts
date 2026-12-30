@@ -45,7 +45,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Page not found – Solar System',
-    data: { description: 'This page does not exist.' },
+    data: { description: 'This page does not exist.', noIndex: true },
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
   },
 ];
