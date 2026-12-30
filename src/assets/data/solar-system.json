@@ -83,14 +83,14 @@
         "At its centre the Sun reaches temperatures of 15 million °C.",
         "The Sun is mostly composed of hydrogen (70%) and helium (28%).",
         "The Sun is 109 times wider than the Earth and 330,000 times as massive. One million Earths could fit inside the Sun.",
-        "The Sun contains 99.86% of the mass in the Solar System.",
+        "The Sun contains 99.86% of the mass in the solar system.",
         "The distance from the Sun to Earth changes throughout the year."
       ],
       "facts": [
-        "The Sun contains 99.86% of the total mass of the Solar System.",
+        "The Sun contains 99.86% of the total mass of the solar system.",
         "Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.",
         "The Sun is about 4.6 billion years old — roughly halfway through its life.",
-        "The Sun's surface temperature is about 5,500 °C, but its corona reaches over 1,000,000 °C."
+        "The Sun’s surface temperature is about 5,500 °C, but its corona reaches over 1,000,000 °C."
       ]
     },
     {
@@ -103,12 +103,12 @@
       "axialTiltDeg": 0.03,
       "inclinationDeg": 7,
       "introduction": [
-        "Mercury is the first and the closest planet to the Sun.",
+        "Mercury is the closest planet to the Sun.",
         "It does not have any moons or rings.",
         "It has a diameter of 4,879 km, making it the smallest planet."
       ],
       "description": [
-        "Due to its proximity it is not easily seen except during twilight.",
+        "Because it never strays far from the Sun in the sky, it is hard to see except during twilight.",
         "For every two orbits of the Sun, Mercury completes three rotations about its axis.",
         "Your weight on this planet would be 38% of your weight on Earth.",
         "A day on the surface lasts 176 Earth days.",
@@ -118,7 +118,7 @@
       "facts": [
         "Mercury has almost no atmosphere, so temperatures swing from -180 °C to 430 °C.",
         "A day on Mercury (sunrise to sunrise) lasts 176 Earth days.",
-        "Mercury is the smallest planet in the Solar System.",
+        "Mercury is the smallest planet in the solar system.",
         "Mercury is the closest planet to the Sun, yet Venus is hotter."
       ]
     },
@@ -149,7 +149,7 @@
       ],
       "facts": [
         "Venus rotates backwards compared to most planets.",
-        "A day on Venus is longer than a year on Venus.",
+        "Venus takes longer to turn once on its axis than to orbit the Sun.",
         "The surface pressure on Venus is 92 times that of Earth.",
         "Venus is the brightest natural object in the night sky after the Moon."
       ]
@@ -189,13 +189,13 @@
         "It was formed approximately 4.54 billion years ago and is the only known planet to support life.",
         "The Earth’s rotation is gradually slowing.",
         "Earth has a powerful magnetic field.",
-        "The Earth has the biggest density in the Solar System."
+        "Earth is the densest planet in the solar system."
       ],
       "facts": [
-        "Earth is the only known planet to harbor life.",
-        "Earth's magnetic field protects it from solar wind.",
-        "The Earth's core is as hot as the surface of the Sun.",
-        "71% of Earth's surface is covered by water."
+        "Earth is the only known planet to harbour life.",
+        "Earth’s magnetic field protects it from solar wind.",
+        "The Earth’s core is as hot as the surface of the Sun.",
+        "71% of Earth’s surface is covered by water."
       ]
     },
     {
@@ -224,9 +224,9 @@
         {
           "name": "deimos",
           "diameterKm": 12.4,
-          "rotationHours": 30.35,
+          "rotationHours": 30.31,
           "distanceKm": 23460,
-          "orbitDays": 1.265,
+          "orbitDays": 1.263,
           "inclinationDeg": 1.8,
           "pos": {
             "top": 350,
@@ -239,22 +239,22 @@
         "Mars is the fourth planet from the Sun.",
         "It is the second smallest planet in the solar system.",
         "Named after the Roman god of war, Mars is also often described as the “Red Planet” due to its reddish appearance.",
-        "Mars and Earth have approximately the same landmass."
+        "Mars has about as much surface as Earth has dry land."
       ],
       "description": [
         "Mars is a terrestrial planet with a thin atmosphere composed primarily of carbon dioxide.",
-        "It is home to the tallest mountain in the solar system.",
+        "It is home to the tallest mountain on any planet.",
         "Dozens of missions have been sent to Mars, and many of them failed.",
         "Mars has the largest dust storms in the solar system.",
-        "On Mars the Sun appears about half the size as it does on Earth.",
-        "There are signs of liquid water on Mars.",
-        "One day Mars will have a ring."
+        "Seen from Mars, the Sun looks about two-thirds as wide as it does from Earth.",
+        "Ancient river valleys show that liquid water once flowed on Mars.",
+        "In tens of millions of years, Mars may tear its moon Phobos apart and gain a ring."
       ],
       "facts": [
-        "Mars has the largest volcano in the Solar System: Olympus Mons.",
-        "A Martian day (sol) is 24 hours and 37 minutes.",
+        "Mars has the largest volcano in the solar system: Olympus Mons.",
+        "A solar day on Mars, called a sol, lasts 24 hours and 39 minutes.",
         "Mars has two tiny moons: Phobos and Deimos.",
-        "The red color of Mars comes from iron oxide (rust) on its surface."
+        "The red colour of Mars comes from iron oxide (rust) on its surface."
       ]
     },
     {
@@ -270,9 +270,9 @@
         {
           "name": "io",
           "diameterKm": 3643,
-          "rotationHours": 42.24,
+          "rotationHours": 42.46,
           "distanceKm": 421700,
-          "orbitDays": 1.76,
+          "orbitDays": 1.769,
           "inclinationDeg": 0.04,
           "pos": {
             "top": 50,
@@ -322,8 +322,8 @@
       ],
       "introduction": [
         "The planet Jupiter is the fifth planet out from the Sun.",
-        "Jupiter is the fourth brightest object in the solar system.",
-        "It is two and a half times more massive than all the other planets in the solar system combined.",
+        "Jupiter is usually the fourth brightest object in Earth’s sky, after the Sun, the Moon and Venus.",
+        "It is two and a half times as massive as all the other planets in the solar system combined.",
         "It has a thin ring system."
       ],
       "description": [
@@ -332,14 +332,14 @@
         "The planet orbits the Sun once every 11.9 Earth years.",
         "Jupiter has unique cloud features.",
         "The Great Red Spot is a huge storm on Jupiter.",
-        "Jupiter’s interior is made of rock, metal, and hydrogen compounds.",
+        "Jupiter’s interior is mostly hydrogen and helium, around a core that also contains rock and ice.",
         "Jupiter’s moon Ganymede is the largest moon in the solar system."
       ],
       "facts": [
-        "Jupiter's Great Red Spot is a storm that has been raging since at least the 19th century.",
-        "Four of Jupiter's many moons are so large that Galileo saw them in 1610.",
-        "Jupiter's magnetic field is 20,000 times stronger than Earth's.",
-        "One day on Jupiter lasts just under 10 hours — the shortest in the Solar System."
+        "Jupiter’s Great Red Spot is a storm that has been raging since at least the 19th century.",
+        "Four of Jupiter’s many moons are so large that Galileo saw them in 1610.",
+        "At its cloud tops, Jupiter’s magnetic field is about 14 times as strong as Earth’s is at the surface.",
+        "One day on Jupiter lasts just under 10 hours — the shortest of all the planets."
       ]
     },
     {
@@ -408,9 +408,9 @@
         {
           "name": "rhea",
           "diameterKm": 1529,
-          "rotationHours": 108.72,
+          "rotationHours": 108.43,
           "distanceKm": 527108,
-          "orbitDays": 4.53,
+          "orbitDays": 4.518,
           "inclinationDeg": 0.35,
           "pos": {
             "top": 450,
@@ -434,9 +434,9 @@
         {
           "name": "titan",
           "diameterKm": 5151,
-          "rotationHours": 381.6,
+          "rotationHours": 382.69,
           "distanceKm": 1221930,
-          "orbitDays": 15.9,
+          "orbitDays": 15.945,
           "inclinationDeg": 0.33,
           "pos": {
             "top": 400,
@@ -447,7 +447,7 @@
       ],
       "introduction": [
         "Saturn is the sixth planet from the Sun.",
-        "It is the most distant that can be seen with the naked eye.",
+        "It is the most distant planet that is easy to see with the naked eye.",
         "Saturn is the second largest planet and is best known for its fabulous ring system."
       ],
       "description": [
@@ -459,8 +459,8 @@
         "Saturn has hundreds of moons, all of them frozen worlds. The largest are Titan and Rhea. Enceladus has an ocean below its frozen surface. Titan has a dense, nitrogen-rich atmosphere."
       ],
       "facts": [
-        "Saturn's rings are made of ice and rock, spanning up to 282,000 km.",
-        "Saturn is the least dense planet — it would float on water.",
+        "Saturn’s rings are made of ice and rock, spanning up to 282,000 km.",
+        "Saturn is the least dense planet — less dense even than water.",
         "Saturn has more known moons than all the other planets together.",
         "Winds on Saturn can reach 1,800 km/h."
       ]
@@ -550,7 +550,7 @@
         "It has two sets of very thin dark coloured rings."
       ],
       "description": [
-        "While being visible to the naked eye, it was not recognised as a planet due to its dimness and slow orbit.",
+        "Although it is just visible to the naked eye, it was long taken for a star because it is so dim and moves so slowly.",
         "Uranus turns on its axis once every 17 hours, 14 minutes.",
         "The planet rotates in a retrograde direction, opposite to the way Earth and most other planets turn.",
         "Uranus makes one trip around the Sun every 84 Earth years.",
@@ -589,7 +589,7 @@
         },
         {
           "name": "proteus",
-          "diameterKm": 400,
+          "diameterKm": 420,
           "rotationHours": 26.88,
           "distanceKm": 117646,
           "orbitDays": 1.12,
@@ -604,7 +604,7 @@
       "introduction": [
         "Neptune is the eighth planet from the Sun.",
         "It was named after the Roman god of the sea.",
-        "It is the most distant in the solar system.",
+        "It is the most distant planet in the solar system.",
         "Neptune has a very thin collection of rings.",
         "Its largest moon, Triton, orbits backwards."
       ],
@@ -617,9 +617,9 @@
         "Neptune has a very active climate with large storms and high-speed winds."
       ],
       "facts": [
-        "Neptune has the fastest winds in the Solar System, reaching 2,100 km/h.",
+        "Neptune has the fastest winds in the solar system, reaching 2,100 km/h.",
         "Neptune was discovered through mathematical prediction before it was observed.",
-        "Neptune had a storm called the Great Dark Spot, similar to Jupiter's Red Spot.",
+        "Neptune had a storm called the Great Dark Spot, similar to Jupiter’s Red Spot.",
         "One year on Neptune equals 165 Earth years."
       ]
     }
