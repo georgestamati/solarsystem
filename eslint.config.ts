@@ -1,11 +1,12 @@
 // @ts-check
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import eslintPluginPrettier from 'eslint-plugin-prettier/recommended';
 
-export default tseslint.config(
+export default defineConfig(
   // --- Global ignores ---
   {
     ignores: [
@@ -33,7 +34,7 @@ export default tseslint.config(
     processor: angular.processInlineTemplates,
     languageOptions: {
       parserOptions: {
-        project: ['tsconfig.json', 'tsconfig.spec.json'],
+        project: ['tsconfig.app.json', 'tsconfig.spec.json', 'tsconfig.node.json'],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -53,7 +54,8 @@ export default tseslint.config(
       '@angular-eslint/no-input-rename': 'error',
       '@angular-eslint/no-output-rename': 'error',
       '@angular-eslint/use-pipe-transform-interface': 'error',
-      '@angular-eslint/component-class-suffix': 'error',
+      // The root component is `App`, following the Angular 20+ naming convention.
+      '@angular-eslint/component-class-suffix': ['error', { suffixes: ['Component', 'App'] }],
       '@angular-eslint/directive-class-suffix': 'error',
       '@angular-eslint/no-inputs-metadata-property': 'error',
       '@angular-eslint/no-outputs-metadata-property': 'error',
@@ -83,6 +85,10 @@ export default tseslint.config(
       '@typescript-eslint/prefer-nullish-coalescing': 'error',
       '@typescript-eslint/prefer-optional-chain': 'error',
 
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+
       // General JS best practices
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
@@ -108,7 +114,6 @@ export default tseslint.config(
     ],
     rules: {
       '@angular-eslint/template/no-negated-async': 'error',
-      '@angular-eslint/template/use-track-by-function': 'warn',
       '@angular-eslint/template/no-call-expression': 'off',
       'prettier/prettier': ['error', { parser: 'angular' }],
     },
@@ -122,6 +127,11 @@ export default tseslint.config(
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
       'no-console': 'off',
     },
   },

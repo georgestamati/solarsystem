@@ -20,20 +20,14 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": [
-          "/img/**",
-          "/fonts/**",
-          "/data/**"
-        ]
+        "files": ["/img/**", "/fonts/**", "/data/**"]
       }
     }
   ],
   "dataGroups": [
     {
       "name": "planets-api",
-      "urls": [
-        "/data/planets.json"
-      ],
+      "urls": ["/data/planets.json"],
       "cacheConfig": {
         "strategy": "freshness",
         "maxSize": 10,
