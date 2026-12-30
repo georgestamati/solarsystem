@@ -2,7 +2,6 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Location, TitleCasePipe } from '@angular/common';
 import { type Planet, type Star, PlanetDataService } from '../../core/services/planet-data.service';
 import { planetProfile } from '../../core/utils/profile';
-import { onRevisit } from '../../core/utils/revisit';
 import { TINY_PX, toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
@@ -52,10 +51,6 @@ export class PlanetCompare {
   private readonly largestKm = computed(() =>
     Math.max(...this.selectedPlanets().map((p) => p.diameterKm)),
   );
-
-  constructor() {
-    onRevisit(() => this.selected.set(this.requested()));
-  }
 
   protected toggle(name: string): void {
     this.selected.update((names) =>

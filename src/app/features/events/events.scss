@@ -1,0 +1,39 @@
+.events {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__event {
+    display: flex;
+    break-inside: avoid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  &__disc {
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    background-size: cover;
+    border-radius: 50%;
+  }
+
+  &__body {
+    min-width: 0;
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  &__date {
+    color: var(--color-text-muted);
+  }
+
+  &__name {
+    font-size: var(--text-lg);
+  }
+}

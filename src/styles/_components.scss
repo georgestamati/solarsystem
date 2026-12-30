@@ -23,6 +23,23 @@
   border-radius: var(--radius-md);
 }
 
+.page-content {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.page-title {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.page-intro {
+  max-width: 70ch;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -45,7 +62,9 @@
     background: var(--color-hover);
   }
 
-  &:disabled {
+  // aria-disabled is for buttons that must not lose the focus.
+  &:disabled,
+  &[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;
   }

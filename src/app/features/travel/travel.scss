@@ -1,0 +1,44 @@
+.travel {
+  &__vehicles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+
+    @media print {
+      display: none;
+    }
+  }
+
+  &__speed {
+    margin: var(--space-4) 0 var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  // With very large text
+  &__scroller {
+    overflow-x: auto;
+  }
+
+  &__table {
+    max-width: 48rem;
+  }
+
+  &__destination {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.5rem;
+  }
+
+  &__disc {
+    width: 1.5rem;
+    height: 1.5rem;
+    background-size: cover;
+    border-radius: 50%;
+  }
+
+  &__time {
+    font-weight: bold;
+  }
+}

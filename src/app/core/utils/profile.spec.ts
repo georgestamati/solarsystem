@@ -3,6 +3,12 @@ import { formatDuration, moonProfile, planetProfile } from './profile';
 
 describe('profile', () => {
   it.each([
+    [0, '0 seconds'],
+    [1.01 / 3600, '1 second'],
+    [119 / 3600, '119 seconds'],
+    [2 / 60, '2 minutes'],
+    [1.99, '119.4 minutes'],
+    [2, '2 hours'],
     [9.93, '9.9 hours'],
     [47.9, '47.9 hours'],
     [48, '2 days'],

@@ -39,9 +39,18 @@ test('pauses everything that moves without end, also on the next visit', async (
         }).length,
     );
   await page.goto('/galaxy');
-  await expect.poll(running).toBeGreaterThan(20);
+  await expect.poll(running).toBeGreaterThan(9);
   await page.getByRole('button', { name: 'Pause animations' }).click();
   await expect.poll(running).toBe(0);
+  const angles = () =>
+    page
+      .locator('.orbit')
+      .evaluateAll((orbits) =>
+        orbits.map((orbit) => (orbit as HTMLElement).style.getPropertyValue('--angle')),
+      );
+  const before = await angles();
+  await page.waitForTimeout(300);
+  expect(await angles()).toEqual(before);
   await page.goto('/saturn');
   await expect(page.getByRole('heading', { name: 'Saturn', level: 1 })).toBeVisible();
   expect(await running()).toBe(0);

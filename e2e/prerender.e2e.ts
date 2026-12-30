@@ -6,6 +6,11 @@ for (const [url, title, text] of [
   ['/', 'Solar System', 'Explore'],
   ['/galaxy', 'Galaxy – Solar System', 'The solar system'],
   ['/compare', 'Compare planets – Solar System', 'Neptune'],
+  ['/discover', 'Discover – Solar System', 'Missions'],
+  ['/events', 'Events – Solar System', 'See it in the galaxy'],
+  ['/missions', 'Space missions – Solar System', 'Voyager 2'],
+  ['/distances', 'Distances – Solar System', '4,515 million km'],
+  ['/travel', 'Travel time – Solar System', '160.17 days'],
   ['/you', 'You in space – Solar System', '26.4 kg'],
   ['/quiz', 'Quiz – Solar System', 'Start the quiz'],
   ['/sun', 'Sun – Solar System', '5,500 °C'],
@@ -23,7 +28,7 @@ for (const [url, title, text] of [
 test('the galaxy has its planets, and all the buttons their place', async ({ page }) => {
   await page.goto('/galaxy');
   await expect(page.getByRole('link', { name: /^Open .* details$/ })).toHaveCount(9);
-  await expect(page.getByRole('slider')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Time per second' })).toBeVisible();
   const header = page.getByRole('banner');
   for (const name of ['Pause animations', 'Voice commands', 'Enter fullscreen']) {
     await expect(header.getByRole('button', { name })).toBeVisible();
@@ -34,7 +39,7 @@ test('has no controls for motion where the system asks for less', async ({ page 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/galaxy');
   await expect(page.getByRole('button', { name: 'Pause animations' })).toBeHidden();
-  await expect(page.getByRole('slider')).toBeHidden();
+  await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
 });
 
 test.describe('with only the script for the preferences', () => {
@@ -47,7 +52,7 @@ test.describe('with only the script for the preferences', () => {
     );
     await page.goto('/galaxy');
     await expect(page.getByRole('button', { name: 'Pause animations' })).toBeVisible();
-    await expect(page.getByRole('slider')).toBeHidden();
+    await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
   });
 });
 
@@ -78,11 +83,42 @@ test.describe('on a slow connection', () => {
 
   test('the app shows a date that was picked before it started', async ({ page }) => {
     const start = await openWithoutApp(page, '/galaxy');
-    const date = page.getByLabel('See the planets on a date');
+    const date = page.getByLabel('The planets on');
     await date.fill('1969-07-20');
     start();
     await expect(page).toHaveURL('/galaxy?date=1969-07-20');
     await expect(date).toHaveValue('1969-07-20');
+  });
+
+  test('the app leaves a date alone that is half typed when it starts', async ({ page }) => {
+    const start = await openWithoutApp(page, '/galaxy');
+    const date = page.getByLabel('The planets on');
+    await date.focus();
+    await page.keyboard.type('0720');
+    start();
+    // The marks of the prerendered page go away once the app has taken over.
+    await expect(page.locator('[ngh]')).toHaveCount(0);
+    await page.keyboard.type('1969');
+    await expect(date).toHaveValue('1969-07-20');
+    await expect(page).toHaveURL('/galaxy?date=1969-07-20');
+  });
+
+  test('the header never loses the open page', async ({ page }) => {
+    const start = await openWithoutApp(page, '/compare');
+    await expect(page.locator('nav [aria-current]')).toHaveText('Discover');
+    await page.evaluate(() => {
+      const link = document.querySelector('nav [aria-current]');
+      new MutationObserver(() => {
+        if (!link?.hasAttribute('aria-current')) {
+          document.body.dataset['lost'] = '';
+        }
+      }).observe(document.body, { subtree: true, attributes: true });
+    });
+    start();
+    await expect(page.locator('[ngh]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Jupiter' }).click();
+    await expect(page).toHaveURL(/jupiter/);
+    await expect(page.locator('body')).not.toHaveAttribute('data-lost');
   });
 
   test('the quiz can only be started once the app has', async ({ page }) => {

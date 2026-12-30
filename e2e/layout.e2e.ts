@@ -10,7 +10,7 @@ test('brings the link of the current page into view on a phone', async ({ page }
   await nav.getByRole('link', { name: 'Uranus' }).click();
   await expect(nav.getByRole('link', { name: 'Uranus' })).toBeInViewport({ ratio: 1 });
   await page.goto('/compare');
-  await expect(nav.getByRole('link', { name: 'Compare' })).toBeInViewport({ ratio: 1 });
+  await expect(nav.getByRole('link', { name: 'Discover' })).toBeInViewport({ ratio: 1 });
 });
 
 test('returns to where the user was with the back button', async ({ page }) => {
@@ -50,8 +50,12 @@ for (const viewport of [{ width: 320, height: 256 }, { width: 390, height: 844 }
   test(`has room for everything at ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/galaxy');
-    const slider = await page.getByRole('slider').boundingBox();
-    expect(slider?.width).toBeGreaterThan(150);
+    const sky = await page.locator('.sky').boundingBox();
+    expect(sky?.height).toBeGreaterThan(150);
+    for (const name of ['Today', 'Stop', 'Year']) {
+      await page.getByRole('button', { name }).scrollIntoViewIfNeeded();
+      await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    }
 
     await page.goto('/mars');
     const panel = await page.getByRole('tabpanel').boundingBox();
@@ -59,10 +63,13 @@ for (const viewport of [{ width: 320, height: 256 }, { width: 390, height: 844 }
     const nav = await page.getByRole('navigation').boundingBox();
     expect(nav?.width).toBeGreaterThan(250);
     // Nothing sticks out at the side.
-    const overflow = await page
-      .getByRole('main')
-      .evaluate((main) => main.scrollWidth - main.clientWidth);
-    expect(overflow).toBe(0);
+    for (const url of ['/mars', '/discover', '/events', '/missions', '/distances', '/travel']) {
+      await page.goto(url);
+      const overflow = await page
+        .getByRole('main')
+        .evaluate((main) => main.scrollWidth - main.clientWidth);
+      expect([url, overflow]).toEqual([url, 0]);
+    }
   });
 }
 
@@ -110,8 +117,16 @@ test('prints the galaxy without its controls', async ({ page }) => {
   const mars = page.getByRole('link', { name: 'Open Mars details' });
   await expect(mars).toBeAttached();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('slider')).toBeHidden();
+  await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
   const sky = await page.locator('.sky').boundingBox();
   expect(sky?.height).toBeGreaterThan(300);
   await expect(mars).toBeInViewport();
+});
+
+test('does not print the empty space between the planets', async ({ page }) => {
+  await page.goto('/distances');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('heading', { name: 'Neptune' })).toBeVisible();
+  const height = await page.getByRole('main').evaluate((main) => main.scrollHeight);
+  expect(height).toBeLessThan(2000);
 });

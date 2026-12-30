@@ -1,0 +1,104 @@
+.missions {
+  max-width: 56rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-6);
+
+    @media print {
+      display: none;
+    }
+  }
+
+  // The year next to a line that connects all missions
+  &__mission {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-6);
+    break-inside: avoid;
+  }
+
+  &__year {
+    padding-top: var(--space-4);
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  &__card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: calc(-1 * var(--space-4));
+      left: calc(-0.5 * var(--space-6) - 1px);
+      border-left: 1px solid var(--color-border);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 1.45rem;
+      left: calc(-0.5 * var(--space-6) - 0.25rem - 1px);
+      width: 0.5rem;
+      height: 0.5rem;
+      background: var(--color-accent);
+      border-radius: 50%;
+      forced-color-adjust: none;
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+  }
+
+  &__name {
+    font-size: var(--text-lg);
+  }
+
+  &__agency {
+    color: var(--color-text-muted);
+  }
+
+  &__visits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      gap: var(--space-1);
+      align-items: center;
+    }
+  }
+
+  &__visit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 1.5rem;
+  }
+
+  &__disc {
+    width: 1.25rem;
+    height: 1.25rem;
+    background-size: cover;
+    border-radius: 50%;
+  }
+}

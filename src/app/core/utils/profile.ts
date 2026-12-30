@@ -8,11 +8,19 @@ export interface ProfileEntry {
 const HOURS_PER_DAY = 24;
 export const DAYS_PER_YEAR = 365.25;
 
-const format = (value: number, maximumFractionDigits = 2): string =>
+export const format = (value: number, maximumFractionDigits = 2): string =>
   value.toLocaleString('en-US', { maximumFractionDigits });
 
-/** In the unit that is easiest to picture: hours up to two days, years from two years on. */
+/** In the unit that is easiest to picture: hours from two hours to two days, for example. */
 export const formatDuration = (hours: number): string => {
+  const minutes = hours * 60;
+  if (minutes < 2) {
+    const seconds = format(minutes * 60, 1);
+    return `${seconds} ${seconds === '1' ? 'second' : 'seconds'}`;
+  }
+  if (hours < 2) {
+    return `${format(minutes, 1)} minutes`;
+  }
   const days = hours / HOURS_PER_DAY;
   if (days < 2) {
     return `${format(hours, 1)} hours`;

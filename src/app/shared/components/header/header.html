@@ -4,13 +4,9 @@
       <a
         #link
         class="header__link"
-        (isActiveChange)="$event && reveal(link)"
         [routerLink]="['/', page]"
-        routerLinkActive="header__link--active"
-        ariaCurrentWhenActive="page">
-        @if (page === 'compare') {
-          <app-icon name="compare" />
-        }
+        [class.header__link--active]="page === openLink()"
+        [attr.aria-current]="page === openPage() ? 'page' : page === openLink() ? 'true' : null">
         {{ page | titlecase }}</a
       >
     }

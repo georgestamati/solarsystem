@@ -1,0 +1,132 @@
+.distances {
+  // The way starts below the middle of the screen, so that the distance starts at 0.
+  &__intro {
+    min-height: 50vh;
+
+    @media print {
+      min-height: 0;
+    }
+  }
+
+  &__track {
+    position: relative;
+    max-width: 72rem;
+    // Room for the first label and for Neptune in the middle of the screen
+    height: calc(var(--length) * 1px);
+    margin: var(--space-8) auto 50vh;
+    padding: 0;
+    list-style: none;
+
+    // The way
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 3rem;
+      border-left: 1px dashed var(--color-border);
+    }
+  }
+
+  &__stop {
+    position: absolute;
+    top: calc(var(--top) * 1px);
+    left: 3rem;
+  }
+
+  // To scale, with a ring around it that shows where to look
+  &__body {
+    position: absolute;
+    width: calc(var(--size) * 1px);
+    aspect-ratio: 1;
+    background: var(--color-text);
+    border-radius: 50%;
+    outline: 1px solid var(--color-accent);
+    outline-offset: 0.75rem;
+    transform: translate(-50%, -50%);
+    forced-color-adjust: none;
+
+    @media (forced-colors: active) {
+      background: CanvasText;
+      outline-color: CanvasText;
+    }
+
+    &--sun {
+      background: var(--color-sun-glow);
+    }
+  }
+
+  &__label {
+    width: max-content;
+    max-width: calc(100vw - 7rem);
+    overflow-wrap: anywhere;
+    margin-left: 2.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    transform: translateY(-0.9rem);
+  }
+
+  &__name {
+    font-size: var(--text-lg);
+  }
+
+  &__panel {
+    position: sticky;
+    bottom: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    width: fit-content;
+    max-width: calc(100% - 2 * var(--space-4));
+    margin: 0 var(--space-4) var(--space-4) auto;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+
+    // On a tiny or strongly magnified screen it would cover everything.
+    @media (max-height: 20rem) {
+      position: static;
+    }
+  }
+
+  &__position {
+    width: min(15rem, 100vw - 6rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__light {
+    display: block;
+    color: var(--color-text-muted);
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    > .btn {
+      min-width: 6.5rem;
+    }
+  }
+
+  // Not 50 empty pages
+  @media print {
+    &__panel,
+    &__body,
+    &__track::before {
+      display: none;
+    }
+
+    &__track {
+      height: auto;
+      margin: var(--space-4);
+    }
+
+    &__stop {
+      position: static;
+      break-inside: avoid;
+      margin-bottom: var(--space-4);
+    }
+  }
+}

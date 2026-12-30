@@ -1,17 +1,8 @@
 .quiz {
   max-width: 48rem;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
-
-  &__title {
-    font-size: var(--text-xl);
-    line-height: 1.2;
-  }
 
   &__intro {
-    max-width: 60ch;
-    margin: var(--space-2) 0 var(--space-6);
-    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
   }
 
   &__progress {

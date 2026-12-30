@@ -1,5 +1,5 @@
 import planetsData from '../../../assets/data/solar-system.json';
-import { heliocentricLongitude } from './orbits';
+import { heliocentricLongitude, moonLongitude } from './orbits';
 
 describe('heliocentricLongitude', () => {
   /** Angle between two planets as seen from the Sun, from 0 to 180. */
@@ -20,6 +20,8 @@ describe('heliocentricLongitude', () => {
     ['mercury', 'transit', '2019-11-11T15:20Z'],
     ['venus', 'transit', '2012-06-06T01:30Z'],
     ['venus', 'transit', '1882-12-06T17:00Z'],
+    ['venus', 'transit', '1639-12-04T18:30Z'],
+    ['venus', 'transit', '2117-12-11T02:50Z'],
   ])('lines %s up with Earth at its %s of %s', (planet, _event, date) => {
     expect(angleBetween(planet, 'earth', date)).toBeLessThan(0.5);
   });
@@ -40,6 +42,15 @@ describe('heliocentricLongitude', () => {
       expect(heliocentricLongitude(name, end)).not.toBe(0);
     },
   );
+
+  it('has the Moon in front of the Sun at an eclipse', () => {
+    for (const date of ['1999-08-11T11:03Z', '2024-04-08T18:17Z', '2027-08-02T10:07Z']) {
+      const time = new Date(date);
+      // Seen from the Earth, the Sun is where the Earth is not as seen from the Sun.
+      const angle = moonLongitude(time) - heliocentricLongitude('earth', time);
+      expect(Math.cos(((angle - 180) * Math.PI) / 180)).toBeGreaterThan(0.99);
+    }
+  });
 
   it('leaves the Sun in the middle', () => {
     expect(heliocentricLongitude('sun', new Date())).toBe(0);

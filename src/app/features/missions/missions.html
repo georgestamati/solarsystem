@@ -1,0 +1,52 @@
+<div class="page-content">
+  <h1 class="page-title">Space missions</h1>
+  <p class="page-intro">A selection of the spacecraft that went to the Sun, the planets and their moons.</p>
+
+  <div class="missions__filter" role="group" aria-label="Destination">
+    <button
+      type="button"
+      class="btn btn--quiet"
+      [class.btn--active]="!selected()"
+      [attr.aria-pressed]="!selected()"
+      (click)="select(undefined)">
+      All
+    </button>
+    @for (body of bodies; track body) {
+      <button
+        type="button"
+        class="btn btn--quiet"
+        [class.btn--active]="selected() === body"
+        [attr.aria-pressed]="selected() === body"
+        (click)="select(body)">
+        {{ nameOf(body) | titlecase }}
+      </button>
+    }
+  </div>
+  <p class="visually-hidden" role="status">
+    {{ missions().length }} {{ missions().length === 1 ? 'mission' : 'missions' }}
+  </p>
+
+  <ol class="missions">
+    @for (mission of missions(); track mission.name) {
+      <li class="missions__mission">
+        <p class="missions__year">{{ mission.launched }}</p>
+        <div class="missions__card panel">
+          <h2 class="missions__name">{{ mission.name }}</h2>
+          <p class="missions__agency">{{ mission.agency }}</p>
+          <p>{{ mission.text }}</p>
+          <ul class="missions__visits" aria-label="Visits">
+            @for (visit of mission.visits; track visit.body) {
+              <li>
+                <a class="missions__visit" [routerLink]="['/', visit.body]">
+                  <span class="missions__disc" [style.backgroundImage]="pictureOf(visit.body)"></span>
+                  {{ nameOf(visit.body) | titlecase }}</a
+                >
+                {{ isAhead(visit.year) ? 'planned for' : '' }} {{ visit.year }}
+              </li>
+            }
+          </ul>
+        </div>
+      </li>
+    }
+  </ol>
+</div>
