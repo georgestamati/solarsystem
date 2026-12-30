@@ -2,7 +2,7 @@
   "name": "Solar System",
   "short_name": "Solar System",
   "description": "Explore the planets and moons of our solar system in an interactive 3D model",
-  "start_url": "/galaxy",
+  "start_url": "galaxy",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",

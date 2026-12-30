@@ -12,8 +12,7 @@
           "/*.css",
           "/*.js",
           "/data/**",
-          "/fonts/**",
-          "/img/*.png",
+          "/media/**",
           "/img/planets/*.jpg",
           "!/img/planets/*-hd.jpg",
           "/img/moons/**"

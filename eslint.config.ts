@@ -10,6 +10,7 @@ export default defineConfig(
   {
     ignores: [
       'dist/**',
+      'dist-pages/**',
       'out-tsc/**',
       '.angular/**',
       'coverage/**',

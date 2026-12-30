@@ -67,6 +67,8 @@ src/
 
 ## Hosting
 
+The app is at <https://georgestamati.github.io/solarsystem/>. When all checks have passed on `master`, the workflow in `.github/workflows/ci.yml` publishes it there on GitHub Pages, with `npm run build:pages`: the path `/solarsystem/` has to be known to the build. One of the browser tests opens the app at such an address.
+
 The build writes every page as finished HTML, `/mars` as `mars/index.html` for example, so any server for static files will do. It has to answer unknown paths with `index.csr.html`, an empty page in which the app then explains that the page does not exist, preferably with the status 404.
 
 The production build includes a service worker: after the first visit the app also works offline. Only the large maps are stored as they are viewed; until then the planet pages show the small ones. A new version is downloaded in the background; the app then offers to load it. A Content Security Policy in `index.html` allows only files from the same server.
