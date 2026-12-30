@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
-import { ThemeService } from './theme.service';
+import { BAR_COLORS, ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
   let system: EventTarget & { matches: boolean };
@@ -36,6 +38,18 @@ describe('ThemeService', () => {
   ])('starts with $theme for %o', ({ theme, ...options }) => {
     expect(setup(options).theme()).toBe(theme);
     expect(applied()).toBe(theme);
+  });
+
+  it('uses the same colours as everything else that sets them', () => {
+    const read = (path: string) => readFileSync(join(process.cwd(), 'src', path), 'utf8');
+    const { dark, light } = BAR_COLORS;
+    const [darkToken, lightToken] = [...read('styles/_tokens.scss').matchAll(/--color-bg: (.+);/g)];
+    expect([darkToken?.[1], lightToken?.[1]]).toEqual([dark.replace('#000000', '#000'), light]);
+    expect(read('assets/preferences.js')).toContain(`'dark' ? '${dark}' : '${light}'`);
+    expect(read('index.html')).toContain(`content="${dark}" media="(prefers-color-scheme: dark)"`);
+    expect(read('index.html')).toContain(
+      `content="${light}" media="(prefers-color-scheme: light)"`,
+    );
   });
 
   it('gives the bars of the browser the colour of the theme', () => {

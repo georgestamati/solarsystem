@@ -7,7 +7,7 @@ export type Theme = 'dark' | 'light';
 const STORAGE_KEY = 'theme';
 
 /** For the browser's own bars; the same as --color-bg. */
-const BAR_COLORS: Record<Theme, string> = { dark: '#000000', light: '#e9eff7' };
+export const BAR_COLORS: Record<Theme, string> = { dark: '#000000', light: '#e9eff7' };
 
 @Service()
 export class ThemeService {
@@ -25,13 +25,15 @@ export class ThemeService {
 
     const doc = inject(DOCUMENT);
     // Not in prerendered pages, where preferences.js and the system setting decide.
-    afterRenderEffect(() => {
-      const theme = this.current();
-      doc.documentElement.setAttribute('data-theme', theme);
-      // One for each system setting; the choice made here goes for both.
-      for (const meta of doc.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) {
-        meta.content = BAR_COLORS[theme];
-      }
+    afterRenderEffect({
+      write: () => {
+        const theme = this.current();
+        doc.documentElement.setAttribute('data-theme', theme);
+        // One for each system setting; the choice made here goes for both.
+        for (const meta of doc.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) {
+          meta.content = BAR_COLORS[theme];
+        }
+      },
     });
   }
 

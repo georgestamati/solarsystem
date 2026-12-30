@@ -179,20 +179,24 @@ export class PlanetDetail {
     const navigation = toSignal(
       inject(Router).events.pipe(filter((event) => event instanceof NavigationEnd)),
     );
-    afterRenderEffect(() => {
-      navigation();
-      const index = this.satellites().findIndex(({ name }) => name === this.moon());
-      this.moonDiscs()[index]?.nativeElement.focus();
+    afterRenderEffect({
+      mixedReadWrite: () => {
+        navigation();
+        const index = this.satellites().findIndex(({ name }) => name === this.moon());
+        this.moonDiscs()[index]?.nativeElement.focus();
+      },
     });
 
     // The panel element is reused, so new content would keep the old scroll position.
-    afterRenderEffect(() => {
-      this.planet();
-      this.activeTab();
-      const panel = this.infoPanel()?.nativeElement;
-      if (panel) {
-        panel.scrollTop = 0;
-      }
+    afterRenderEffect({
+      write: () => {
+        this.planet();
+        this.activeTab();
+        const panel = this.infoPanel()?.nativeElement;
+        if (panel) {
+          panel.scrollTop = 0;
+        }
+      },
     });
 
     // Reading stops when its text goes away.

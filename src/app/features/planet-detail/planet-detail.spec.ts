@@ -33,6 +33,7 @@ const PLANETS: BodyFixture[] = [
   },
   { name: 'mars', diameterKm: 6_792 },
   { name: 'earth', diameterKm: 12_756 },
+  { name: 'uranus', moons: [{ ...moon('ariel'), hasPartialMap: true }] },
 ];
 
 describe('PlanetDetail', () => {
@@ -220,6 +221,12 @@ describe('PlanetDetail', () => {
     open('sun');
     expect(fixture.componentInstance.galleryOpen()).toBe(false);
     expect(fixture.componentInstance.galleryImages()[1]?.src).toBe('img/planets/mars-hd.jpg');
+  });
+
+  it('says in the gallery why a map is half dark', () => {
+    open('uranus');
+    expect(fixture.componentInstance.galleryImages().at(-1)?.caption).toContain('no spacecraft');
+    expect(host.querySelector('.moon__disc--partial')).not.toBeNull();
   });
 
   it('reads the active text aloud, and stops on demand', () => {

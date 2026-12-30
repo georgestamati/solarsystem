@@ -3,7 +3,7 @@
     <section class="stage" [attr.aria-label]="(p.name | titlecase) + ' and its surroundings'">
       <div class="stage__sky">
         <div class="planet" [class]="'planet--' + p.name" [style.--axis]="ringTilt()">
-          @if (ringTilt()) {
+          @if (ringTilt() !== undefined) {
             <div class="planet__rings planet__rings--back"></div>
           }
           <div

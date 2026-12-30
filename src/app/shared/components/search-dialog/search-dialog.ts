@@ -77,8 +77,10 @@ export class SearchDialog {
 
   constructor() {
     // The focus stays in the text field, so the browser does not scroll by itself.
-    afterRenderEffect(() => {
-      this.options()[this.activeIndex()]?.nativeElement.scrollIntoView({ block: 'nearest' });
+    afterRenderEffect({
+      mixedReadWrite: () => {
+        this.options()[this.activeIndex()]?.nativeElement.scrollIntoView({ block: 'nearest' });
+      },
     });
   }
 

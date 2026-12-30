@@ -5,8 +5,6 @@ import { planetProfile } from '../../core/utils/profile';
 import { TINY_PX, toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
 
-const MAX_SIZE_PX = 96;
-
 /** What a visitor sees who has not picked anything yet. */
 const EXAMPLE = 'earth,mars';
 
@@ -71,6 +69,6 @@ export class PlanetCompare {
   }
 
   protected relativeSize(planet: Star | Planet): number {
-    return toScale(planet.diameterKm, this.largestKm(), MAX_SIZE_PX);
+    return toScale(planet.diameterKm, this.largestKm());
   }
 }

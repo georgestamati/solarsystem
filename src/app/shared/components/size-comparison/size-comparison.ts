@@ -4,8 +4,6 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
 import { TINY_PX, toScale } from '../../../core/utils/scale';
 import { TexturePipe } from '../../pipes/texture-pipe';
 
-const MAX_SIZE_PX = 96;
-
 @Component({
   selector: 'app-size-comparison',
   imports: [DecimalPipe, TexturePipe, TitleCasePipe],
@@ -24,8 +22,8 @@ export class SizeComparison {
   protected readonly bodies = computed(() => {
     const largest = Math.max(this.diameterKm(), this.earthKm());
     return [
-      { name: 'earth', size: toScale(this.earthKm(), largest, MAX_SIZE_PX) },
-      { name: this.planetName(), size: toScale(this.diameterKm(), largest, MAX_SIZE_PX) },
+      { name: 'earth', size: toScale(this.earthKm(), largest) },
+      { name: this.planetName(), size: toScale(this.diameterKm(), largest) },
     ];
   });
 

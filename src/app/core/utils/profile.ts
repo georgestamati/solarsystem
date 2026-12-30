@@ -6,7 +6,7 @@ export interface ProfileEntry {
 }
 
 const HOURS_PER_DAY = 24;
-const DAYS_PER_YEAR = 365.25;
+export const DAYS_PER_YEAR = 365.25;
 
 const format = (value: number, maximumFractionDigits = 2): string =>
   value.toLocaleString('en-US', { maximumFractionDigits });
