@@ -9,6 +9,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:pages": "ng build --base-href /solarsystem/ --output-path dist-pages && cp dist-pages/browser/index.csr.html dist-pages/browser/404.html",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --no-watch",
     "test:watch": "ng test --watch",
