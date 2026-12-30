@@ -4,7 +4,7 @@ An interactive 3D model of our solar system, built with Angular. Fly through the
 
 ## Getting started
 
-You need Node.js 22.22 or newer, or 24.15 or newer.
+You need Node.js 24.15 or a newer 24.x. Node.js 22.22.3 or a newer 22.x, and 26 or newer, work too.
 
 ```sh
 npm install
@@ -20,6 +20,7 @@ The app runs at <http://localhost:4200>.
 | `npm start`             | Starts the development server                          |
 | `npm run build`         | Builds the app for production into `dist/browser`      |
 | `npm test`              | Runs the unit tests                                    |
+| `npm run test:watch`    | Repeats the unit tests on every change                 |
 | `npm run test:coverage` | Runs the unit tests and checks the coverage thresholds |
 | `npm run e2e`           | Runs the browser tests; starts the app if necessary    |
 | `npm run lint`          | Checks TypeScript and templates                        |
