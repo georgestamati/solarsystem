@@ -8,14 +8,14 @@ interface FakeUtterance {
 }
 
 describe('SpeechService', () => {
-  const synthesis = { speak: jest.fn((_utterance: FakeUtterance) => undefined), cancel: jest.fn() };
+  const synthesis = { speak: vi.fn((_utterance: FakeUtterance) => undefined), cancel: vi.fn() };
   let service: SpeechService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     Object.assign(window, {
       speechSynthesis: synthesis,
-      SpeechSynthesisUtterance: jest.fn(function (this: FakeUtterance, text: string) {
+      SpeechSynthesisUtterance: vi.fn(function (this: FakeUtterance, text: string) {
         this.text = text;
       }),
     });

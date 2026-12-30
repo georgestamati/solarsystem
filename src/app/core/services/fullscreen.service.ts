@@ -1,6 +1,6 @@
-import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, inject, Service, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class FullscreenService {
   private readonly doc = inject(DOCUMENT);
   private readonly state = signal(this.doc.fullscreenElement !== null);

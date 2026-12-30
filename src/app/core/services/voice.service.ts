@@ -1,4 +1,4 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { PlanetDataService } from './planet-data.service';
 import { SpeechService } from './speech.service';
@@ -39,7 +39,7 @@ const KEYWORDS: Array<[string, VoiceCommand]> = [
 ];
 
 /** Turns speech into commands, but only after the user has switched it on. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class VoiceService {
   private readonly planets = inject(PlanetDataService).planets;
   private readonly speech = inject(SpeechService);

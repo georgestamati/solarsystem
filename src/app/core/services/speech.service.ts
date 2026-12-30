@@ -1,7 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 /** Reads texts aloud, one at a time. */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class SpeechService {
   /** Missing in some browsers and web views. */
   private readonly synthesis = (window as Partial<Window>).speechSynthesis;

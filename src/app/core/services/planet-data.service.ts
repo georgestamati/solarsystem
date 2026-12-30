@@ -1,4 +1,4 @@
-import { computed, Injectable } from '@angular/core';
+import { computed, Service } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 
 /** Where a body is drawn next to the one it orbits, in units of the stage; see its styles. */
@@ -43,7 +43,7 @@ export interface SolarSystem {
 
 const DATA_URL = 'data/solar-system.json';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class PlanetDataService {
   private readonly solarSystem = httpResource<SolarSystem>(() => DATA_URL);
 

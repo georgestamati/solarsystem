@@ -13,7 +13,7 @@ describe('ThemeService', () => {
     if (stored) {
       localStorage.setItem('theme', stored);
     }
-    window.matchMedia = jest.fn().mockReturnValue({ matches: systemIsLight });
+    window.matchMedia = vi.fn().mockReturnValue({ matches: systemIsLight });
     const service = TestBed.inject(ThemeService);
     TestBed.tick();
     return service;

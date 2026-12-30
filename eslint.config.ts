@@ -4,7 +4,6 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
-import eslintPluginPrettier from 'eslint-plugin-prettier/recommended';
 
 export default defineConfig(
   // --- Global ignores ---
@@ -31,7 +30,6 @@ export default defineConfig(
       ...tseslint.configs.stylisticTypeChecked,
       ...angular.configs.tsRecommended,
       eslintConfigPrettier,
-      eslintPluginPrettier,
     ],
     processor: angular.processInlineTemplates,
     languageOptions: {
@@ -56,24 +54,21 @@ export default defineConfig(
       '@angular-eslint/no-input-rename': 'error',
       '@angular-eslint/no-output-rename': 'error',
       '@angular-eslint/use-pipe-transform-interface': 'error',
-      // The root component is `App`, following the Angular 20+ naming convention.
-      '@angular-eslint/component-class-suffix': ['error', { suffixes: ['Component', 'App'] }],
-      '@angular-eslint/directive-class-suffix': 'error',
       '@angular-eslint/no-inputs-metadata-property': 'error',
       '@angular-eslint/no-outputs-metadata-property': 'error',
       '@angular-eslint/no-queries-metadata-property': 'error',
       '@angular-eslint/prefer-output-readonly': 'error',
-      '@angular-eslint/prefer-output-emitter-ref': 'warn',
+      '@angular-eslint/prefer-output-emitter-ref': 'error',
 
       // TypeScript strict best practices
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      '@typescript-eslint/no-non-null-assertion': 'warn',
+      '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/await-thenable': 'error',
@@ -92,16 +87,13 @@ export default defineConfig(
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
 
       // General JS best practices
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-console': ['error', { allow: ['warn', 'error'] }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
       'no-var': 'error',
       'prefer-const': 'error',
       'object-shorthand': 'error',
       'prefer-template': 'error',
       curly: ['error', 'all'],
-
-      // Prettier
-      'prettier/prettier': 'error',
     },
   },
 
@@ -112,12 +104,10 @@ export default defineConfig(
       ...angular.configs.templateRecommended,
       ...angular.configs.templateAccessibility,
       eslintConfigPrettier,
-      eslintPluginPrettier,
     ],
     rules: {
       '@angular-eslint/template/no-negated-async': 'error',
       '@angular-eslint/template/no-call-expression': 'off',
-      'prettier/prettier': ['error', { parser: 'angular' }],
     },
   },
 

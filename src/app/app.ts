@@ -1,33 +1,20 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  type ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { Component, type ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { KeyboardService } from './core/services/keyboard.service';
 import { ThemeService } from './core/services/theme.service';
 import { VoiceService } from './core/services/voice.service';
-import { HeaderComponent } from './shared/components/header/header.component';
-import { KeyboardHelpComponent } from './shared/components/keyboard-help/keyboard-help.component';
-import { LoadErrorComponent } from './shared/components/load-error/load-error.component';
-import { SearchDialogComponent } from './shared/components/search-dialog/search-dialog.component';
+import { Header } from './shared/components/header/header';
+import { KeyboardHelp } from './shared/components/keyboard-help/keyboard-help';
+import { LoadError } from './shared/components/load-error/load-error';
+import { SearchDialog } from './shared/components/search-dialog/search-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [
-    HeaderComponent,
-    KeyboardHelpComponent,
-    LoadErrorComponent,
-    RouterOutlet,
-    SearchDialogComponent,
-  ],
+  imports: [Header, KeyboardHelp, LoadError, RouterOutlet, SearchDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');

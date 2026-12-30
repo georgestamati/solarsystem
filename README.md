@@ -4,7 +4,7 @@ An interactive 3D model of our solar system, built with Angular. Fly through the
 
 ## Getting started
 
-You need Node.js 22.
+You need Node.js 22.22 or newer, or 24.15 or newer.
 
 ```sh
 npm install

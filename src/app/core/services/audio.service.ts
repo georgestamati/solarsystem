@@ -1,10 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 import { readPreference, writePreference } from '../utils/storage';
 
 const STORAGE_KEY = 'audio-muted';
 const VOLUME = 0.09;
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AudioService {
   private readonly muted = signal(readPreference(STORAGE_KEY) === 'true');
   /** Created on first use, because browsers block audio before the first click. */

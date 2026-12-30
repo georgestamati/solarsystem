@@ -2,20 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { AudioService } from './audio.service';
 
 describe('AudioService', () => {
-  const ramp = () => ({ setValueAtTime: jest.fn(), exponentialRampToValueAtTime: jest.fn() });
-  const oscillator = { frequency: ramp(), connect: jest.fn(), start: jest.fn(), stop: jest.fn() };
+  const ramp = () => ({ setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
+  const oscillator = { frequency: ramp(), connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
   const context = {
     state: 'running',
     currentTime: 0,
     destination: {},
-    resume: jest.fn().mockResolvedValue(undefined),
+    resume: vi.fn().mockResolvedValue(undefined),
     createOscillator: () => oscillator,
-    createGain: () => ({ gain: ramp(), connect: jest.fn() }),
+    createGain: () => ({ gain: ramp(), connect: vi.fn() }),
   };
-  const AudioContextMock = jest.fn(() => context);
+  const AudioContextMock = vi.fn(function () {
+    return context;
+  });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     localStorage.clear();
     context.state = 'running';
     Object.assign(window, { AudioContext: AudioContextMock });

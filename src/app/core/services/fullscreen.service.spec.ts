@@ -1,3 +1,4 @@
+import { type Mock } from 'vitest';
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FullscreenService } from './fullscreen.service';
@@ -7,17 +8,17 @@ describe('FullscreenService', () => {
   let service: FullscreenService;
   let doc: {
     fullscreenElement: Element | null;
-    documentElement: { requestFullscreen: jest.Mock };
-    exitFullscreen: jest.Mock;
-    addEventListener: jest.Mock<void, [string, () => void]>;
+    documentElement: { requestFullscreen: Mock };
+    exitFullscreen: Mock;
+    addEventListener: Mock<(type: string, listener: () => void) => void>;
   };
 
   beforeEach(() => {
     doc = {
       fullscreenElement: null,
-      documentElement: { requestFullscreen: jest.fn().mockResolvedValue(undefined) },
-      exitFullscreen: jest.fn().mockResolvedValue(undefined),
-      addEventListener: jest.fn(),
+      documentElement: { requestFullscreen: vi.fn().mockResolvedValue(undefined) },
+      exitFullscreen: vi.fn().mockResolvedValue(undefined),
+      addEventListener: vi.fn(),
     };
     TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: doc }] });
     service = TestBed.inject(FullscreenService);
