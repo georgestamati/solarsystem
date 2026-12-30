@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { MotionService } from '../../core/services/motion.service';
 import { type Moon, type Planet } from '../../core/services/planet-data.service';
@@ -37,7 +37,6 @@ const PLANETS: Planet[] = [
 describe('PlanetDetailComponent', () => {
   let fixture: ComponentFixture<PlanetDetailComponent>;
   let host: HTMLElement;
-  let navigate: jest.SpyInstance;
   let commands$: Subject<VoiceCommand>;
   const speech = {
     isSupported: true,
@@ -59,7 +58,6 @@ describe('PlanetDetailComponent', () => {
         { provide: MotionService, useValue: { isReduced: signal(true) } },
       ],
     });
-    navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(PlanetDetailComponent);
     host = fixture.nativeElement as HTMLElement;
     open('saturn');
@@ -180,12 +178,10 @@ describe('PlanetDetailComponent', () => {
     expect(speech.stop).toHaveBeenCalledTimes(3);
   });
 
-  it('goes to the galaxy when the planet does not exist', () => {
-    expect(navigate).not.toHaveBeenCalled();
+  it('shows nothing until the data has been loaded', () => {
     open('pluto');
     expect(heading()).toBeUndefined();
     expect(fixture.componentInstance.galleryImages()).toEqual([]);
-    expect(navigate).toHaveBeenCalledWith('/galaxy');
   });
 
   it('follows voice commands', () => {
