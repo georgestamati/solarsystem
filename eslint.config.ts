@@ -14,6 +14,8 @@ export default defineConfig(
       'out-tsc/**',
       '.angular/**',
       'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
       'node_modules/**',
       '*.mjs',
       '*.cjs',

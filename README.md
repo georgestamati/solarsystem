@@ -1,7 +1,64 @@
-Useful commands:
+# Solar System
 
-Launch server: 
+An interactive 3D model of our solar system, built with Angular. Fly through the galaxy, open a planet to read about it and its moons, or compare up to three planets side by side.
+
+## Getting started
+
+You need Node.js 22.
+
+```sh
+npm install
 npm start
+```
 
-Launch server with debug and supervisor : 
-SET DEBUG=solarsystem:* & npm start
+The app runs at <http://localhost:4200>.
+
+## Commands
+
+| Command                 | What it does                                           |
+| ----------------------- | ------------------------------------------------------ |
+| `npm start`             | Starts the development server                          |
+| `npm run build`         | Builds the app for production into `dist/browser`      |
+| `npm test`              | Runs the unit tests                                    |
+| `npm run test:coverage` | Runs the unit tests and checks the coverage thresholds |
+| `npm run e2e`           | Runs the browser tests; starts the app if necessary    |
+| `npm run lint`          | Checks TypeScript and templates                        |
+| `npm run format`        | Formats all files                                      |
+| `npm run ci`            | Runs all of the checks above, except the browser tests |
+
+Before the first `npm run e2e`, install the browser with `npx playwright install chromium`.
+
+## Keyboard shortcuts
+
+| Key                            | Action                             |
+| ------------------------------ | ---------------------------------- |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Search planets and moons           |
+| <kbd>←</kbd> <kbd>→</kbd>      | Previous or next planet            |
+| <kbd>F</kbd>                   | Toggle fullscreen                  |
+| <kbd>Esc</kbd>                 | Close a dialog or go to the galaxy |
+| <kbd>?</kbd>                   | Show the shortcuts                 |
+
+In browsers with speech recognition, the microphone button turns on voice commands such as "Mars", "galaxy" or "introduction". It is off until you press it.
+
+## Project structure
+
+```
+e2e/                 browser tests
+src/
+  app/
+    core/            services and helpers without a user interface
+    features/        one folder per page
+    shared/          components, directives and pipes used by several pages
+  assets/
+    data/            solar-system.json: all figures and texts
+    img/             textures of the planets and moons
+  styles/            design tokens, shared components and mixins
+```
+
+- **Colours, type sizes and spacing** are custom properties in `src/styles/_tokens.scss`, with a dark and a light theme.
+- **Figures** are stored as plain numbers in `src/assets/data/solar-system.json`. `src/app/core/utils/profile.ts` adds the units.
+- **A new planet** needs an entry in `solar-system.json`, its name in `planet-names.ts`, two textures and an orbit in `src/app/features/galaxy/_scene.scss`. The unit tests report missing data and textures.
+
+## Hosting
+
+The app uses real paths such as `/mars`, so the server has to answer unknown paths with `index.html`. The production build includes a service worker: after the first visit the app also works offline, with the images that were already shown. A new version is downloaded in the background and used from the next visit on.

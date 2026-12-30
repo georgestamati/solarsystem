@@ -7,32 +7,21 @@
       "installMode": "prefetch",
       "resources": {
         "files": [
-          "/favicon.ico",
           "/index.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "/data/**",
+          "/fonts/**"
         ]
       }
     },
     {
-      "name": "assets",
+      "name": "images",
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/img/**", "/fonts/**", "/data/**"]
-      }
-    }
-  ],
-  "dataGroups": [
-    {
-      "name": "planets-api",
-      "urls": ["/data/solar-system.json"],
-      "cacheConfig": {
-        "strategy": "freshness",
-        "maxSize": 10,
-        "maxAge": "7d",
-        "timeout": "5s"
+        "files": ["/favicon.ico", "/img/**"]
       }
     }
   ]
