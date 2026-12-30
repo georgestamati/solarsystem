@@ -1,16 +1,16 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
 import { App } from './app';
 import { KeyboardService } from './core/services/keyboard.service';
 import { PlanetDataService } from './core/services/planet-data.service';
 import { ThemeService } from './core/services/theme.service';
-import { type VoiceCommand, VoiceService } from './core/services/voice.service';
+import { VoiceService } from './core/services/voice.service';
 
 const makeKbStub = () => ({
   searchOpen: signal(false),
   helpOpen: signal(false),
+  singleKeysEnabled: signal(true),
 });
 
 const makeThemeStub = () => ({
@@ -20,7 +20,6 @@ const makeThemeStub = () => ({
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
-  const commands$ = new Subject<VoiceCommand>();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,23 +27,17 @@ describe('App', () => {
       providers: [
         provideRouter([{ path: 'next', children: [] }]),
         { provide: KeyboardService, useValue: makeKbStub() },
-        { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
-        { provide: VoiceService, useValue: { commands$ } },
+        {
+          provide: PlanetDataService,
+          useValue: { planets: signal([]), error: signal(undefined), isLoading: signal(false) },
+        },
+        { provide: VoiceService, useValue: {} },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-  });
-
-  it('should create the root component', () => {
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should contain a router-outlet', () => {
-    const outlet = fixture.nativeElement.querySelector('router-outlet');
-    expect(outlet).not.toBeNull();
   });
 
   it('shows each new page from the top', async () => {
@@ -71,16 +64,18 @@ describe('App', () => {
     expect(focus).toHaveBeenCalled();
   });
 
-  it('navigates by voice', () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    commands$.next({ type: 'gallery' });
-    expect(navigate).not.toHaveBeenCalled();
-    const { helpOpen } = TestBed.inject(KeyboardService);
+  it('closes the dialogs when the page changes, also with the back button', async () => {
+    const { helpOpen, searchOpen } = TestBed.inject(KeyboardService);
     helpOpen.set(true);
-    commands$.next({ type: 'navigate', planet: 'mars' });
+    searchOpen.set(true);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/next');
     expect(helpOpen()).toBe(false);
-    expect(navigate).toHaveBeenLastCalledWith('/mars');
-    commands$.next({ type: 'home' });
-    expect(navigate).toHaveBeenLastCalledWith('/galaxy');
+    expect(searchOpen()).toBe(false);
+
+    // By voice, also to the page that is already open
+    helpOpen.set(true);
+    await router.navigateByUrl('/next');
+    expect(helpOpen()).toBe(false);
   });
 });

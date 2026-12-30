@@ -1,13 +1,13 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { urlPath } from '../utils/url';
 import { PlanetDataService } from './planet-data.service';
 import { SpeechService } from './speech.service';
 
+/** What a planet's page can be told to do. */
 export type VoiceCommand =
-  | { type: 'tab'; tab: 'profile' | 'intro' | 'description' }
-  | { type: 'gallery' }
-  | { type: 'home' }
-  | { type: 'navigate'; planet: string };
+  { type: 'tab'; tab: 'profile' | 'intro' | 'description' } | { type: 'gallery' };
 
 /** The part of the Web Speech API used here; TypeScript's DOM lib does not ship it. */
 interface SpeechRecognitionLike {
@@ -28,19 +28,17 @@ type SpeechWindow = Window & {
 /** Browsers end a session after a pause; the delay keeps a failing one from spinning. */
 const RESTART_DELAY_MS = 300;
 
-const KEYWORDS: Array<[string, VoiceCommand]> = [
+const COMMANDS: Array<[string, VoiceCommand]> = [
   ['profile', { type: 'tab', tab: 'profile' }],
   ['introduction', { type: 'tab', tab: 'intro' }],
   ['description', { type: 'tab', tab: 'description' }],
   ['gallery', { type: 'gallery' }],
-  ['home', { type: 'home' }],
-  ['back', { type: 'home' }],
-  ['galaxy', { type: 'home' }],
 ];
 
 /** Turns speech into commands, but only after the user has switched it on. */
 @Service()
 export class VoiceService {
+  private readonly router = inject(Router);
   private readonly planets = inject(PlanetDataService).planets;
   private readonly speech = inject(SpeechService);
   private readonly recognition = this.createRecognition();
@@ -99,7 +97,7 @@ export class VoiceService {
     recognition.onresult = ({ results }) => {
       const transcript = results[results.length - 1]?.[0]?.transcript;
       if (transcript && this.active()) {
-        this.handleTranscript(transcript.toLowerCase());
+        void this.handleTranscript(transcript.toLowerCase());
       }
     };
     recognition.onerror = ({ error }) => {
@@ -120,16 +118,29 @@ export class VoiceService {
     return recognition;
   }
 
-  private handleTranscript(text: string): void {
-    const command = KEYWORDS.find(([keyword]) => text.includes(keyword))?.[1];
-    if (command) {
-      this.commands.next(command);
+  private async handleTranscript(text: string): Promise<void> {
+    const words = new Set(text.split(/\W+/));
+    const planet = this.planets().find(({ name }) => words.has(name))?.name;
+    const command = COMMANDS.find(([keyword]) => words.has(keyword))?.[1];
+
+    if (!command) {
+      // "From Mars back to the galaxy" is about the galaxy, but "back to Mars" about Mars.
+      if (words.has('galaxy') || words.has('home')) {
+        await this.router.navigateByUrl('/galaxy');
+      } else if (planet) {
+        await this.router.navigateByUrl(`/${planet}`);
+      } else if (words.has('back')) {
+        await this.router.navigateByUrl('/galaxy');
+      }
       return;
     }
-    const words = text.split(/\W+/);
-    const planet = this.planets().find(({ name }) => words.includes(name));
+
     if (planet) {
-      this.commands.next({ type: 'navigate', planet: planet.name });
+      await this.router.navigateByUrl(`/${planet}`);
+      if (urlPath(this.router.url) !== planet) {
+        return; // The user has gone elsewhere in the meantime.
+      }
     }
+    this.commands.next(command);
   }
 }

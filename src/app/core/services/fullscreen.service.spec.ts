@@ -7,6 +7,7 @@ describe('FullscreenService', () => {
   const root = document.documentElement;
   let service: FullscreenService;
   let doc: {
+    fullscreenEnabled: boolean;
     fullscreenElement: Element | null;
     documentElement: { requestFullscreen: Mock };
     exitFullscreen: Mock;
@@ -15,6 +16,7 @@ describe('FullscreenService', () => {
 
   beforeEach(() => {
     doc = {
+      fullscreenEnabled: true,
       fullscreenElement: null,
       documentElement: { requestFullscreen: vi.fn().mockResolvedValue(undefined) },
       exitFullscreen: vi.fn().mockResolvedValue(undefined),
@@ -45,6 +47,19 @@ describe('FullscreenService', () => {
     expect(service.isFullscreen()).toBe(true);
     browserSwitchesTo(null);
     expect(service.isFullscreen()).toBe(false);
+  });
+
+  it('is unavailable where the browser does not support it, as on iPhones', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: DOCUMENT, useValue: { documentElement: {}, addEventListener: vi.fn() } },
+      ],
+    });
+    service = TestBed.inject(FullscreenService);
+    expect(service.isSupported).toBe(false);
+    expect(service.isFullscreen()).toBe(false);
+    expect(() => service.toggle()).not.toThrow();
   });
 
   it('stays out of fullscreen when the request is refused', async () => {

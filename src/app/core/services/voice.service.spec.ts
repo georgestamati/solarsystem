@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { SpeechService } from './speech.service';
 import { providePlanets } from '../../../testing/planets';
 import { type VoiceCommand, VoiceService } from './voice.service';
@@ -16,6 +17,8 @@ describe('VoiceService', () => {
   let recognition: FakeRecognition;
   let commands: VoiceCommand[];
   const isSpeaking = signal(false);
+  const navigateByUrl = vi.fn();
+  const router = { url: '/saturn', navigateByUrl };
 
   const setup = (supported = true) => {
     recognition = new FakeRecognition();
@@ -29,6 +32,7 @@ describe('VoiceService', () => {
     TestBed.configureTestingModule({
       providers: [
         providePlanets([{ name: 'sun' }, { name: 'mars' }]),
+        { provide: Router, useValue: router },
         { provide: SpeechService, useValue: { isSpeaking } },
       ],
     });
@@ -55,6 +59,7 @@ describe('VoiceService', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    navigateByUrl.mockReset().mockResolvedValue(true);
     isSpeaking.set(false);
   });
   afterEach(() => vi.useRealTimers());
@@ -139,20 +144,52 @@ describe('VoiceService', () => {
     ['introduction', { type: 'tab', tab: 'intro' }],
     ['description', { type: 'tab', tab: 'description' }],
     ['open gallery', { type: 'gallery' }],
-    ['go back', { type: 'home' }],
-    ['go to Mars', { type: 'navigate', planet: 'mars' }],
-    ['sun', { type: 'navigate', planet: 'sun' }],
+    ['back to the gallery', { type: 'gallery' }],
   ])('understands "%s"', (transcript, command) => {
     listen();
     say(transcript);
     expect(commands).toEqual([command]);
+    expect(navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['go back', '/galaxy'],
+    ['go to Mars', '/mars'],
+    ['back to Mars', '/mars'],
+    ['from Mars back to the galaxy', '/galaxy'],
+    ['sun', '/sun'],
+  ])('goes elsewhere on "%s"', (transcript, url) => {
+    listen();
+    say(transcript);
+    expect(navigateByUrl.mock.calls).toEqual([[url]]);
+    expect(commands).toEqual([]);
+  });
+
+  it('opens the page of a planet before it shows what was asked for', async () => {
+    listen();
+    say('open the Mars gallery');
+    expect(navigateByUrl).toHaveBeenCalledWith('/mars');
+    expect(commands).toEqual([]);
+    router.url = '/mars?from=mail';
+    await Promise.resolve();
+    expect(commands).toEqual([{ type: 'gallery' }]);
+  });
+
+  it('forgets what was asked for when the user goes elsewhere meanwhile', async () => {
+    listen();
+    say('open the Mars gallery');
+    router.url = '/earth';
+    await Promise.resolve();
+    expect(commands).toEqual([]);
   });
 
   it('ignores anything else, including names inside other words', () => {
     listen();
     say('hello there');
     say('see you on sunday');
+    say('the background of homes');
     expect(commands).toEqual([]);
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('is unavailable where the browser does not support it', () => {

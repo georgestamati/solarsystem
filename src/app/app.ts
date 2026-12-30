@@ -1,18 +1,23 @@
 import { Component, type ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import {
+  NavigationEnd,
+  NavigationSkipped,
+  NavigationStart,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { filter } from 'rxjs';
 import { KeyboardService } from './core/services/keyboard.service';
 import { ThemeService } from './core/services/theme.service';
-import { VoiceService } from './core/services/voice.service';
 import { Header } from './shared/components/header/header';
 import { KeyboardHelp } from './shared/components/keyboard-help/keyboard-help';
-import { LoadError } from './shared/components/load-error/load-error';
+import { AppStatus } from './shared/components/app-status/app-status';
 import { SearchDialog } from './shared/components/search-dialog/search-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [Header, KeyboardHelp, LoadError, RouterOutlet, SearchDialog],
+  imports: [AppStatus, Header, KeyboardHelp, RouterOutlet, SearchDialog],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -26,15 +31,16 @@ export class App {
     const router = inject(Router);
     const keyboard = inject(KeyboardService);
 
-    inject(VoiceService)
-      .commands$.pipe(takeUntilDestroyed())
-      .subscribe((command) => {
-        if (command.type === 'home' || command.type === 'navigate') {
-          // Otherwise the dialog would go on covering the new page.
-          keyboard.searchOpen.set(false);
-          keyboard.helpOpen.set(false);
-          void router.navigateByUrl(command.type === 'home' ? '/galaxy' : `/${command.planet}`);
-        }
+    // Otherwise an open dialog would go on covering the page. The router skips a navigation
+    // to the page that is already open.
+    router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart || event instanceof NavigationSkipped),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        keyboard.searchOpen.set(false);
+        keyboard.helpOpen.set(false);
       });
 
     // All pages scroll in <main>, which the router does not reset.

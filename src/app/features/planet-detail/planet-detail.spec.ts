@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
+import { KeyboardService } from '../../core/services/keyboard.service';
 import { MotionService } from '../../core/services/motion.service';
 import { type Moon, type Planet } from '../../core/services/planet-data.service';
 import { providePlanets } from '../../../testing/planets';
@@ -51,7 +52,7 @@ describe('PlanetDetail', () => {
     commands$ = new Subject();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         providePlanets(PLANETS),
         { provide: VoiceService, useValue: { commands$ } },
         { provide: SpeechService, useValue: speech },
@@ -101,24 +102,31 @@ describe('PlanetDetail', () => {
   });
 
   it('moves between tabs with the arrow keys, without leaving the planet', () => {
-    const outside = vi.fn();
-    host.addEventListener('keydown', outside);
-    const press = (key: string) => {
-      host
-        .querySelector('[aria-selected="true"]')!
-        .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const press = (key: string, modifiers = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...modifiers,
+      });
+      host.querySelector('[aria-selected="true"]')!.dispatchEvent(event);
       fixture.detectChanges();
+      return event.defaultPrevented;
     };
 
-    press('ArrowRight');
+    expect(press('ArrowRight', { shiftKey: true })).toBe(true);
     expect(selectedTab()).toBe('Introduction');
     press('ArrowLeft');
     press('ArrowLeft');
     expect(selectedTab()).toBe('Description');
-    expect(outside).not.toHaveBeenCalled();
-
     press('Home');
-    expect(outside).toHaveBeenCalledTimes(1);
+    expect(selectedTab()).toBe('Profile');
+    press('End');
+    expect(selectedTab()).toBe('Description');
+    expect(press('Escape')).toBe(false);
+    // Goes back in the browser
+    expect(press('ArrowLeft', { altKey: true })).toBe(false);
+    expect(selectedTab()).toBe('Description');
   });
 
   it('describes each moon and opens its card towards the free side', () => {
@@ -127,6 +135,56 @@ describe('PlanetDetail', () => {
     expect(mimas!.querySelector('#moon-mimas')!.textContent).toContain('397 km');
     expect(mimas!.classList).not.toContain('moon--flip');
     expect(titan!.classList).toContain('moon--flip');
+  });
+
+  it('opens a card on hover and on focus, and closes it on Escape', () => {
+    const [mimas, titan] = host.querySelectorAll('.moon');
+    const fire = (element: Element, type: string) => {
+      element.dispatchEvent(new Event(type));
+      fixture.detectChanges();
+    };
+    const openCard = () => host.querySelector('.moon--open strong')?.textContent;
+    const escape = () => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+      return event.defaultPrevented;
+    };
+
+    fire(mimas!, 'focusin');
+    expect(openCard()).toBe('Mimas');
+    fire(titan!, 'mouseenter');
+    expect(openCard()).toBe('Titan');
+    fire(titan!, 'mouseleave');
+    expect(openCard()).toBe('Mimas');
+    fire(mimas!, 'focusout');
+    expect(openCard()).toBeUndefined();
+
+    // The keyboard moves on while the pointer rests.
+    fire(titan!, 'mouseenter');
+    fire(mimas!, 'focusin');
+    expect(openCard()).toBe('Mimas');
+    fire(mimas!, 'focusout');
+    expect(openCard()).toBe('Titan');
+    fire(titan!, 'mouseleave');
+
+    fire(titan!, 'mouseenter');
+    expect(escape()).toBe(true);
+    expect(openCard()).toBeUndefined();
+    // Nothing is open any more, so the key may now leave the page.
+    expect(escape()).toBe(false);
+  });
+
+  it('leaves Escape to an open dialog, and forgets the card on another planet', () => {
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    host.querySelector('.moon')!.dispatchEvent(new Event('mouseenter'));
+    vi.spyOn(TestBed.inject(KeyboardService), 'isDialogOpen').mockReturnValue(true);
+    document.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+
+    open('mars');
+    open('saturn');
+    expect(host.querySelector('.moon--open')).toBeNull();
   });
 
   it("links the Sun's companions to their own pages", () => {

@@ -1,7 +1,11 @@
 import { inject, Service, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
+import { readPreference, writePreference } from '../utils/storage';
+import { urlPath } from '../utils/url';
 import { PlanetDataService } from './planet-data.service';
+
+const STORAGE_KEY = 'single-key-shortcuts';
 
 @Service()
 export class KeyboardService {
@@ -15,59 +19,79 @@ export class KeyboardService {
   /** Whether the keyboard help dialog is open. */
   readonly helpOpen = signal(false);
 
+  private readonly singleKeys = signal(readPreference(STORAGE_KEY) !== 'off');
+  /**
+   * Whether "?" and "F" work. Speech input can press them by accident, so they can be
+   * switched off (WCAG 2.1.4).
+   */
+  readonly singleKeysEnabled = this.singleKeys.asReadonly();
+
   constructor() {
-    this.doc.addEventListener('keydown', (e: KeyboardEvent) => this.handleKey(e));
+    // On the window, so that components can handle a key at the document first.
+    this.doc.defaultView?.addEventListener('keydown', (e) => this.handleKey(e));
+  }
+
+  isDialogOpen(): boolean {
+    return this.doc.querySelector('dialog[open]') !== null;
+  }
+
+  toggleSingleKeys(): void {
+    this.singleKeys.update((enabled) => !enabled);
+    writePreference(STORAGE_KEY, this.singleKeys() ? 'on' : 'off');
   }
 
   private handleKey(e: KeyboardEvent): void {
-    const tag = (e.target as HTMLElement).tagName;
-    const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
-    const dialogOpen = this.doc.querySelector('dialog[open]') !== null;
+    if (e.defaultPrevented) {
+      return;
+    }
+    const targetMatches = (selector: string): boolean =>
+      e.target instanceof Element && e.target.matches(selector);
+    const dialogOpen = this.isDialogOpen();
 
     // Works inside the search field too, where it closes the dialog again.
     if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
       e.preventDefault();
-      this.searchOpen.update((open) => !open && !dialogOpen);
+      if (!e.repeat) {
+        this.searchOpen.update((open) => !open && !dialogOpen);
+      }
       return;
     }
 
-    if (inInput) {
-      return;
-    }
-
-    if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
-      e.preventDefault();
-      this.helpOpen.update((open) => !open && !dialogOpen);
-      return;
-    }
-
-    // An open dialog has the keyboard to itself; the browser closes it on Escape.
     // Combinations such as Alt+Left belong to the browser.
-    if (dialogOpen || e.ctrlKey || e.metaKey || e.altKey) {
+    const isTyping = targetMatches('input:not([type=checkbox], [type=range]), textarea');
+    if (isTyping || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
 
-    // Lower case, because Caps Lock turns "f" into "F".
-    switch (e.key.toLowerCase()) {
-      case 'escape':
-        void this.router.navigateByUrl('/galaxy');
-        break;
-      case 'arrowleft':
-        this.openNeighbour(-1);
-        break;
-      case 'arrowright':
-        this.openNeighbour(1);
-        break;
-      case 'f':
-        this.fullscreen.toggle();
-        break;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      // A slider uses them too.
+      if (!dialogOpen && !targetMatches('input')) {
+        this.openNeighbour(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+      return;
+    }
+
+    // Holding one of the other keys down counts once, or it would switch on and off.
+    if (e.repeat) {
+      return;
+    }
+
+    if (e.key === '?' && this.singleKeys()) {
+      this.helpOpen.update((open) => !open && !dialogOpen);
+    } else if (dialogOpen) {
+      // An open dialog has the keyboard to itself; the browser closes it on Escape.
+    } else if (e.key === 'Escape') {
+      void this.router.navigateByUrl('/galaxy');
+    } else if (e.key.toLowerCase() === 'f' && this.singleKeys()) {
+      // Lower case, because Caps Lock turns "f" into "F".
+      this.fullscreen.toggle();
     }
   }
 
   /** On a planet's page, goes to the previous or next planet, wrapping around. */
   private openNeighbour(offset: 1 | -1): void {
     const names = this.planets().map(({ name }) => name);
-    const index = names.indexOf(this.router.url.slice(1));
+    const index = names.indexOf(urlPath(this.router.url));
     if (index !== -1) {
       void this.router.navigateByUrl(`/${names.at((index + offset) % names.length)}`);
     }

@@ -1,0 +1,33 @@
+.status {
+  position: fixed;
+  left: 50%;
+  z-index: var(--z-banner);
+
+  &--error {
+    top: 50%;
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    padding: var(--space-6);
+    transform: translate(-50%, -50%);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  &--loading {
+    bottom: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    transform: translateX(-50%);
+    // Fast connections never get to see it.
+    animation: appear 0s 0.5s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

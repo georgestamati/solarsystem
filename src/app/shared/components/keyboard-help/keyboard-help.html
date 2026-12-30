@@ -8,7 +8,7 @@
     </div>
     <table class="data-table">
       <tbody>
-        @for (shortcut of shortcuts; track shortcut.description) {
+        @for (shortcut of shortcuts(); track shortcut.description) {
           <tr>
             <td class="help__keys">
               @for (key of shortcut.keys; track key) {
@@ -20,5 +20,9 @@
         }
       </tbody>
     </table>
+    <label class="help__setting">
+      <input type="checkbox" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()" />
+      Single-character shortcuts ({{ singleKeys }})
+    </label>
   </div>
 </app-dialog>

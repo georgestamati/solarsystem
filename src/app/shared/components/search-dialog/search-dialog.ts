@@ -1,4 +1,12 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  linkedSignal,
+  viewChildren,
+} from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { KeyboardService } from '../../../core/services/keyboard.service';
@@ -20,7 +28,9 @@ interface SearchResult {
 })
 export class SearchDialog {
   private readonly router = inject(Router);
-  private readonly planets = inject(PlanetDataService).planets;
+  private readonly data = inject(PlanetDataService);
+  private readonly planets = this.data.planets;
+  private readonly options = viewChildren<ElementRef<HTMLElement>>('option');
 
   protected readonly isOpen = inject(KeyboardService).searchOpen;
 
@@ -46,8 +56,29 @@ export class SearchDialog {
   /** Back to the first result whenever the results change. */
   protected readonly activeIndex = linkedSignal({ source: this.results, computation: () => 0 });
 
+  protected readonly emptyText = computed(() => {
+    if (this.data.error()) {
+      return 'The planet data could not be loaded';
+    }
+    return this.data.isLoading() ? 'Loading…' : 'No results found';
+  });
+
+  constructor() {
+    // The focus stays in the text field, so the browser does not scroll by itself.
+    afterRenderEffect(() => {
+      this.options()[this.activeIndex()]?.nativeElement.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   protected onInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected onPointerMove({ movementX, movementY }: MouseEvent, index: number): void {
+    // The list also scrolls below a pointer that rests; the keyboard is in charge then.
+    if (movementX || movementY) {
+      this.activeIndex.set(index);
+    }
   }
 
   protected onKeydown(event: KeyboardEvent): void {

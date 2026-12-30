@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { Dialog } from '../dialog/dialog';
 import { Icon } from '../icon/icon';
@@ -12,8 +13,6 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ['Ctrl', 'K'], description: 'Search planets and moons' },
   { keys: ['\u2190', '\u2192'], description: 'Previous or next planet' },
   { keys: ['Esc'], description: 'Close a dialog, or go to the galaxy' },
-  { keys: ['?'], description: 'Show or hide this help' },
-  { keys: ['F'], description: 'Toggle fullscreen' },
 ];
 
 @Component({
@@ -23,6 +22,17 @@ const SHORTCUTS: Shortcut[] = [
   styleUrl: './keyboard-help.scss',
 })
 export class KeyboardHelp {
-  protected readonly isOpen = inject(KeyboardService).helpOpen;
-  protected readonly shortcuts = SHORTCUTS;
+  protected readonly keyboard = inject(KeyboardService);
+  protected readonly isOpen = this.keyboard.helpOpen;
+  protected readonly shortcuts = computed(() => [
+    ...SHORTCUTS,
+    ...(this.keyboard.singleKeysEnabled() ? this.singleKeyShortcuts : []),
+  ]);
+  private readonly singleKeyShortcuts: Shortcut[] = [
+    { keys: ['?'], description: 'Show or hide this help' },
+    ...(inject(FullscreenService).isSupported
+      ? [{ keys: ['F'], description: 'Toggle fullscreen' }]
+      : []),
+  ];
+  protected readonly singleKeys = this.singleKeyShortcuts.flatMap(({ keys }) => keys).join(' and ');
 }

@@ -16,8 +16,9 @@ export class FactsCarousel {
   /** Starts over with the facts of another planet. */
   protected readonly index = linkedSignal({ source: this.facts, computation: () => 0 });
 
-  /** The user's choice; starts off for those who prefer less motion. */
-  protected readonly isPlaying = signal(!inject(MotionService).isReduced());
+  private readonly motion = inject(MotionService);
+  /** Starts and stops with all other motion, unless the user decides otherwise. */
+  protected readonly isPlaying = linkedSignal(() => !this.motion.isReduced());
   /** The pointer or the keyboard focus is on the card, so someone may be reading it. */
   protected readonly isHovered = signal(false);
   protected readonly isFocused = signal(false);

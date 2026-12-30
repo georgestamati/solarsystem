@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { AudioService } from '../../../core/services/audio.service';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
+import { MotionService } from '../../../core/services/motion.service';
 import { providePlanets } from '../../../../testing/planets';
 import { ThemeService } from '../../../core/services/theme.service';
 import { VoiceService } from '../../../core/services/voice.service';
@@ -12,11 +13,20 @@ import { Header } from './header';
 describe('Header', () => {
   let fixture: ComponentFixture<Header>;
   let host: HTMLElement;
-  const keyboard = { searchOpen: signal(false), helpOpen: signal(false) };
+  const keyboard = {
+    searchOpen: signal(false),
+    helpOpen: signal(false),
+    singleKeysEnabled: signal(true),
+  };
   const theme = { theme: signal('dark'), toggle: vi.fn() };
   const audio = { isMuted: signal(false), toggleMute: vi.fn() };
   const voice = { isSupported: true, isListening: signal(false), toggle: vi.fn() };
-  const fullscreen = { isFullscreen: signal(false), toggle: vi.fn() };
+  const motion = {
+    isPaused: signal(false),
+    isReducedBySystem: signal(false),
+    togglePaused: vi.fn(),
+  };
+  const fullscreen = { isSupported: true, isFullscreen: signal(false), toggle: vi.fn() };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -25,6 +35,7 @@ describe('Header', () => {
         providePlanets([{ name: 'earth' }, { name: 'mars' }]),
         { provide: KeyboardService, useValue: keyboard },
         { provide: ThemeService, useValue: theme },
+        { provide: MotionService, useValue: motion },
         { provide: AudioService, useValue: audio },
         { provide: FullscreenService, useValue: fullscreen },
         { provide: VoiceService, useValue: voice },
@@ -68,6 +79,8 @@ describe('Header', () => {
   it('names each toggle after what it will do', () => {
     button('Switch to light theme').click();
     button('Mute sounds').click();
+    button('Pause animations').click();
+    expect(motion.togglePaused).toHaveBeenCalled();
     button('Enter fullscreen').click();
     expect(theme.toggle).toHaveBeenCalled();
     expect(audio.toggleMute).toHaveBeenCalled();
@@ -75,10 +88,34 @@ describe('Header', () => {
 
     theme.theme.set('light');
     audio.isMuted.set(true);
+    motion.isPaused.set(true);
     fullscreen.isFullscreen.set(true);
     fixture.detectChanges();
     expect(button('Switch to dark theme')).not.toBeNull();
     expect(button('Unmute sounds')).not.toBeNull();
+    expect(button('Play animations')).not.toBeNull();
     expect(button('Exit fullscreen')).not.toBeNull();
+  });
+
+  it('mentions the single character shortcuts only while they work', () => {
+    expect(button('Keyboard shortcuts').title).toContain('(?)');
+    keyboard.singleKeysEnabled.set(false);
+    fixture.detectChanges();
+    expect(button('Keyboard shortcuts').title).not.toContain('(?)');
+  });
+
+  it('hides the buttons that would do nothing', () => {
+    motion.isPaused.set(false);
+    motion.isReducedBySystem.set(true);
+    fixture.detectChanges();
+    expect(button('Pause animations')).toBeNull();
+
+    fullscreen.isFullscreen.set(false);
+    fullscreen.isSupported = false;
+    const other = TestBed.createComponent(Header);
+    other.detectChanges();
+    host = other.nativeElement as HTMLElement;
+    expect(button('Enter fullscreen')).toBeNull();
+    expect(button('Search')).not.toBeNull();
   });
 });

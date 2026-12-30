@@ -1,0 +1,99 @@
+import { test as base } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+test('Escape closes the card of a moon before it leaves the page', async ({ page }) => {
+  await page.goto('/saturn');
+  await page.getByRole('button', { name: 'Titan' }).hover();
+  const card = page.getByRole('tooltip', { name: 'Titan' });
+  await expect(card).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await expect(page).toHaveURL('/saturn');
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL('/galaxy');
+});
+
+test('keeps the active search result in view', async ({ page }) => {
+  await page.goto('/galaxy');
+  await expect(page.getByRole('link', { name: 'Open Saturn details' })).toBeAttached();
+  await page.keyboard.press('Control+K');
+  await page.getByRole('combobox').fill('a');
+  // The pointer selects a result, and then rests on the list, which moves below it.
+  await page.getByRole('option').nth(3).hover();
+  await page.mouse.move(640, 400);
+  await page.getByRole('option').nth(3).hover();
+  const active = page.getByRole('option', { selected: true });
+  await expect(active).toHaveId('result-3');
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('ArrowUp'); // past the first result to the last ones
+  }
+  await expect(active).toHaveId('result-12');
+  await expect(active).toBeInViewport();
+});
+
+test('pauses everything that moves without end, also on the next visit', async ({ page }) => {
+  const running = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter(({ playState, effect }) => {
+          return playState === 'running' && effect?.getTiming().iterations === Infinity;
+        }).length,
+    );
+  await page.goto('/galaxy');
+  await expect.poll(running).toBeGreaterThan(20);
+  await page.getByRole('button', { name: 'Pause animations' }).click();
+  await expect.poll(running).toBe(0);
+  await page.goto('/saturn');
+  await expect(page.getByRole('heading', { name: 'Saturn', level: 1 })).toBeVisible();
+  expect(await running()).toBe(0);
+  await page.getByRole('button', { name: 'Play animations' }).click();
+  await expect.poll(running).toBeGreaterThan(0);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('a planet opens when a finger only just misses it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/galaxy');
+    const neptune = page.getByRole('link', { name: 'Open Neptune details' });
+    const box = await neptune.boundingBox();
+    expect(box).not.toBeNull();
+    const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
+    // 15px away from the centre is far outside the visible disc.
+    await page.touchscreen.tap(x + width / 2 + 15, y + height / 2);
+    await expect(page).toHaveURL('/neptune');
+  });
+});
+
+// These provoke errors, so they do without the check that there are none.
+base('says that a page could not be loaded, and tries again', async ({ page }) => {
+  await page.goto('/galaxy');
+  await expect(page.getByRole('link', { name: 'Open Mars details' })).toBeAttached();
+  await page.route(/(planet-detail|chunk).*\.js/, (route) => route.abort());
+  await page.keyboard.press('Control+K');
+  await page.getByRole('combobox').fill('mars');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('could not be loaded');
+
+  await page.unrouteAll();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
+});
+
+base('says that the planets are loading, or could not be loaded', async ({ page }) => {
+  let respond: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route('**/data/solar-system.json', async (route) => {
+    await held;
+    await route.fulfill({ status: 404 });
+  });
+  await page.goto('/mars');
+  await expect(page.getByRole('status')).toContainText('Loading');
+  respond();
+  await expect(page.getByRole('alert')).toContainText('could not be loaded');
+
+  await page.unrouteAll();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
+});

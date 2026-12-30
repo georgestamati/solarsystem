@@ -18,7 +18,7 @@
     inset: -1000px -1000px 0 0;
     background: var(--image-star-mask);
     pointer-events: none;
-    animation: drift 50s linear infinite;
+    animation: drift 50s linear infinite var(--endless);
   }
 
   &__main {

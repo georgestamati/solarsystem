@@ -11,7 +11,7 @@
     inset: 0 auto 0 0;
     width: 400%;
     background: var(--texture) 0 0 / 50% 100% repeat-x;
-    animation: spin $spin linear infinite;
+    animation: spin $spin linear infinite var(--endless);
   }
 
   &::after {

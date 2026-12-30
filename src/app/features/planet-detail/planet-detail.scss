@@ -45,6 +45,7 @@
 }
 
 .planet {
+  forced-color-adjust: none;
   position: absolute;
   top: calc(-210 * var(--u));
   left: calc(-500 * var(--u));
@@ -102,8 +103,7 @@
   top: calc(var(--y) - var(--size) / 2);
   left: calc(var(--x) - var(--size) / 2);
 
-  &:hover,
-  &:focus-within {
+  &--open {
     z-index: var(--z-raised);
   }
 
@@ -126,8 +126,7 @@
     }
   }
 
-  &:hover &__disc,
-  &__disc:focus-visible {
+  &--open &__disc {
     transform: scale(1.15);
   }
 
@@ -150,14 +149,21 @@
     transition:
       opacity var(--duration-fast) ease,
       visibility var(--duration-fast) ease;
+
+    // Lets the pointer move across the gap without closing the card
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 calc(-1 * var(--space-3));
+      z-index: -1;
+    }
   }
 
   &--flip &__card {
     left: max(var(--space-2) + var(--size) / 2 - var(--x), -1 * var(--width) - var(--space-3));
   }
 
-  &:hover &__card,
-  &:focus-within &__card {
+  &--open &__card {
     visibility: visible;
     opacity: 1;
   }

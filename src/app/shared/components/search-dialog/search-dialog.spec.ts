@@ -1,8 +1,12 @@
-import { signal } from '@angular/core';
+import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { KeyboardService } from '../../../core/services/keyboard.service';
-import { type Moon, type Planet } from '../../../core/services/planet-data.service';
+import {
+  type Moon,
+  type Planet,
+  PlanetDataService,
+} from '../../../core/services/planet-data.service';
 import { providePlanets } from '../../../../testing/planets';
 import { SearchDialog } from './search-dialog';
 
@@ -88,6 +92,30 @@ describe('SearchDialog', () => {
     expect(active()?.textContent).toContain('Jupiter');
   });
 
+  it('scrolls the active result into view', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    press('ArrowUp');
+    expect(scroll).toHaveBeenLastCalledWith({ block: 'nearest' });
+    expect(scroll.mock.contexts.at(-1)).toBe(active());
+  });
+
+  it('does not claim that there are no results before the planets have loaded', () => {
+    const data = TestBed.inject(PlanetDataService) as unknown as {
+      planets: WritableSignal<Planet[]>;
+      isLoading: WritableSignal<boolean>;
+      error: WritableSignal<Error | undefined>;
+    };
+    const status = () => host.querySelector('[role="status"]')?.textContent;
+    data.planets.set([]);
+    data.isLoading.set(true);
+    fixture.detectChanges();
+    expect(status()).toContain('Loading');
+    data.isLoading.set(false);
+    data.error.set(new Error('offline'));
+    fixture.detectChanges();
+    expect(status()).toContain('could not be loaded');
+  });
+
   it('goes back to the first result when the results change', () => {
     press('ArrowDown');
     type('i');
@@ -103,7 +131,14 @@ describe('SearchDialog', () => {
 
   it('opens a result on click, after highlighting it on hover', () => {
     const option = host.querySelectorAll<HTMLElement>('[role="option"]')[1]!;
-    option.dispatchEvent(new MouseEvent('mouseenter'));
+    // The list scrolls under a pointer that rests.
+    option.dispatchEvent(new MouseEvent('mousemove'));
+    fixture.detectChanges();
+    expect(active()).not.toBe(option);
+
+    const move = new MouseEvent('mousemove');
+    Object.defineProperty(move, 'movementY', { value: 3 }); // unknown to jsdom
+    option.dispatchEvent(move);
     fixture.detectChanges();
     expect(active()).toBe(option);
     option.click();

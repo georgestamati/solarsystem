@@ -44,7 +44,9 @@
   </div>
 }
 
-<div class="scene" appParallax>
+<!-- Only extends the reach of the links inside, which work with the keyboard. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<div class="scene" appParallax (click)="openNearest($event)">
   <div class="orbit-lines"></div>
   <div class="galaxy" #galaxyRef>
     @for (planet of planets(); track planet.name) {
