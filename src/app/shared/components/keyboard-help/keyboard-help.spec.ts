@@ -31,7 +31,9 @@ describe('KeyboardHelp', () => {
   });
 
   it('leaves out fullscreen where the browser does not support it', () => {
-    expect(setup(false).keys).not.toContain('F');
+    const { host, keys } = setup(false);
+    expect(keys).not.toContain('F');
+    expect(host.querySelector('label')?.textContent).toContain('(?)');
   });
 
   it('closes from its button', () => {

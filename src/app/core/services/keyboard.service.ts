@@ -2,6 +2,7 @@ import { inject, Service, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
 import { readPreference, writePreference } from '../utils/storage';
+import { urlPath } from '../utils/url';
 import { PlanetDataService } from './planet-data.service';
 
 const STORAGE_KEY = 'single-key-shortcuts';
@@ -90,8 +91,7 @@ export class KeyboardService {
   /** On a planet's page, goes to the previous or next planet, wrapping around. */
   private openNeighbour(offset: 1 | -1): void {
     const names = this.planets().map(({ name }) => name);
-    const [path = ''] = this.router.url.slice(1).split(/[?#]/);
-    const index = names.indexOf(path);
+    const index = names.indexOf(urlPath(this.router.url));
     if (index !== -1) {
       void this.router.navigateByUrl(`/${names.at((index + offset) % names.length)}`);
     }

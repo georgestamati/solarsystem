@@ -190,7 +190,7 @@ export class PlanetDetail {
 
   protected onTabKeydown(event: KeyboardEvent, index: number): void {
     // Alt+Left, for example, is the browser's way back.
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
     const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];

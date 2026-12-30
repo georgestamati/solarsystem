@@ -18,6 +18,7 @@ describe('VoiceService', () => {
   let commands: VoiceCommand[];
   const isSpeaking = signal(false);
   const navigateByUrl = vi.fn();
+  const router = { url: '/saturn', navigateByUrl };
 
   const setup = (supported = true) => {
     recognition = new FakeRecognition();
@@ -31,7 +32,7 @@ describe('VoiceService', () => {
     TestBed.configureTestingModule({
       providers: [
         providePlanets([{ name: 'sun' }, { name: 'mars' }]),
-        { provide: Router, useValue: { navigateByUrl } },
+        { provide: Router, useValue: router },
         { provide: SpeechService, useValue: { isSpeaking } },
       ],
     });
@@ -155,6 +156,7 @@ describe('VoiceService', () => {
     ['go back', '/galaxy'],
     ['go to Mars', '/mars'],
     ['back to Mars', '/mars'],
+    ['from Mars back to the galaxy', '/galaxy'],
     ['sun', '/sun'],
   ])('goes elsewhere on "%s"', (transcript, url) => {
     listen();
@@ -168,8 +170,17 @@ describe('VoiceService', () => {
     say('open the Mars gallery');
     expect(navigateByUrl).toHaveBeenCalledWith('/mars');
     expect(commands).toEqual([]);
+    router.url = '/mars?from=mail';
     await Promise.resolve();
     expect(commands).toEqual([{ type: 'gallery' }]);
+  });
+
+  it('forgets what was asked for when the user goes elsewhere meanwhile', async () => {
+    listen();
+    say('open the Mars gallery');
+    router.url = '/earth';
+    await Promise.resolve();
+    expect(commands).toEqual([]);
   });
 
   it('ignores anything else, including names inside other words', () => {

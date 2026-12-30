@@ -91,14 +91,17 @@ describe('Galaxy', () => {
     };
     const earth = placeAt('earth', 100);
     const mars = placeAt('mars', 130);
-    const click = (target: string, clientX: number) =>
+    const click = (target: string, clientX: number, pointerType = 'touch') =>
       host
         .querySelector(target)!
-        .dispatchEvent(new MouseEvent('click', { bubbles: true, clientX, clientY: 103 }));
+        .dispatchEvent(
+          new PointerEvent('click', { bubbles: true, clientX, clientY: 103, pointerType }),
+        );
 
     click('.scene', 120);
     expect(mars).toHaveBeenCalledTimes(1);
     click('.scene', 200);
+    click('.scene', 120, 'mouse');
     click('.orbit--sun a', 104);
     expect(earth).not.toHaveBeenCalled();
     expect(mars).toHaveBeenCalledTimes(1);

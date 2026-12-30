@@ -114,7 +114,7 @@ describe('PlanetDetail', () => {
       return event.defaultPrevented;
     };
 
-    expect(press('ArrowRight')).toBe(true);
+    expect(press('ArrowRight', { shiftKey: true })).toBe(true);
     expect(selectedTab()).toBe('Introduction');
     press('ArrowLeft');
     press('ArrowLeft');

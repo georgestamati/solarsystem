@@ -1,6 +1,7 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { urlPath } from '../utils/url';
 import { PlanetDataService } from './planet-data.service';
 import { SpeechService } from './speech.service';
 
@@ -33,7 +34,6 @@ const COMMANDS: Array<[string, VoiceCommand]> = [
   ['description', { type: 'tab', tab: 'description' }],
   ['gallery', { type: 'gallery' }],
 ];
-const HOME_WORDS = ['home', 'back', 'galaxy'];
 
 /** Turns speech into commands, but only after the user has switched it on. */
 @Service()
@@ -120,18 +120,27 @@ export class VoiceService {
 
   private async handleTranscript(text: string): Promise<void> {
     const words = new Set(text.split(/\W+/));
-    const planet = this.planets().find(({ name }) => words.has(name));
+    const planet = this.planets().find(({ name }) => words.has(name))?.name;
     const command = COMMANDS.find(([keyword]) => words.has(keyword))?.[1];
 
+    if (!command) {
+      // "From Mars back to the galaxy" is about the galaxy, but "back to Mars" about Mars.
+      if (words.has('galaxy') || words.has('home')) {
+        await this.router.navigateByUrl('/galaxy');
+      } else if (planet) {
+        await this.router.navigateByUrl(`/${planet}`);
+      } else if (words.has('back')) {
+        await this.router.navigateByUrl('/galaxy');
+      }
+      return;
+    }
+
     if (planet) {
-      // First, so that "Mars gallery" shows the images of Mars.
-      await this.router.navigateByUrl(`/${planet.name}`);
+      await this.router.navigateByUrl(`/${planet}`);
+      if (urlPath(this.router.url) !== planet) {
+        return; // The user has gone elsewhere in the meantime.
+      }
     }
-    if (command) {
-      this.commands.next(command);
-    } else if (!planet && HOME_WORDS.some((word) => words.has(word))) {
-      // "Back to Mars" is about Mars.
-      await this.router.navigateByUrl('/galaxy');
-    }
+    this.commands.next(command);
   }
 }

@@ -34,4 +34,5 @@ export class KeyboardHelp {
       ? [{ keys: ['F'], description: 'Toggle fullscreen' }]
       : []),
   ];
+  protected readonly singleKeys = this.singleKeyShortcuts.flatMap(({ keys }) => keys).join(' and ');
 }

@@ -22,7 +22,7 @@
     </table>
     <label class="help__setting">
       <input type="checkbox" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()" />
-      Shortcuts without Ctrl (? and F)
+      Single-character shortcuts ({{ singleKeys }})
     </label>
   </div>
 </app-dialog>

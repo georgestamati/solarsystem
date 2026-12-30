@@ -62,8 +62,9 @@ export class Galaxy {
   }
 
   /** On phones most planets are too small to hit with a finger, so a near miss counts. */
-  protected openNearest({ target, clientX, clientY }: MouseEvent): void {
-    if ((target as Element).closest('a')) {
+  protected openNearest(event: MouseEvent): void {
+    const { target, clientX, clientY } = event;
+    if ((event as PointerEvent).pointerType === 'mouse' || (target as Element).closest('a')) {
       return;
     }
     const links = [...this.galaxyRef().nativeElement.querySelectorAll<HTMLElement>('a.planet')];

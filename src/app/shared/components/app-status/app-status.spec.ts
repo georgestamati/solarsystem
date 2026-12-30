@@ -11,7 +11,8 @@ describe('AppStatus', () => {
   let host: HTMLElement;
   let data: ReturnType<typeof makeData>;
   let events: Subject<unknown>;
-  const prepareExternalUrl = vi.fn((url: string) => `#/base${url}`);
+  const go = vi.fn();
+  let main: HTMLElement;
 
   const makeData = () => ({
     error: signal<Error | undefined>(undefined),
@@ -20,13 +21,16 @@ describe('AppStatus', () => {
   });
 
   beforeEach(() => {
+    main = document.body.appendChild(document.createElement('main'));
+    main.id = 'main';
+    main.tabIndex = -1;
     data = makeData();
     events = new Subject();
     TestBed.configureTestingModule({
       providers: [
         { provide: PlanetDataService, useValue: data },
         { provide: Router, useValue: { events } },
-        { provide: Location, useValue: { prepareExternalUrl } },
+        { provide: Location, useValue: { go } },
       ],
     });
     fixture = TestBed.createComponent(AppStatus);
@@ -34,10 +38,12 @@ describe('AppStatus', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => main.remove());
+
   const alert = () => host.querySelector('[role=alert]');
 
   it('shows nothing while all is well', () => {
-    expect(host.children).toHaveLength(0);
+    expect(host.textContent).toBe('');
   });
 
   it('says that the planets are loading', () => {
@@ -52,6 +58,7 @@ describe('AppStatus', () => {
     expect(alert()?.textContent).toContain('planet data');
     host.querySelector('button')!.click();
     expect(data.reload).toHaveBeenCalled();
+    expect(document.activeElement).toBe(main);
   });
 
   describe('when a page failed to load', () => {
@@ -65,13 +72,14 @@ describe('AppStatus', () => {
     it('announces it, and opens the page from scratch on demand', () => {
       expect(alert()?.textContent).toContain('page');
       button('Try again').click();
-      expect(window.location.hash).toBe('#/base/mars');
+      expect(go).toHaveBeenCalledWith('/mars'); // jsdom cannot reload; the browser tests do
     });
 
     it('can be closed', () => {
       button('Close').click();
       fixture.detectChanges();
       expect(alert()).toBeNull();
+      expect(document.activeElement).toBe(main);
     });
 
     it.each([

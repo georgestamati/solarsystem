@@ -13,19 +13,21 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
         <p>This page could not be loaded.</p>
         <div class="status__actions">
           <button type="button" class="btn" (click)="open(url)">Try again</button>
-          <button type="button" class="btn btn--quiet" (click)="failedUrl.set(undefined)">
-            Close
-          </button>
+          <button type="button" class="btn btn--quiet" (click)="close()">Close</button>
         </div>
       </div>
     } @else if (data.error()) {
       <div class="status status--error panel" role="alert">
         <p>The planet data could not be loaded.</p>
-        <button type="button" class="btn" (click)="data.reload()">Try again</button>
+        <button type="button" class="btn" (click)="reloadData()">Try again</button>
       </div>
-    } @else if (data.isLoading()) {
-      <p class="status status--loading panel" role="status">Loading the planets…</p>
     }
+    <!-- Always there, because screen readers only announce changes. -->
+    <div role="status">
+      @if (data.isLoading()) {
+        <p class="status status--loading panel">Loading the planets…</p>
+      }
+    </div>
   `,
   styleUrl: './app-status.scss',
 })
@@ -54,6 +56,22 @@ export class AppStatus {
    * published, and browsers may remember that a module failed.
    */
   protected open(url: string): void {
-    this.doc.location.assign(this.location.prepareExternalUrl(url));
+    this.location.go(url);
+    this.doc.location.reload();
+  }
+
+  protected close(): void {
+    this.failedUrl.set(undefined);
+    this.focusPage();
+  }
+
+  protected reloadData(): void {
+    this.data.reload();
+    this.focusPage();
+  }
+
+  /** The focused button disappears, and the focus would be lost with it. */
+  private focusPage(): void {
+    this.doc.getElementById('main')?.focus();
   }
 }
