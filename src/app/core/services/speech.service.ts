@@ -21,8 +21,7 @@ export class SpeechService {
     const session = {};
     const finish = () => {
       if (this.session === session) {
-        this.session = null;
-        this.speaking.set(false);
+        this.stop();
       }
     };
     this.session = session;
@@ -35,6 +34,7 @@ export class SpeechService {
       .map((sentence) => new SpeechSynthesisUtterance(sentence));
     for (const utterance of utterances) {
       utterance.lang = 'en-US';
+      // stop() also drops the sentences that are still queued.
       utterance.onerror = finish;
       utterance.onend = () => {
         if (utterance === utterances.at(-1)) {

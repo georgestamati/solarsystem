@@ -46,6 +46,18 @@ export class FactsCarouselComponent {
     });
   }
 
+  protected togglePlaying(): void {
+    this.isPlaying.update((playing) => !playing);
+    // Pressing Play counts, although the pointer or the focus is still on the button.
+    this.isHovered.set(false);
+    this.isFocused.set(false);
+  }
+
+  protected onFocus(event: Event): void {
+    // A button clicked with the mouse keeps the focus long after the user has moved on.
+    this.isFocused.set((event.target as Element).matches(':focus-visible'));
+  }
+
   protected step(offset: 1 | -1): void {
     const { length } = this.facts();
     this.index.update((index) => (index + offset + length) % length);

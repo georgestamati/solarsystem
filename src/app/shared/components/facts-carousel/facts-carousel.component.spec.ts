@@ -26,12 +26,23 @@ describe('FactsCarouselComponent', () => {
     fixture.detectChanges();
   };
   const trigger = (type: string) => {
-    host.querySelector('section')!.dispatchEvent(new Event(type));
+    // focusin bubbles up from the focused button, mouseenter does not
+    const target = host.querySelector(type.startsWith('focus') ? 'button' : 'section')!;
+    target.dispatchEvent(new Event(type, { bubbles: true }));
     fixture.detectChanges();
   };
 
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  // jsdom cannot tell how an element got the focus.
+  let focusVisible = false;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(Element.prototype, 'matches').mockImplementation(() => focusVisible);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
 
   it('renders nothing without facts, and no controls for a single one', () => {
     setup({ facts: [] });
@@ -72,6 +83,7 @@ describe('FactsCarouselComponent', () => {
     ['focusin', 'focusout'],
   ])('waits between %s and %s', (enter, leave) => {
     setup();
+    focusVisible = true;
     trigger(enter);
     wait(20_000);
     expect(text()?.textContent).toBe('one');
@@ -86,6 +98,23 @@ describe('FactsCarouselComponent', () => {
     click('Pause');
     wait(20_000);
     expect(text()?.textContent).toBe('one');
+    click('Play');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('keeps rotating after a click, although the button keeps the focus', () => {
+    setup();
+    focusVisible = false;
+    trigger('focusin');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('starts at once when Play is pressed, although the card has the focus', () => {
+    setup({ reducedMotion: true });
+    focusVisible = true;
+    trigger('focusin');
     click('Play');
     wait(5000);
     expect(text()?.textContent).toBe('two');

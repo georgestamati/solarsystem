@@ -75,7 +75,10 @@ describe('App', () => {
     const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     commands$.next({ type: 'gallery' });
     expect(navigate).not.toHaveBeenCalled();
+    const { helpOpen } = TestBed.inject(KeyboardService);
+    helpOpen.set(true);
     commands$.next({ type: 'navigate', planet: 'mars' });
+    expect(helpOpen()).toBe(false);
     expect(navigate).toHaveBeenLastCalledWith('/mars');
     commands$.next({ type: 'home' });
     expect(navigate).toHaveBeenLastCalledWith('/galaxy');

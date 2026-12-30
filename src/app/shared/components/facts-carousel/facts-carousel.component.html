@@ -5,7 +5,7 @@
     aria-roledescription="carousel"
     (mouseenter)="isHovered.set(true)"
     (mouseleave)="isHovered.set(false)"
-    (focusin)="isFocused.set(true)"
+    (focusin)="onFocus($event)"
     (focusout)="isFocused.set(false)">
     <h2 class="facts-carousel__label">Did you know?</h2>
     <!-- Announced when the user changes it, but not when it rotates by itself. -->
@@ -16,7 +16,7 @@
           class="btn btn--icon"
           type="button"
           [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
-          (click)="isPlaying.set(!isPlaying())">
+          (click)="togglePlaying()">
           <app-icon [name]="isPlaying() ? 'pause' : 'play'" />
         </button>
         <button class="btn btn--icon" type="button" aria-label="Previous fact" (click)="step(-1)">

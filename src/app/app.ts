@@ -8,6 +8,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { KeyboardService } from './core/services/keyboard.service';
 import { ThemeService } from './core/services/theme.service';
 import { VoiceService } from './core/services/voice.service';
 import { HeaderComponent } from './shared/components/header/header.component';
@@ -36,14 +37,16 @@ export class App {
     inject(ThemeService);
 
     const router = inject(Router);
+    const keyboard = inject(KeyboardService);
 
     inject(VoiceService)
       .commands$.pipe(takeUntilDestroyed())
       .subscribe((command) => {
-        if (command.type === 'home') {
-          void router.navigateByUrl('/galaxy');
-        } else if (command.type === 'navigate') {
-          void router.navigateByUrl(`/${command.planet}`);
+        if (command.type === 'home' || command.type === 'navigate') {
+          // Otherwise the dialog would go on covering the new page.
+          keyboard.searchOpen.set(false);
+          keyboard.helpOpen.set(false);
+          void router.navigateByUrl(command.type === 'home' ? '/galaxy' : `/${command.planet}`);
         }
       });
 
