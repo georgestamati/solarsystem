@@ -1,35 +1,32 @@
-import { effect, inject, Injectable, signal, DOCUMENT } from '@angular/core';
+import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { readPreference, writePreference } from '../utils/storage';
 
 export type Theme = 'dark' | 'light';
 
+const STORAGE_KEY = 'theme';
+
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly doc = inject(DOCUMENT);
+  private readonly current = signal(this.initialTheme());
 
-  readonly theme = signal<Theme>(this.loadTheme());
+  readonly theme = this.current.asReadonly();
 
   constructor() {
-    effect(() => {
-      const t = this.theme();
-      this.doc.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem('theme', t);
-    });
+    const root = inject(DOCUMENT).documentElement;
+    effect(() => root.setAttribute('data-theme', this.current()));
   }
 
+  /** Only an explicit choice is stored; until then the system setting decides on each visit. */
   toggle(): void {
-    this.theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
+    this.current.update((theme) => (theme === 'dark' ? 'light' : 'dark'));
+    writePreference(STORAGE_KEY, this.current());
   }
 
-  private loadTheme(): Theme {
-    try {
-      const saved = localStorage.getItem('theme') as Theme | null;
-      if (saved === 'dark' || saved === 'light') {
-        return saved;
-      }
-      // Respect OS preference
-      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    } catch {
-      return 'dark';
+  private initialTheme(): Theme {
+    const stored = readPreference(STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') {
+      return stored;
     }
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
 }

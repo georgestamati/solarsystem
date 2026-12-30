@@ -31,12 +31,12 @@ describe('GalaxyComponent', () => {
   beforeEach(() => {
     updatePlaybackRate.mockReset();
     // jsdom has no Web Animations: give every orbit one animation.
-    Element.prototype.getAnimations = () => [
+    jest.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
       {
         effect: { getTiming: () => ({ duration: ORBIT_MS }) },
         updatePlaybackRate,
       } as unknown as Animation,
-    ];
+    ]);
 
     stubs = makeStubs();
     TestBed.configureTestingModule({
@@ -54,7 +54,7 @@ describe('GalaxyComponent', () => {
   });
 
   afterEach(() => {
-    Reflect.deleteProperty(Element.prototype, 'getAnimations');
+    jest.restoreAllMocks();
   });
 
   const buttonLabelled = (label: string) =>

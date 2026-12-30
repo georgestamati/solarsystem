@@ -12,10 +12,11 @@ import {
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { PlanetDataService, type PlanetDescription } from '../../core/services/planet-data.service';
 import { SpeechService } from '../../core/services/speech.service';
 import { VoiceService } from '../../core/services/voice.service';
+import { titleCase } from '../../core/utils/planet-names';
 import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { FactsCarouselComponent } from '../../shared/components/facts-carousel/facts-carousel.component';
 import {
@@ -33,8 +34,6 @@ const TABS: Array<{ id: InfoTab; label: string }> = [
   { id: 'description', label: 'Description' },
 ];
 
-const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
-
 @Component({
   selector: 'app-planet-detail',
   imports: [
@@ -50,14 +49,13 @@ const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanetDetailComponent {
-  private readonly router = inject(Router);
   private readonly data = inject(PlanetDataService);
   protected readonly speech = inject(SpeechService);
 
   /** Route param `:planetName`, bound by the router via withComponentInputBinding(). */
-  readonly planetName = input('');
+  readonly planetName = input.required<string>();
 
-  /** Undefined while the data is loading, and for an unknown name. */
+  /** Undefined until the data has been loaded. */
   readonly planet = computed(() => this.data.getPlanet(this.planetName()));
 
   readonly tabs = TABS;
@@ -107,13 +105,6 @@ export class PlanetDetailComponent {
       const panel = this.infoPanel()?.nativeElement;
       if (panel) {
         panel.scrollTop = 0;
-      }
-    });
-
-    // Once the data is there, an unknown name leads back to the galaxy.
-    effect(() => {
-      if (this.data.planets().length > 0 && !this.planet()) {
-        void this.router.navigateByUrl('/galaxy');
       }
     });
 

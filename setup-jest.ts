@@ -10,3 +10,6 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
   this.dispatchEvent(new Event('close'));
 };
+
+// jsdom has no Web Animations; tests that need some provide their own.
+Element.prototype.getAnimations = () => [];
