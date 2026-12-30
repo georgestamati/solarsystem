@@ -3,40 +3,40 @@
     <section class="stage" [attr.aria-label]="(p.name | titlecase) + ' and its surroundings'">
       <div class="stage__sky">
         <div class="planet" [class]="'planet--' + p.name">
-          @if (p.rings) {
+          @if (p.hasRings) {
             <div class="planet__rings planet__rings--back"></div>
           }
           <div
             class="planet__surface"
             [style.--texture]="p.name | texture: 'hd'"
             [style.viewTransitionName]="'planet-' + p.name"></div>
-          @if (p.rings) {
+          @if (p.hasRings) {
             <div class="planet__rings planet__rings--front"></div>
           }
         </div>
       </div>
 
-      @if (p.moons; as moons) {
+      @if (satellites().length > 0) {
         <ul class="moons">
-          @for (moon of moons; track moon.name) {
+          @for (moon of satellites(); track moon.name) {
             <li
               class="moon"
-              [class.moon--flip]="+moon.pos.left > 200"
+              [class.moon--flip]="moon.pos.left > 200"
               [style.--top]="moon.pos.top"
               [style.--left]="moon.pos.left"
               [style.--scale]="moon.pos.scale">
-              @if (p.name === 'sun') {
+              @if (moon.hasPage) {
                 <a
                   class="moon__disc"
                   [routerLink]="['/', moon.name]"
-                  [style.backgroundImage]="moonImageUrl(p.name, moon.name)"
+                  [style.backgroundImage]="cssUrl(moon.texture)"
                   [attr.aria-label]="'Open ' + (moon.name | titlecase)"
                   [attr.aria-describedby]="'moon-' + moon.name"></a>
               } @else {
                 <button
                   class="moon__disc"
                   type="button"
-                  [style.backgroundImage]="moonImageUrl(p.name, moon.name)"
+                  [style.backgroundImage]="cssUrl(moon.texture)"
                   [attr.aria-label]="moon.name | titlecase"
                   [attr.aria-describedby]="'moon-' + moon.name"></button>
               }
@@ -44,10 +44,10 @@
                 <strong class="moon__name">{{ moon.name | titlecase }}</strong>
                 <table class="data-table">
                   <tbody>
-                    @for (entry of entries(moon.description); track entry[0]) {
+                    @for (entry of moon.profile; track entry.label) {
                       <tr>
-                        <th scope="row">{{ entry[0] }}</th>
-                        <td>{{ entry[1] }}</td>
+                        <th scope="row">{{ entry.label }}</th>
+                        <td>{{ entry.value }}</td>
                       </tr>
                     }
                   </tbody>
@@ -88,17 +88,16 @@
         tabindex="0"
         [attr.aria-labelledby]="'tab-' + activeTab()">
         @if (activeText(); as text) {
-          <h2 class="info__title">{{ text.title }}</h2>
-          @for (line of text.content; track $index) {
+          @for (line of text; track $index) {
             <p>{{ line }}</p>
           }
         } @else {
           <table class="data-table">
             <tbody>
-              @for (entry of entries(p.description); track entry[0]) {
+              @for (entry of profile(); track entry.label) {
                 <tr>
-                  <th scope="row">{{ entry[0] }}</th>
-                  <td>{{ entry[1] }}</td>
+                  <th scope="row">{{ entry.label }}</th>
+                  <td>{{ entry.value }}</td>
                 </tr>
               }
             </tbody>
@@ -108,7 +107,7 @@
 
       <div class="info__actions">
         @if (speech.isSupported && activeText(); as text) {
-          <button class="btn" type="button" (click)="toggleReading(text.content)">
+          <button class="btn" type="button" (click)="toggleReading(text)">
             {{ speech.isSpeaking() ? 'Stop reading' : 'Read aloud' }}
           </button>
         }

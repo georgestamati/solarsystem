@@ -34,6 +34,6 @@ describe('routes', () => {
   });
 
   it('knows exactly the planets that have data', () => {
-    expect(planetsData.records.map(({ name }) => name)).toEqual(PLANET_NAMES);
+    expect(planetsData.planets.map(({ name }) => name)).toEqual(PLANET_NAMES);
   });
 });

@@ -4,9 +4,9 @@ import { providePlanets } from '../../core/services/testing';
 import { PlanetCompareComponent } from './planet-compare.component';
 
 const PLANETS: Planet[] = [
-  { name: 'sun', diameterKm: 1000, description: { diameter: '1 000 km', heat: '5 500 °C' } },
-  { name: 'earth', diameterKm: 250, description: { diameter: '250 km', orbit: '365 days' } },
-  { name: 'mars', diameterKm: 125, description: { diameter: '125 km' } },
+  { name: 'sun', diameterKm: 1000, surfaceTemperatureC: 5500 },
+  { name: 'earth', diameterKm: 250, orbitDays: 365 },
+  { name: 'mars', diameterKm: 125 },
   { name: 'venus' },
 ];
 
@@ -44,8 +44,8 @@ describe('PlanetCompareComponent', () => {
 
   it('has a row for every property that any of the planets has', () => {
     pick('Earth', 'Sun');
-    expect(cells('tbody th')).toEqual(['diameter', 'orbit', 'heat']);
-    expect(cells('tbody tr:last-child td')).toEqual(['—', '5 500 °C']);
+    expect(cells('tbody th')).toEqual(['Diameter', 'Orbit period', 'Surface temperature']);
+    expect(cells('tbody tr:last-child td')).toEqual(['—', '5,500 °C']);
   });
 
   it('draws the planets to scale', () => {

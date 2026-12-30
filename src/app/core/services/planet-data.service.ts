@@ -1,40 +1,44 @@
 import { computed, Injectable } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 
-export type PlanetDescription = Record<string, string>;
-
-export interface PlanetPosition {
-  top: string;
-  left: string;
-  scale: string;
+/** Where a body is drawn next to the one it orbits, in units of the stage; see its styles. */
+export interface StagePosition {
+  top: number;
+  left: number;
+  scale: number;
 }
 
-export interface Moon {
+interface Body {
   name: string;
-  description: PlanetDescription;
-  pos: PlanetPosition;
-}
-
-export interface PlanetContent {
-  profile: { title: string };
-  introduction: { title: string; content: string[] };
-  description: { title: string; content: string[] };
-}
-
-export interface Planet {
-  name: string;
-  description?: PlanetDescription;
-  moons?: Moon[];
-  pos?: PlanetPosition;
-  rings?: string;
-  contents?: PlanetContent;
-  facts?: string[];
   diameterKm?: number;
+  rotationHours?: number;
+  /** From the body it orbits. */
+  distanceKm?: number;
+  orbitDays?: number;
+  inclinationDeg?: number;
+}
+
+export interface Moon extends Body {
+  pos: StagePosition;
+}
+
+export interface Planet extends Body {
+  /** All known moons, not only the ones listed in `moons`. */
+  moonCount?: number;
+  axialTiltDeg?: number;
+  coreTemperatureC?: number;
+  surfaceTemperatureC?: number;
+  hasRings?: boolean;
+  moons?: Moon[];
+  /** The planets drawn around the Sun. */
+  companions?: Array<{ name: string; pos: StagePosition }>;
+  introduction?: string[];
+  description?: string[];
+  facts?: string[];
 }
 
 export interface SolarSystem {
-  title: string;
-  records: Planet[];
+  planets: Planet[];
 }
 
 const DATA_URL = 'data/planets.json';
@@ -46,7 +50,7 @@ export class PlanetDataService {
   /** All bodies, or an empty list while loading or after a failed request. */
   readonly planets = computed<Planet[]>(() =>
     // value() throws while the resource is in an error state, so guard with hasValue().
-    this.solarSystem.hasValue() ? this.solarSystem.value().records : [],
+    this.solarSystem.hasValue() ? this.solarSystem.value().planets : [],
   );
 
   readonly isLoading = this.solarSystem.isLoading;

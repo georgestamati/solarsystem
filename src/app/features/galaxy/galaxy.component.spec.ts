@@ -10,7 +10,7 @@ const PLANETS: Planet[] = [
   { name: 'sun' },
   { name: 'earth' },
   { name: 'mars' },
-  { name: 'saturn', rings: '.rings' },
+  { name: 'saturn', hasRings: true },
 ];
 
 const ORBIT_MS = 40_000;

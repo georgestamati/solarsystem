@@ -9,26 +9,26 @@ import { SpeechService } from '../../core/services/speech.service';
 import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { PlanetDetailComponent } from './planet-detail.component';
 
-const moon = (name: string, left = '0'): Moon => ({
+const moon = (name: string, left = 0): Moon => ({
   name,
-  description: { diameter: `${name} km` },
-  pos: { top: '10', left, scale: '0.5' },
+  diameterKm: 397,
+  pos: { top: 10, left, scale: 0.5 },
 });
 
 const PLANETS: Planet[] = [
-  { name: 'sun', diameterKm: 1_392_700, moons: [moon('mars')] },
+  {
+    name: 'sun',
+    diameterKm: 1_392_700,
+    companions: [{ name: 'mars', pos: { top: 0, left: 0, scale: 1 } }],
+  },
   {
     name: 'saturn',
     diameterKm: 120_536,
-    rings: '.rings',
-    description: { diameter: '120 536 km' },
+    hasRings: true,
     facts: ['It has rings'],
-    moons: [moon('mimas'), moon('titan', '550')],
-    contents: {
-      profile: { title: 'Profile' },
-      introduction: { title: 'About Saturn', content: ['Line one.', 'Line two.'] },
-      description: { title: 'Structure', content: ['Mostly gas.'] },
-    },
+    moons: [moon('mimas'), moon('titan', 550)],
+    introduction: ['Line one.', 'Line two.'],
+    description: ['Mostly gas.'],
   },
   { name: 'mars', diameterKm: 6_792 },
   { name: 'earth', diameterKm: 12_756 },
@@ -82,7 +82,7 @@ describe('PlanetDetailComponent', () => {
   it('shows the planet with its profile first', () => {
     expect(heading()).toBe('Saturn');
     expect(selectedTab()).toBe('Profile');
-    expect(panel()).toContain('120 536 km');
+    expect(panel()).toContain('120,536 km');
   });
 
   it('draws rings only around the planets that have them', () => {
@@ -124,7 +124,7 @@ describe('PlanetDetailComponent', () => {
   it('describes each moon and opens its card towards the free side', () => {
     const [mimas, titan] = host.querySelectorAll('.moon');
     expect(mimas!.querySelector('button')!.getAttribute('aria-describedby')).toBe('moon-mimas');
-    expect(mimas!.querySelector('#moon-mimas')!.textContent).toContain('mimas km');
+    expect(mimas!.querySelector('#moon-mimas')!.textContent).toContain('397 km');
     expect(mimas!.classList).not.toContain('moon--flip');
     expect(titan!.classList).toContain('moon--flip');
   });
@@ -134,6 +134,7 @@ describe('PlanetDetailComponent', () => {
     const link = host.querySelector<HTMLElement>('.moon a')!;
     expect(link.getAttribute('href')).toBe('/mars');
     expect(link.style.backgroundImage).toContain('img/planets/mars.jpg');
+    expect(host.querySelector('#moon-mars')!.textContent).toContain('6,792 km');
   });
 
   it('compares the size with Earth, except for Earth itself', () => {
