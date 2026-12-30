@@ -13,10 +13,11 @@ import {
 import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { PlanetDataService, type PlanetDescription } from '../../core/services/planet-data.service';
+import { PlanetDataService, type StagePosition } from '../../core/services/planet-data.service';
 import { SpeechService } from '../../core/services/speech.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { titleCase } from '../../core/utils/planet-names';
+import { moonProfile, planetProfile, type ProfileEntry } from '../../core/utils/profile';
 import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { FactsCarouselComponent } from '../../shared/components/facts-carousel/facts-carousel.component';
 import {
@@ -33,6 +34,16 @@ const TABS: Array<{ id: InfoTab; label: string }> = [
   { id: 'intro', label: 'Introduction' },
   { id: 'description', label: 'Description' },
 ];
+
+interface Satellite {
+  name: string;
+  pos: StagePosition;
+  texture: string;
+  hdTexture: string;
+  profile: ProfileEntry[];
+  /** Planets around the Sun lead to their own page. */
+  hasPage: boolean;
+}
 
 @Component({
   selector: 'app-planet-detail',
@@ -69,31 +80,60 @@ export class PlanetDetailComponent {
 
   /** The text of the active tab; the profile tab shows a table instead. */
   readonly activeText = computed(() => {
-    const contents = this.planet()?.contents;
+    const planet = this.planet();
     switch (this.activeTab()) {
       case 'intro':
-        return contents?.introduction;
+        return planet?.introduction;
       case 'description':
-        return contents?.description;
+        return planet?.description;
       case 'profile':
         return undefined;
     }
   });
 
-  /** The planet's own map, followed by those of its moons. */
-  readonly galleryImages = computed<GalleryImage[]>(() => {
+  protected readonly profile = computed(() => {
     const planet = this.planet();
-    if (!planet) {
-      return [];
-    }
+    return planet ? planetProfile(planet) : [];
+  });
+
+  /** What is drawn around the planet: its moons, or the planets in the case of the Sun. */
+  protected readonly satellites = computed<Satellite[]>(() => {
+    const { name: planetName, moons = [], companions = [] } = this.planet() ?? { name: '' };
     return [
-      { src: planetTexture(planet.name, 'hd'), caption: titleCase(planet.name) },
-      ...(planet.moons ?? []).map(({ name }) => ({
-        src: planet.name === 'sun' ? planetTexture(name, 'hd') : moonTexture(planet.name, name),
-        caption: titleCase(name),
+      ...moons.map((moon) => ({
+        name: moon.name,
+        pos: moon.pos,
+        texture: moonTexture(planetName, moon.name),
+        hdTexture: moonTexture(planetName, moon.name),
+        profile: moonProfile(moon),
+        hasPage: false,
+      })),
+      ...companions.map(({ name, pos }) => ({
+        name,
+        pos,
+        texture: planetTexture(name),
+        hdTexture: planetTexture(name, 'hd'),
+        profile: planetProfile(this.data.getPlanet(name) ?? { name }),
+        hasPage: true,
       })),
     ];
   });
+
+  /** The planet's own map, followed by those of its satellites. */
+  readonly galleryImages = computed<GalleryImage[]>(() => {
+    const planet = this.planet();
+    return planet
+      ? [
+          { src: planetTexture(planet.name, 'hd'), caption: titleCase(planet.name) },
+          ...this.satellites().map(({ name, hdTexture }) => ({
+            src: hdTexture,
+            caption: titleCase(name),
+          })),
+        ]
+      : [];
+  });
+
+  protected readonly cssUrl = cssUrl;
 
   private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
 
@@ -124,17 +164,6 @@ export class PlanetDetailComponent {
           this.galleryOpen.set(true);
         }
       });
-  }
-
-  protected entries(description: PlanetDescription | undefined): Array<[string, string]> {
-    return Object.entries(description ?? {});
-  }
-
-  /** The Sun's "moons" are the planets themselves, which have their own maps. */
-  protected moonImageUrl(planetName: string, moonName: string): string {
-    return cssUrl(
-      planetName === 'sun' ? planetTexture(moonName) : moonTexture(planetName, moonName),
-    );
   }
 
   protected onTabKeydown(event: KeyboardEvent, index: number): void {

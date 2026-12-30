@@ -59,7 +59,7 @@
               class="planet__surface"
               [style.--texture]="planet.name | texture"
               [style.viewTransitionName]="'planet-' + planet.name"></span>
-            @if (planet.rings) {
+            @if (planet.hasRings) {
               <span class="planet__rings"></span>
             }
             @if (planet.name === 'earth') {

@@ -5,8 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { PlanetDataService, type SolarSystem } from './planet-data.service';
 
 const SYSTEM: SolarSystem = {
-  title: 'Solar System',
-  records: [
+  planets: [
     { name: 'earth', diameterKm: 12756 },
     { name: 'mars', diameterKm: 6792 },
   ],
@@ -27,7 +26,7 @@ describe('PlanetDataService', () => {
 
   afterEach(() => http.verify());
 
-  const pendingRequest = () => http.expectOne('data/planets.json');
+  const pendingRequest = () => http.expectOne('data/solar-system.json');
   const settle = () => TestBed.inject(ApplicationRef).whenStable();
 
   it('is loading, with no planets, until the request completes', async () => {
@@ -38,7 +37,7 @@ describe('PlanetDataService', () => {
     await settle();
 
     expect(service.isLoading()).toBe(false);
-    expect(service.planets()).toEqual(SYSTEM.records);
+    expect(service.planets()).toEqual(SYSTEM.planets);
     expect(service.error()).toBeUndefined();
   });
 
@@ -46,7 +45,7 @@ describe('PlanetDataService', () => {
     pendingRequest().flush(SYSTEM);
     await settle();
 
-    expect(service.getPlanet('earth')).toEqual(SYSTEM.records[0]);
+    expect(service.getPlanet('earth')).toEqual(SYSTEM.planets[0]);
     expect(service.getPlanet('pluto')).toBeUndefined();
   });
 

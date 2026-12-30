@@ -8,13 +8,11 @@ import { SearchDialogComponent } from './search-dialog.component';
 
 const moon = (name: string): Moon => ({
   name,
-  description: {},
-  pos: { top: '0', left: '0', scale: '1' },
+  pos: { top: 0, left: 0, scale: 1 },
 });
 
 const PLANETS: Planet[] = [
-  // The data lists the planets as the Sun's moons.
-  { name: 'sun', moons: [moon('mars'), moon('jupiter')] },
+  { name: 'sun', companions: [moon('mars'), moon('jupiter')] },
   { name: 'mars', moons: [moon('phobos'), moon('deimos')] },
   { name: 'jupiter', moons: [moon('io')] },
 ];

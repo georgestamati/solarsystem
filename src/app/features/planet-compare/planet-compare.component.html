@@ -43,11 +43,11 @@
           </tr>
         </thead>
         <tbody>
-          @for (property of properties(); track property) {
+          @for (row of rows(); track row.label) {
             <tr>
-              <th scope="row">{{ property }}</th>
-              @for (planet of selectedPlanets(); track planet.name) {
-                <td>{{ planet.description?.[property] ?? '—' }}</td>
+              <th scope="row">{{ row.label }}</th>
+              @for (value of row.values; track $index) {
+                <td>{{ value ?? '—' }}</td>
               }
             </tr>
           }

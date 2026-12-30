@@ -38,12 +38,9 @@ export class SearchDialogComponent {
       return planets;
     }
 
-    // The data lists the planets as "moons" of the Sun; they are already in the list above.
-    const moons: SearchResult[] = this.planets()
-      .filter(({ name }) => name !== 'sun')
-      .flatMap(({ name, moons = [] }) =>
-        moons.map((moon) => ({ label: moon.name, sublabel: name, route: `/${name}` })),
-      );
+    const moons: SearchResult[] = this.planets().flatMap(({ name, moons = [] }) =>
+      moons.map((moon) => ({ label: moon.name, sublabel: name, route: `/${name}` })),
+    );
     return [...planets, ...moons].filter(({ label }) => label.includes(query));
   });
 

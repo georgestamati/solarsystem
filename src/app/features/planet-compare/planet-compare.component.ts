@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
+import { planetProfile } from '../../core/utils/profile';
 import { toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
@@ -24,10 +25,15 @@ export class PlanetCompareComponent {
     this.selected().flatMap((name) => this.allPlanets().find((p) => p.name === name) ?? []),
   );
 
-  /** Every property that at least one of the selected planets has. */
-  protected readonly properties = computed(() => [
-    ...new Set(this.selectedPlanets().flatMap((p) => Object.keys(p.description ?? {}))),
-  ]);
+  /** A row for every property that at least one of the selected planets has. */
+  protected readonly rows = computed(() => {
+    const profiles = this.selectedPlanets().map(planetProfile);
+    const labels = new Set(profiles.flat().map(({ label }) => label));
+    return [...labels].map((label) => ({
+      label,
+      values: profiles.map((profile) => profile.find((entry) => entry.label === label)?.value),
+    }));
+  });
 
   private readonly largestKm = computed(() =>
     Math.max(...this.selectedPlanets().map((p) => p.diameterKm ?? 0)),
