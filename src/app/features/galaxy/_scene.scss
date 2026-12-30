@@ -1,0 +1,329 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../../../styles/variables' as *;
+
+// One entry per body: orbit radius, body size, axial tilt, orbital period (seconds,
+// Earth = 10) and starting point on the orbit. Sizes are stylised, not to scale. All orbits
+// share one plane: the real inclinations are barely visible, and browsers cut intersecting
+// 3D planes into pieces.
+$bodies: (
+  sun: (
+    orbit: 2em,
+    size: 12em,
+    axis: 0deg,
+    period: 0s,
+    top: 50%,
+    left: 50%,
+  ),
+  mercury: (
+    orbit: 2.7em,
+    size: 0.8em,
+    axis: 0deg,
+    period: 2.408s,
+    top: 50%,
+    left: 0,
+  ),
+  venus: (
+    orbit: 3.2em,
+    size: 1.4em,
+    axis: 3deg,
+    period: 6.152s,
+    top: 50%,
+    left: 100%,
+  ),
+  earth: (
+    orbit: 4em,
+    size: 1.3em,
+    axis: 23.45deg,
+    period: 10s,
+    top: 100%,
+    left: 50%,
+  ),
+  mars: (
+    orbit: 5em,
+    size: 0.7em,
+    axis: 23.98deg,
+    period: 18.8085s,
+    top: 50%,
+    left: 100%,
+  ),
+  jupiter: (
+    orbit: 7em,
+    size: 2em,
+    axis: 3.12deg,
+    period: 118.6s,
+    top: 50%,
+    left: 0,
+  ),
+  saturn: (
+    orbit: 9em,
+    size: 1.2em,
+    axis: 26.73deg,
+    period: 294.6s,
+    top: 0,
+    left: 50%,
+  ),
+  uranus: (
+    orbit: 11em,
+    size: 0.6em,
+    axis: 97.86deg,
+    period: 840.1s,
+    top: 50%,
+    left: 100%,
+  ),
+  neptune: (
+    orbit: 13em,
+    size: 0.5em,
+    axis: 29.31deg,
+    period: 1650s,
+    top: 100%,
+    left: 50%,
+  ),
+);
+
+.scene {
+  // Set by the parallax directive
+  --parallax-x: 0deg;
+  --parallax-z: 0deg;
+  --view: rotateX(calc(70deg - var(--parallax-x))) rotateZ(var(--parallax-z));
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
+  font-size: min(100vw / 166, 100vh / 66);
+  animation: scene-in 1s ease both;
+}
+
+.galaxy {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: var(--view);
+  transform-style: preserve-3d;
+  // The scene consists of large overlapping planes: only the bodies may take the pointer.
+  pointer-events: none;
+}
+
+// All orbit lines are rings of a single gradient, so the whole set is one layer.
+// It stays outside the 3D scene, where it would cut the planets in half.
+@function orbit-lines() {
+  $stops: ();
+  $previous: sun;
+
+  @each $name, $body in $bodies {
+    @if $name != sun {
+      @if $previous == mars {
+        // The asteroid belt (radius 34.5em to 37.5em) sits between Mars and Jupiter.
+        $stops: list.join(
+          $stops,
+          (
+            transparent 34.5em,
+            rgba(200, 190, 170, 0.18) 35.5em,
+            rgba(200, 190, 170, 0.18) 36.5em,
+            transparent 37.5em
+          ),
+          comma
+        );
+      }
+
+      // Orbit boxes are 12em wide in the font size of their orbit.
+      $radius: map.get($body, orbit) * 6;
+      $stops: list.join(
+        $stops,
+        (
+          transparent calc(#{$radius} - 1.5px),
+          rgba(255, 255, 255, 0.35) calc(#{$radius} - 0.5px),
+          rgba(255, 255, 255, 0.35) calc(#{$radius} + 0.5px),
+          transparent calc(#{$radius} + 1.5px)
+        ),
+        comma
+      );
+    }
+
+    $previous: $name;
+  }
+
+  @return radial-gradient(circle, $stops);
+}
+
+.orbit-lines {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 158em;
+  height: 158em;
+  margin: -79em 0 0 -79em;
+  background: orbit-lines();
+  transform: var(--view);
+}
+
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12em;
+  height: 12em;
+  margin: -6em 0 0 -6em;
+  transform-style: preserve-3d;
+  animation: orbit var(--period) linear infinite;
+}
+
+.planet-wrap {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: face-viewer var(--period) linear infinite;
+}
+
+.planet {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border-radius: 50%;
+  transform: rotateZ(var(--axis));
+  transform-style: preserve-3d;
+  pointer-events: auto;
+
+  &__surface {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 50%;
+
+    // The map is twice as wide as the disc; two copies let it scroll seamlessly.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 400%;
+      background: var(--texture) 0 0 / 50% 100% repeat-x;
+      animation: spin 16s linear infinite;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: inset -0.1em 0 0.2em 0 #000;
+    }
+  }
+
+  &__rings {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+
+@each $name, $body in $bodies {
+  .orbit--#{$name} {
+    --axis: #{map.get($body, axis)};
+    --period: #{map.get($body, period)};
+
+    font-size: map.get($body, orbit);
+
+    > .planet-wrap {
+      top: map.get($body, top);
+      left: map.get($body, left);
+
+      > .planet {
+        font-size: map.get($body, size);
+      }
+    }
+  }
+}
+
+.orbit--sun {
+  > .planet-wrap {
+    transform: rotateX(-70deg); // cancels the tilt of the scene
+  }
+
+  .planet__surface {
+    box-shadow: 0 0 0.12em 0.05em orange;
+    animation: glow 5s ease-in-out infinite;
+
+    &::after {
+      box-shadow: inset 0 0 0.4em 0.05em orange;
+    }
+  }
+}
+
+.orbit--saturn .planet__rings {
+  inset: -0.6em;
+  background: $saturnRingsBackground;
+  transform: rotateX(90deg);
+}
+
+.orbit--uranus .planet__rings {
+  inset: -0.4em;
+  background: $uranusRingsBackground;
+  transform: rotateX(60deg);
+}
+
+.orbit--moon {
+  --axis: 0deg;
+  --period: 1s;
+
+  width: 1.8em;
+  height: 1.8em;
+  margin: -0.9em 0 0 -0.9em;
+  animation-name: moon-orbit;
+
+  .planet-wrap {
+    top: 0;
+    left: 50%;
+  }
+
+  .planet {
+    font-size: 0.3em;
+  }
+}
+
+@keyframes orbit {
+  from {
+    transform: rotateZ(0);
+  }
+  to {
+    transform: rotateZ(-360deg);
+  }
+}
+
+@keyframes moon-orbit {
+  from {
+    transform: rotateX(90deg) rotateZ(0);
+  }
+  to {
+    transform: rotateX(90deg) rotateZ(-360deg);
+  }
+}
+
+// Counter-rotates against the orbit so that the disc keeps facing the viewer.
+@keyframes face-viewer {
+  from {
+    transform: rotateX(-90deg) rotateY(360deg);
+  }
+  to {
+    transform: rotateX(-90deg) rotateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 0.22em 0.1em orange;
+  }
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}

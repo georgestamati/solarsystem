@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
+import { TexturePipe } from '../../pipes/texture.pipe';
 
 const EARTH_DIAMETER = 12756;
 
 @Component({
   selector: 'app-size-comparison',
   standalone: true,
-  imports: [DecimalPipe, TitleCasePipe],
+  imports: [DecimalPipe, TexturePipe, TitleCasePipe],
   templateUrl: './size-comparison.component.html',
   styleUrl: './size-comparison.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

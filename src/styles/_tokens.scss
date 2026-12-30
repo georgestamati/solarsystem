@@ -1,6 +1,8 @@
 // CSS custom properties — defined on :root, consumed across all component styles.
 
 :root {
+  --font-body: 'Saira', system-ui, sans-serif;
+
   // ── Colour palette ──────────────────────────────────────────────────────────
   --color-accent: aqua;
   --color-bg: #000;

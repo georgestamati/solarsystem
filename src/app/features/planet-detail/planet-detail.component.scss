@@ -15,7 +15,7 @@
   @include scaleElement(0, scale(0, 0));
 
   &.universe__same-session {
-    @include animationMixin(scaleUniverse, 1s, 4s);
+    @include animationMixin(scaleUniverse, 1s, 0s);
   }
 }
 

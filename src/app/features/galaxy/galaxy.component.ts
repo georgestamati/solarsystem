@@ -1,101 +1,58 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
-  computed,
-  effect,
   type ElementRef,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PlanetDataService } from '../../core/services/planet-data.service';
-import { VoiceService } from '../../core/services/voice.service';
-import { SessionService } from '../../core/services/session.service';
-import { FullscreenService } from '../../core/services/fullscreen.service';
+import { Router, RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
+import { FullscreenService } from '../../core/services/fullscreen.service';
+import { PlanetDataService } from '../../core/services/planet-data.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { VoiceService } from '../../core/services/voice.service';
+import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { MenuComponent } from '../../shared/components/menu/menu.component';
 import { ParallaxDirective } from '../../shared/directives/parallax.directive';
+import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
 export type SpeedMode = 'real' | 'uniform' | 'custom';
 
-// Base durations (seconds) — must match SCSS $*OrbitalRotation variables.
-const BASE_DURATIONS: Record<string, number> = {
-  sun: 0,
-  mercury: 2.408,
-  venus: 6.152,
-  earth: 10,
-  moon: 1,
-  mars: 18.8085,
-  asteroids: 95,
-  jupiter: 118.6,
-  saturn: 294.6,
-  uranus: 840.1,
-  neptune: 1650,
-};
-
-// In "uniform" mode every planet takes this many seconds per orbit.
-const UNIFORM_DURATION = 10;
+/** In "uniform" mode every body takes this long per orbit. */
+const UNIFORM_ORBIT_MS = 10_000;
 
 @Component({
   selector: 'app-galaxy',
-  standalone: true,
-  imports: [MenuComponent, ParallaxDirective, RouterLink],
+  imports: [MenuComponent, ParallaxDirective, RouterLink, TexturePipe, TitleCasePipe],
   templateUrl: './galaxy.component.html',
   styleUrl: './galaxy.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GalaxyComponent {
-  private readonly data = inject(PlanetDataService);
   private readonly voice = inject(VoiceService);
-  private readonly session = inject(SessionService);
   private readonly router = inject(Router);
-  readonly fullscreen = inject(FullscreenService);
-  readonly audio = inject(AudioService);
-  readonly theme = inject(ThemeService);
+  protected readonly fullscreen = inject(FullscreenService);
+  protected readonly audio = inject(AudioService);
+  protected readonly theme = inject(ThemeService);
 
-  /** Direct signal from httpResource — no Observable bridge needed. */
-  readonly planets = this.data.planets;
-
-  /** Planets excluding the Sun (sun is rendered separately as the static centre). */
-  readonly orbitPlanets = computed(() => this.planets().filter((p) => p.name !== 'sun'));
-
+  readonly planets = inject(PlanetDataService).planets;
   readonly speedMode = signal<SpeedMode>('real');
   readonly customSpeed = signal(1);
 
-  private readonly galaxyRef = viewChild<ElementRef<HTMLElement>>('galaxyRef');
+  protected readonly moonTexture = cssUrl(moonTexture('earth', 'moon'));
+
+  private readonly galaxyRef = viewChild.required<ElementRef<HTMLElement>>('galaxyRef');
 
   constructor() {
-    // Mark intro as seen — replaces ngOnInit
-    this.session.markIntroSeen();
-
-    // Apply CSS custom property durations whenever speed or mode changes
-    effect(() => {
-      const mode = this.speedMode();
-      const speed = this.customSpeed();
-      const el = this.galaxyRef()?.nativeElement ?? document.documentElement;
-
-      for (const [name, base] of Object.entries(BASE_DURATIONS)) {
-        let duration: number;
-        if (name === 'sun') {
-          duration = 0;
-        } else if (mode === 'uniform') {
-          duration = UNIFORM_DURATION;
-        } else if (mode === 'custom') {
-          duration = base / speed;
-        } else {
-          duration = base; // 'real'
-        }
-        el.style.setProperty(`--${name}-duration`, `${duration}s`);
-      }
-
-      // Global divisor for SCSS calc()
-      el.style.setProperty('--orbit-speed', mode === 'custom' ? String(speed) : '1');
+    afterRenderEffect(() => {
+      this.planets(); // re-apply once the orbits have been rendered
+      this.applySpeed(this.speedMode(), this.customSpeed());
     });
 
-    // Voice commands for the galaxy view — auto-cleaned up via takeUntilDestroyed
     this.voice.commands$.pipe(takeUntilDestroyed()).subscribe((cmd) => {
       if (cmd.type === 'navigate' && cmd.payload) {
         void this.router.navigateByUrl(`/${cmd.payload}`);
@@ -103,19 +60,35 @@ export class GalaxyComponent {
     });
   }
 
-  navigate(planet: string): void {
-    this.audio.playClick();
-    void this.router.navigateByUrl(`/${planet}`);
-  }
-
   setSpeedMode(mode: SpeedMode): void {
     this.speedMode.set(mode);
   }
 
   onCustomSpeedChange(event: Event): void {
-    const val = parseFloat((event.target as HTMLInputElement).value);
-    if (!isNaN(val) && val > 0) {
-      this.customSpeed.set(val);
+    const value = Number((event.target as HTMLInputElement).value);
+    if (value > 0) {
+      this.customSpeed.set(value);
+      this.speedMode.set('custom');
+    }
+  }
+
+  /**
+   * The stylesheet owns each body's real orbital period; this only changes the playback rate.
+   * Unlike changing `animation-duration`, that keeps every planet where it currently is.
+   */
+  private applySpeed(mode: SpeedMode, customSpeed: number): void {
+    const orbiting = this.galaxyRef().nativeElement.querySelectorAll('.orbit, .planet-wrap');
+    for (const element of orbiting) {
+      for (const animation of element.getAnimations()) {
+        const period = Number(animation.effect?.getTiming().duration);
+        const uniformRate = period > 0 ? period / UNIFORM_ORBIT_MS : 1;
+        const rates: Record<SpeedMode, number> = {
+          real: 1,
+          uniform: uniformRate,
+          custom: customSpeed,
+        };
+        animation.updatePlaybackRate(rates[mode]);
+      }
     }
   }
 }

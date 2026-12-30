@@ -98,17 +98,17 @@ describe('PlanetDetailComponent', () => {
     expect(comp.hoveredMoon()).toBeNull();
   });
 
-  it('moonImageUrl() returns moon.jpg for earth moon', () => {
-    expect(comp.moonImageUrl('earth', 'moon')).toBe('url(assets/img/moon.jpg)');
+  it('moonImageUrl() returns the map of the moon', () => {
+    expect(comp.moonImageUrl('mars', 'phobos')).toBe('url("img/moons/mars/phobos.jpg")');
   });
 
-  it('moonImageUrl() returns planet texture for other moons', () => {
-    expect(comp.moonImageUrl('mars', 'phobos')).toBe('url(assets/img/mars.jpg)');
+  it('moonImageUrl() uses the planet maps on the Sun page', () => {
+    expect(comp.moonImageUrl('sun', 'mars')).toBe('url("img/planets/mars.jpg")');
   });
 
   it('openGallery() sets galleryImages and opens modal', () => {
     comp.openGallery();
-    expect(comp.galleryImages()).toEqual(['assets/img/earth.jpg']);
+    expect(comp.galleryImages()).toEqual(['img/planets/earth-hd.jpg']);
     expect(comp.modalOpen()).toBe(true);
   });
 

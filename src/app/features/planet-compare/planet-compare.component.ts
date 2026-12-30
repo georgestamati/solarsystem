@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TitleCasePipe } from '@angular/common';
 import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
 import { MenuComponent } from '../../shared/components/menu/menu.component';
+import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
 // Approximate diameters in km for size visualization
 const DIAMETER_KM: Record<string, number> = {
@@ -20,7 +21,7 @@ const DIAMETER_KM: Record<string, number> = {
 @Component({
   selector: 'app-planet-compare',
   standalone: true,
-  imports: [MenuComponent, TitleCasePipe],
+  imports: [MenuComponent, TexturePipe, TitleCasePipe],
   templateUrl: './planet-compare.component.html',
   styleUrl: './planet-compare.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

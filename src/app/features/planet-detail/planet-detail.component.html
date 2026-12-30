@@ -9,7 +9,7 @@
           <div
             [id]="p.name"
             class="planet"
-            [style.backgroundImage]="'url(assets/img/' + p.name + '.jpg)'"
+            [style.backgroundImage]="p.name | texture: 'hd'"
             [style.viewTransitionName]="'planet-' + p.name"></div>
 
           @if (p.moons?.length) {
