@@ -30,6 +30,7 @@ export class SpeechService {
 
     // Sentence by sentence: Chrome cuts off long utterances without reporting an end.
     const utterances = text
+      .trim()
       .split(/(?<=[.!?])\s+/)
       .map((sentence) => new SpeechSynthesisUtterance(sentence));
     for (const utterance of utterances) {

@@ -33,7 +33,7 @@ describe('SpeechService', () => {
   });
 
   it('speaks a long text sentence by sentence', () => {
-    service.speak('It is 1.5 times larger. Is it? Yes');
+    service.speak('It is 1.5 times larger. Is it? Yes ');
     expect(synthesis.speak.mock.calls.map(([{ text }]) => text)).toEqual([
       'It is 1.5 times larger.',
       'Is it?',
