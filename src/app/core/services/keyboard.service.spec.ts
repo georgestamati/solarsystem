@@ -47,6 +47,16 @@ describe('KeyboardService', () => {
     expect(service.searchOpen()).toBe(false);
   });
 
+  it('opens search with Caps Lock on', () => {
+    press('K', { ctrlKey: true });
+    expect(service.searchOpen()).toBe(true);
+  });
+
+  it.each([{ shiftKey: true }, { altKey: true }])('leaves Ctrl+K with %o alone', (modifier) => {
+    expect(press('K', { ctrlKey: true, ...modifier })).not.toHaveBeenCalled();
+    expect(service.searchOpen()).toBe(false);
+  });
+
   it('toggles help with ?', () => {
     press('?', { shiftKey: true });
     expect(service.helpOpen()).toBe(true);

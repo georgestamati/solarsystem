@@ -6,7 +6,12 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["jest.config.ts", "eslint.config.ts"],
+  "include": [
+    "jest.config.ts",
+    "eslint.config.ts",
+    "playwright.config.ts",
+    "e2e/**/*.ts"
+  ],
   "ts-node": {
     "transpileOnly": true,
     "compilerOptions": {
