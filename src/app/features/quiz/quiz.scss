@@ -53,6 +53,7 @@
     }
 
     &--wrong {
+      --mat-button-outlined-disabled-outline-color: var(--color-outline);
       border-style: dashed;
     }
   }

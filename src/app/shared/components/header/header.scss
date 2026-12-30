@@ -71,6 +71,13 @@
   &__actions {
     display: flex;
     flex-shrink: 0;
+
+    // With large text they move closer together instead of leaving the screen.
+    > .mat-mdc-icon-button.mat-mdc-button-base {
+      flex-shrink: 1;
+      min-width: 0;
+      padding-inline: 0;
+    }
   }
 
   &__voice--on {

@@ -28,6 +28,14 @@ html {
     )
   );
 
+  // A ring around what has the focus; the default is a faint tint.
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--color-accent),
+      border-width: 2px,
+    )
+  );
+
   // Heights grow along with the text on very large screens.
   @include mat.button-overrides(
     (
@@ -53,9 +61,20 @@ html {
     (
       container-height: var(--control-size),
       container-shape-radius: var(--radius-md),
-      with-avatar-avatar-size: 1.5rem,
+      with-icon-icon-size: 1.5rem,
       with-avatar-avatar-shape-radius: 50%,
       label-text-color: var(--color-text),
+    )
+  );
+  @include mat.tabs-overrides(
+    (
+      container-height: 3rem,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      container-height: 3.5rem,
+      container-vertical-padding: 1rem,
     )
   );
   @include mat.card-overrides(
@@ -68,6 +87,14 @@ html {
       container-shape: var(--radius-lg),
     )
   );
+}
+
+// Those that can still have the focus keep their usual colours otherwise.
+@media (forced-colors: active) {
+  .mat-mdc-button-base.mat-mdc-button-disabled-interactive[aria-disabled='true'] {
+    color: GrayText;
+    border-color: GrayText;
+  }
 }
 
 .mat-icon {

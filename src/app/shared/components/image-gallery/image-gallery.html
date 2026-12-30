@@ -1,8 +1,6 @@
-<app-dialog [label]="label()" [wide]="true" [(open)]="open">
+<app-dialog [label]="label()" [wide]="true" [(open)]="open" (keyPressed)="onKey($event)">
   @if (open() && current(); as image) {
-    <!-- The keys are pressed on the buttons inside. -->
-    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-    <figure class="gallery" (keydown.arrowleft)="step(-1)" (keydown.arrowright)="step(1)">
+    <figure class="gallery">
       <div class="gallery__frame">
         <!-- A new element for each image, or the previous one would stay until the next has loaded. -->
         @for (src of [image.src]; track src) {

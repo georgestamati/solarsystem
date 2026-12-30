@@ -12,6 +12,19 @@ test('Escape closes the card of a moon before it leaves the page', async ({ page
   await expect(page).toHaveURL('/galaxy');
 });
 
+test('steps through the gallery with the keys, also after a click on the picture', async ({
+  page,
+}) => {
+  await page.goto('/mars');
+  await page.getByRole('button', { name: 'View images' }).click();
+  await page.getByRole('dialog').getByRole('img').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Phobos (2 of 3)')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page).toHaveURL('/mars');
+});
+
 test('keeps the active search result in view', async ({ page }) => {
   await page.goto('/galaxy');
   await expect(page.getByRole('link', { name: 'Open Saturn details' })).toBeAttached();

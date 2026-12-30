@@ -32,6 +32,12 @@ export class ImageGallery {
     computation: () => 'loading',
   });
 
+  protected onKey({ key }: KeyboardEvent): void {
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      this.step(key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
+
   protected step(offset: 1 | -1): void {
     const count = this.images().length;
     this.index.update((index) => (index + offset + count) % count);
