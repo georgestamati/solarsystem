@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TitleCasePipe } from '@angular/common';
-import { Planet } from '../../../core/services/planet-data.service';
+import { type Planet } from '../../../core/services/planet-data.service';
 
 @Component({
   selector: 'app-menu',

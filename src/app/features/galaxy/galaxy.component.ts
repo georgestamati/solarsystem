@@ -2,17 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
-  ElementRef,
+  type ElementRef,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { PlanetDataService, Planet } from '../../core/services/planet-data.service';
+import { PlanetDataService } from '../../core/services/planet-data.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { SessionService } from '../../core/services/session.service';
 import { FullscreenService } from '../../core/services/fullscreen.service';
@@ -25,17 +23,17 @@ export type SpeedMode = 'real' | 'uniform' | 'custom';
 
 // Base durations (seconds) — must match SCSS $*OrbitalRotation variables.
 const BASE_DURATIONS: Record<string, number> = {
-  sun:       0,
-  mercury:   2.408,
-  venus:     6.152,
-  earth:     10,
-  moon:      1,
-  mars:      18.8085,
+  sun: 0,
+  mercury: 2.408,
+  venus: 6.152,
+  earth: 10,
+  moon: 1,
+  mars: 18.8085,
   asteroids: 95,
-  jupiter:   118.6,
-  saturn:    294.6,
-  uranus:    840.1,
-  neptune:   1650,
+  jupiter: 118.6,
+  saturn: 294.6,
+  uranus: 840.1,
+  neptune: 1650,
 };
 
 // In "uniform" mode every planet takes this many seconds per orbit.
@@ -44,29 +42,27 @@ const UNIFORM_DURATION = 10;
 @Component({
   selector: 'app-galaxy',
   standalone: true,
-  imports: [MenuComponent, ParallaxDirective, FormsModule, RouterLink],
+  imports: [MenuComponent, ParallaxDirective, RouterLink],
   templateUrl: './galaxy.component.html',
   styleUrl: './galaxy.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GalaxyComponent {
-  private readonly data    = inject(PlanetDataService);
-  private readonly voice   = inject(VoiceService);
+  private readonly data = inject(PlanetDataService);
+  private readonly voice = inject(VoiceService);
   private readonly session = inject(SessionService);
-  private readonly router  = inject(Router);
-  readonly fullscreen      = inject(FullscreenService);
-  readonly audio           = inject(AudioService);
-  readonly theme           = inject(ThemeService);
+  private readonly router = inject(Router);
+  readonly fullscreen = inject(FullscreenService);
+  readonly audio = inject(AudioService);
+  readonly theme = inject(ThemeService);
 
   /** Direct signal from httpResource — no Observable bridge needed. */
   readonly planets = this.data.planets;
 
   /** Planets excluding the Sun (sun is rendered separately as the static centre). */
-  readonly orbitPlanets = computed(() =>
-    this.planets().filter(p => p.name !== 'sun')
-  );
+  readonly orbitPlanets = computed(() => this.planets().filter((p) => p.name !== 'sun'));
 
-  readonly speedMode   = signal<SpeedMode>('real');
+  readonly speedMode = signal<SpeedMode>('real');
   readonly customSpeed = signal(1);
 
   private readonly galaxyRef = viewChild<ElementRef<HTMLElement>>('galaxyRef');
@@ -77,9 +73,9 @@ export class GalaxyComponent {
 
     // Apply CSS custom property durations whenever speed or mode changes
     effect(() => {
-      const mode  = this.speedMode();
+      const mode = this.speedMode();
       const speed = this.customSpeed();
-      const el    = this.galaxyRef()?.nativeElement ?? document.documentElement;
+      const el = this.galaxyRef()?.nativeElement ?? document.documentElement;
 
       for (const [name, base] of Object.entries(BASE_DURATIONS)) {
         let duration: number;
@@ -100,16 +96,16 @@ export class GalaxyComponent {
     });
 
     // Voice commands for the galaxy view — auto-cleaned up via takeUntilDestroyed
-    this.voice.commands$.pipe(takeUntilDestroyed()).subscribe(cmd => {
+    this.voice.commands$.pipe(takeUntilDestroyed()).subscribe((cmd) => {
       if (cmd.type === 'navigate' && cmd.payload) {
-        this.router.navigateByUrl('/' + cmd.payload);
+        void this.router.navigateByUrl(`/${cmd.payload}`);
       }
     });
   }
 
   navigate(planet: string): void {
     this.audio.playClick();
-    this.router.navigateByUrl('/' + planet);
+    void this.router.navigateByUrl(`/${planet}`);
   }
 
   setSpeedMode(mode: SpeedMode): void {

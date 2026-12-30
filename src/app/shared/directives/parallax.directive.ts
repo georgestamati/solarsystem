@@ -9,7 +9,7 @@ import { Directive, DestroyRef, ElementRef, inject } from '@angular/core';
   standalone: true,
 })
 export class ParallaxDirective {
-  private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -18,8 +18,7 @@ export class ParallaxDirective {
       const { innerWidth: w, innerHeight: h } = window;
       const x = (e.clientX / w - 0.5) * 6;
       const y = (e.clientY / h - 0.5) * 4;
-      this.el.nativeElement.style.transform =
-        `rotateX(${70 - y}deg) rotateZ(${x}deg) scale3d(1,1,1)`;
+      this.el.nativeElement.style.transform = `rotateX(${70 - y}deg) rotateZ(${x}deg) scale3d(1,1,1)`;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });

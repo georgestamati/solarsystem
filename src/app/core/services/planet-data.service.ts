@@ -1,10 +1,7 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { catchError, map, Observable, of, retry, shareReplay } from 'rxjs';
+import { computed, Injectable } from '@angular/core';
+import { httpResource } from '@angular/common/http';
 
-export interface PlanetDescription {
-  [key: string]: string;
-}
+export type PlanetDescription = Record<string, string>;
 
 export interface PlanetPosition {
   top: string;
@@ -40,27 +37,26 @@ export interface SolarSystem {
   records: Planet[];
 }
 
+const DATA_URL = 'data/planets.json';
+
 @Injectable({ providedIn: 'root' })
 export class PlanetDataService {
-  private readonly http = inject(HttpClient);
-  readonly error = signal<string | null>(null);
-  private readonly fallbackData: SolarSystem = { title: '', records: [] };
+  private readonly solarSystem = httpResource<SolarSystem>(() => DATA_URL);
 
-  private readonly solarSystem$ = this.http.get<SolarSystem>('/data/planets.json').pipe(
-    retry(2),
-    catchError((error) => {
-      this.error.set('Unable to load planet data.');
-      console.error('Planet data request failed.', error);
-      return of(this.fallbackData);
-    }),
-    shareReplay(1)
+  /** All bodies, or an empty list while loading or after a failed request. */
+  readonly planets = computed<Planet[]>(() =>
+    // value() throws while the resource is in an error state, so guard with hasValue().
+    this.solarSystem.hasValue() ? this.solarSystem.value().records : [],
   );
 
-  getAll(): Observable<SolarSystem> {
-    return this.solarSystem$;
+  readonly isLoading = this.solarSystem.isLoading;
+  readonly error = this.solarSystem.error;
+
+  getPlanet(name: string): Planet | undefined {
+    return this.planets().find((p) => p.name === name);
   }
 
-  getPlanet(name: string): Observable<Planet | undefined> {
-    return this.solarSystem$.pipe(map((sys) => sys.records.find((p) => p.name === name)));
+  reload(): void {
+    this.solarSystem.reload();
   }
 }

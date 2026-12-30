@@ -1,97 +1,73 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
-import { PlanetDataService, Planet, SolarSystem } from './planet-data.service';
+import { PlanetDataService, type SolarSystem } from './planet-data.service';
 
-/** Stub for httpResource */
-const mockSolarSystem = (value: SolarSystem | undefined, loading = false, error: unknown = undefined) => ({
-  value: signal(value),
-  isLoading: signal(loading),
-  error: signal(error),
-});
-
-jest.mock('@angular/common/http', () => {
-  const actual = jest.requireActual('@angular/common/http');
-  return {
-    ...actual,
-    httpResource: jest.fn(),
-  };
-});
-
-import { httpResource } from '@angular/common/http';
+const SYSTEM: SolarSystem = {
+  title: 'Solar System',
+  records: [
+    { name: 'earth', diameterKm: 12756 },
+    { name: 'mars', diameterKm: 6792 },
+  ],
+};
 
 describe('PlanetDataService', () => {
-  const samplePlanets: Planet[] = [
-    { name: 'earth', diameterKm: 12756 },
-    { name: 'mars', diameterKm: 6779 },
-  ];
-  const sampleSystem: SolarSystem = { title: 'Solar System', records: samplePlanets };
-
-  let stub: ReturnType<typeof mockSolarSystem>;
+  let service: PlanetDataService;
+  let http: HttpTestingController;
 
   beforeEach(() => {
-    stub = mockSolarSystem(sampleSystem);
-    (httpResource as jest.Mock).mockReturnValue(stub);
-
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(PlanetDataService);
+    http = TestBed.inject(HttpTestingController);
+    TestBed.tick();
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => http.verify());
 
-  it('should be created', () => {
-    const service = TestBed.inject(PlanetDataService);
-    expect(service).toBeTruthy();
-  });
+  const pendingRequest = () => http.expectOne('data/planets.json');
+  const settle = () => TestBed.inject(ApplicationRef).whenStable();
 
-  it('should expose planets from solarSystem.value', () => {
-    const service = TestBed.inject(PlanetDataService);
-    expect(service.planets()).toEqual(samplePlanets);
-  });
-
-  it('should return empty array when solarSystem.value is undefined', () => {
-    stub = mockSolarSystem(undefined);
-    (httpResource as jest.Mock).mockReturnValue(stub);
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
-    const service = TestBed.inject(PlanetDataService);
+  it('is loading, with no planets, until the request completes', async () => {
+    expect(service.isLoading()).toBe(true);
     expect(service.planets()).toEqual([]);
-  });
 
-  it('should expose isLoading signal', () => {
-    const service = TestBed.inject(PlanetDataService);
+    pendingRequest().flush(SYSTEM);
+    await settle();
+
     expect(service.isLoading()).toBe(false);
+    expect(service.planets()).toEqual(SYSTEM.records);
+    expect(service.error()).toBeUndefined();
   });
 
-  it('should expose hasError signal', () => {
-    const service = TestBed.inject(PlanetDataService);
-    expect(service.hasError()).toBeUndefined();
-  });
+  it('finds a planet by name', async () => {
+    pendingRequest().flush(SYSTEM);
+    await settle();
 
-  it('should find a planet by name', () => {
-    const service = TestBed.inject(PlanetDataService);
-    expect(service.getPlanet('earth')).toEqual(samplePlanets[0]);
-  });
-
-  it('should return undefined for an unknown planet name', () => {
-    const service = TestBed.inject(PlanetDataService);
+    expect(service.getPlanet('earth')).toEqual(SYSTEM.records[0]);
     expect(service.getPlanet('pluto')).toBeUndefined();
   });
 
-  it('should reflect isLoading = true from the resource stub', () => {
-    stub = mockSolarSystem(undefined, true);
-    (httpResource as jest.Mock).mockReturnValue(stub);
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
-    const service = TestBed.inject(PlanetDataService);
-    expect(service.isLoading()).toBe(true);
+  it('exposes the error and keeps planets readable when the request fails', async () => {
+    pendingRequest().flush('nope', { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    expect(service.error()).toBeDefined();
+    expect(service.planets()).toEqual([]);
   });
 
-  it('should reflect error from the resource stub', () => {
-    const err = new Error('network error');
-    stub = mockSolarSystem(undefined, false, err);
-    (httpResource as jest.Mock).mockReturnValue(stub);
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
-    const service = TestBed.inject(PlanetDataService);
-    expect(service.hasError()).toBe(err);
+  it('recovers through reload() after a failure', async () => {
+    pendingRequest().flush('nope', { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    service.reload();
+    TestBed.tick();
+    pendingRequest().flush(SYSTEM);
+    await settle();
+
+    expect(service.error()).toBeUndefined();
+    expect(service.planets()).toHaveLength(2);
   });
 });

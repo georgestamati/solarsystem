@@ -1,18 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MenuComponent } from './menu.component';
-import { Planet } from '../../../core/services/planet-data.service';
+import { type Planet } from '../../../core/services/planet-data.service';
 
-const planets: Planet[] = [
-  { name: 'earth' },
-  { name: 'mars' },
-];
+const planets: Planet[] = [{ name: 'earth' }, { name: 'mars' }];
 
 describe('MenuComponent', () => {
   let fixture: ComponentFixture<MenuComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [MenuComponent],
       providers: [provideRouter([])],
     });
@@ -43,6 +40,6 @@ describe('MenuComponent', () => {
   it('should render planet names in title-case', () => {
     fixture.componentRef.setInput('planets', [{ name: 'mercury' }]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent()).toContain('Mercury');
+    expect(fixture.nativeElement.textContent).toContain('Mercury');
   });
 });

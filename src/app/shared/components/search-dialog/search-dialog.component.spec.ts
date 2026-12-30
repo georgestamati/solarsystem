@@ -1,19 +1,25 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { SearchDialogComponent } from './search-dialog.component';
-import { PlanetDataService, Planet } from '../../../core/services/planet-data.service';
+import { PlanetDataService, type Planet } from '../../../core/services/planet-data.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 
 const PLANETS: Planet[] = [
-  { name: 'earth', moons: [{ name: 'moon', description: {}, pos: { top: '0', left: '0', scale: '1' } }] },
-  { name: 'mars', moons: [{ name: 'phobos', description: {}, pos: { top: '0', left: '0', scale: '1' } }] },
+  {
+    name: 'earth',
+    moons: [{ name: 'moon', description: {}, pos: { top: '0', left: '0', scale: '1' } }],
+  },
+  {
+    name: 'mars',
+    moons: [{ name: 'phobos', description: {}, pos: { top: '0', left: '0', scale: '1' } }],
+  },
   { name: 'saturn' },
 ];
 
 const makeDataStub = (planets: Planet[] = PLANETS) => ({ planets: signal(planets) });
 const makeKbStub = () => ({ searchOpen: signal(false) });
-const makeRouter = () => ({ navigateByUrl: jest.fn() });
+const makeRouter = () => ({ navigateByUrl: jest.fn().mockResolvedValue(true) });
 
 describe('SearchDialogComponent', () => {
   let fixture: ComponentFixture<SearchDialogComponent>;
@@ -60,8 +66,8 @@ describe('SearchDialogComponent', () => {
   it('should filter planets by name', () => {
     comp.query.set('ear');
     const results = comp.results();
-    expect(results.some(r => r.label === 'earth')).toBe(true);
-    expect(results.some(r => r.label === 'mars')).toBe(false);
+    expect(results.some((r) => r.label === 'earth')).toBe(true);
+    expect(results.some((r) => r.label === 'mars')).toBe(false);
   });
 
   it('should include moons in results', () => {
@@ -116,7 +122,10 @@ describe('SearchDialogComponent', () => {
   // --- onKeydown ---
 
   const kdown = (fixture: ComponentFixture<SearchDialogComponent>, key: string) =>
-    fixture.componentInstance.onKeydown({ key, preventDefault: jest.fn() } as unknown as KeyboardEvent);
+    fixture.componentInstance.onKeydown({
+      key,
+      preventDefault: jest.fn(),
+    } as unknown as KeyboardEvent);
 
   it('ArrowDown increments activeIndex', () => {
     comp.activeIndex.set(0);
@@ -183,7 +192,7 @@ describe('SearchDialogComponent', () => {
     comp.query.set('zzz_no_match');
     fixture.detectChanges();
     expect(() =>
-      comp.onKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent)
+      comp.onKeydown({ key: 'ArrowDown', preventDefault: jest.fn() } as unknown as KeyboardEvent),
     ).not.toThrow();
   });
 
@@ -191,7 +200,7 @@ describe('SearchDialogComponent', () => {
     comp.query.set('zzz_no_match');
     fixture.detectChanges();
     expect(() =>
-      comp.onKeydown({ key: 'ArrowUp', preventDefault: jest.fn() } as unknown as KeyboardEvent)
+      comp.onKeydown({ key: 'ArrowUp', preventDefault: jest.fn() } as unknown as KeyboardEvent),
     ).not.toThrow();
   });
 

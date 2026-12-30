@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { VoiceService, VoiceCommand } from './voice.service';
+import { VoiceService, type VoiceCommand } from './voice.service';
 
 /** Build a minimal SpeechRecognition stub */
 const buildSR = () => {
@@ -77,7 +77,9 @@ describe('VoiceService', () => {
 
   it('should survive start() throwing (already-started guard)', () => {
     const { ctor, instance } = buildSR();
-    instance.start.mockImplementationOnce(() => { throw new Error('already started'); });
+    instance.start.mockImplementationOnce(() => {
+      throw new Error('already started');
+    });
     (window as any).SpeechRecognition = ctor;
     expect(() => service.start()).not.toThrow();
   });
@@ -86,7 +88,9 @@ describe('VoiceService', () => {
     const { ctor, instance } = buildSR();
     (window as any).SpeechRecognition = ctor;
     service.start();
-    instance.stop.mockImplementationOnce(() => { throw new Error('already stopped'); });
+    instance.stop.mockImplementationOnce(() => {
+      throw new Error('already stopped');
+    });
     expect(() => service.stop()).not.toThrow();
   });
 
@@ -97,7 +101,7 @@ describe('VoiceService', () => {
     (window as any).SpeechRecognition = ctor;
     service.start();
     const emitted: VoiceCommand[] = [];
-    service.commands$.subscribe(c => emitted.push(c));
+    service.commands$.subscribe((c) => emitted.push(c));
     const fakeEvent = {
       results: [[{ transcript }]],
     };
@@ -135,13 +139,13 @@ describe('VoiceService', () => {
     expect(cmds[0]).toEqual({ type: 'home' });
   });
 
-  it.each([
-    'mercury', 'venus', 'earth', 'mars',
-    'jupiter', 'saturn', 'uranus', 'neptune',
-  ])('should emit navigate:%s', planet => {
-    const cmds = fire(`navigate to ${planet}`);
-    expect(cmds[0]).toEqual({ type: 'navigate', payload: planet });
-  });
+  it.each(['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'])(
+    'should emit navigate:%s',
+    (planet) => {
+      const cmds = fire(`navigate to ${planet}`);
+      expect(cmds[0]).toEqual({ type: 'navigate', payload: planet });
+    },
+  );
 
   it('should emit nothing for an unrecognised transcript', () => {
     const cmds = fire('play music');
@@ -155,7 +159,7 @@ describe('VoiceService', () => {
     expect(ctor).toHaveBeenCalled();
   });
 
-  i  it('should reuse the same recognition instance after stop/restart', () => {
+  it('should reuse the same recognition instance after stop/restart', () => {
     const { ctor } = buildSR();
     (window as any).SpeechRecognition = ctor;
     service.start();

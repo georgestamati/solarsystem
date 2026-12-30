@@ -23,7 +23,9 @@ export class FactsCarouselComponent {
 
   readonly currentFact = computed(() => {
     const f = this.facts();
-    if (!f.length) return '';
+    if (!f.length) {
+      return '';
+    }
     return f[this.currentIndex() % f.length];
   });
 
@@ -31,7 +33,7 @@ export class FactsCarouselComponent {
     const destroyRef = inject(DestroyRef);
     const id = setInterval(() => {
       if (!this.isPaused() && this.facts().length > 1) {
-        this.currentIndex.update(i => (i + 1) % this.facts().length);
+        this.currentIndex.update((i) => (i + 1) % this.facts().length);
       }
     }, 5000);
     destroyRef.onDestroy(() => clearInterval(id));
@@ -39,13 +41,17 @@ export class FactsCarouselComponent {
 
   prev(): void {
     const len = this.facts().length;
-    if (!len) return;
-    this.currentIndex.update(i => (i - 1 + len) % len);
+    if (!len) {
+      return;
+    }
+    this.currentIndex.update((i) => (i - 1 + len) % len);
   }
 
   next(): void {
     const len = this.facts().length;
-    if (!len) return;
-    this.currentIndex.update(i => (i + 1) % len);
+    if (!len) {
+      return;
+    }
+    this.currentIndex.update((i) => (i + 1) % len);
   }
 }
