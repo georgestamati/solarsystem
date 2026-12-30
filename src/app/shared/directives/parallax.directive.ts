@@ -1,4 +1,5 @@
 import { Directive, DestroyRef, ElementRef, inject } from '@angular/core';
+import { MotionService } from '../../core/services/motion.service';
 
 /** Exposes the pointer position as the angles `--parallax-x` and `--parallax-z`. */
 @Directive({
@@ -10,9 +11,13 @@ export class ParallaxDirective {
   constructor() {
     const destroyRef = inject(DestroyRef);
 
+    const motion = inject(MotionService);
     let frame = 0;
 
     const onMouseMove = (e: MouseEvent): void => {
+      if (motion.isReduced()) {
+        return;
+      }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const x = (e.clientX / window.innerWidth - 0.5) * 6;

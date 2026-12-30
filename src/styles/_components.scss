@@ -1,5 +1,15 @@
 // Shared building blocks, available to every template.
 
+// Text for screen readers only
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -50,6 +60,19 @@
     color: var(--color-on-accent);
     background: var(--color-accent);
     border-color: var(--color-accent);
+  }
+}
+
+// Hidden until it is reached with the Tab key
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-banner);
+  background: var(--color-bg);
+
+  &:not(:focus) {
+    transform: translateY(-100%);
   }
 }
 

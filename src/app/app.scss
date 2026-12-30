@@ -23,5 +23,10 @@
 
   &__main {
     overflow: auto;
+
+    // Receives focus from code only, to move screen readers along
+    &:focus {
+      outline: 0;
+    }
   }
 }

@@ -94,6 +94,10 @@ $bodies: (
   // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
   font-size: min(100cqw / 166, 100cqh / 66);
   animation: scene-in 1s ease both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 .galaxy {

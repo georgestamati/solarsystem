@@ -99,6 +99,16 @@ describe('VoiceService', () => {
     expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
+  it('notices another tab taking over, also after an abort that had nothing to end', () => {
+    const service = listen();
+    service.toggle();
+    settle();
+    service.toggle();
+    settle();
+    recognition.onerror!({ error: 'aborted' });
+    expect(service.isListening()).toBe(false);
+  });
+
   it('pauses while the app reads a text aloud, or it would obey its own voice', () => {
     const service = listen();
     isSpeaking.set(true);

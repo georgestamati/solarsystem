@@ -10,6 +10,7 @@ import {
 import { TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
+import { MotionService } from '../../core/services/motion.service';
 import { PlanetDataService } from '../../core/services/planet-data.service';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { ParallaxDirective } from '../../shared/directives/parallax.directive';
@@ -29,6 +30,8 @@ const UNIFORM_ORBIT_MS = 10_000;
 })
 export class GalaxyComponent {
   protected readonly audio = inject(AudioService);
+  /** The orbits stand still then, so there is no speed to control. */
+  protected readonly isMotionReduced = inject(MotionService).isReduced;
 
   readonly planets = inject(PlanetDataService).planets;
   readonly speedMode = signal<SpeedMode>('real');

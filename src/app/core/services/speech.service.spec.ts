@@ -43,6 +43,14 @@ describe('SpeechService', () => {
     expect(service.isSpeaking()).toBe(false);
   });
 
+  it('drops the rest of the text when a sentence fails', () => {
+    service.speak('One. Two.');
+    synthesis.cancel.mockClear();
+    utterance(0).onerror!();
+    expect(synthesis.cancel).toHaveBeenCalledTimes(1);
+    expect(service.isSpeaking()).toBe(false);
+  });
+
   it('replaces the current text instead of queueing the next one', () => {
     service.speak('One');
     service.speak('Two');

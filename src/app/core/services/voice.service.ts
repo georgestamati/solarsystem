@@ -80,6 +80,7 @@ export class VoiceService {
   private start(recognition: SpeechRecognitionLike): void {
     try {
       recognition.start();
+      this.aborting = false;
     } catch {
       // The previous session has not ended yet; onend starts the next one.
     }

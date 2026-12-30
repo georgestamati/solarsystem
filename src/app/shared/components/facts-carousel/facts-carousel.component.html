@@ -1,31 +1,32 @@
 @if (facts().length > 0) {
-  <div
+  <section
     class="facts-carousel panel"
-    (mouseenter)="isPaused.set(true)"
-    (mouseleave)="isPaused.set(false)"
-    (focus)="isPaused.set(true)"
-    (blur)="isPaused.set(false)"
-    aria-live="polite"
-    aria-label="Did you know?">
-    <div class="facts-carousel__label">Did you know?</div>
-    <p class="facts-carousel__text">{{ currentFact() }}</p>
-    <div class="facts-carousel__controls">
-      <button type="button" class="btn btn--icon" (click)="prev()" aria-label="Previous fact">
-        <app-icon name="previous" />
-      </button>
-      <div class="facts-carousel__dots">
-        @for (f of facts(); track $index; let i = $index) {
-          <button
-            type="button"
-            class="facts-carousel__dot"
-            [class.active]="currentIndex() === i"
-            (click)="currentIndex.set(i)"
-            [attr.aria-label]="'Fact ' + (i + 1)"></button>
-        }
+    aria-label="Did you know?"
+    aria-roledescription="carousel"
+    (mouseenter)="isHovered.set(true)"
+    (mouseleave)="isHovered.set(false)"
+    (focusin)="onFocus($event)"
+    (focusout)="isFocused.set(false)">
+    <h2 class="facts-carousel__label">Did you know?</h2>
+    <!-- Announced when the user changes it, but not when it rotates by itself. -->
+    <p class="facts-carousel__text" [attr.aria-live]="isRotating() ? 'off' : 'polite'">{{ facts()[index()] }}</p>
+    @if (facts().length > 1) {
+      <div class="facts-carousel__controls">
+        <button
+          class="btn btn--icon"
+          type="button"
+          [attr.aria-label]="isPlaying() ? 'Pause' : 'Play'"
+          (click)="togglePlaying()">
+          <app-icon [name]="isPlaying() ? 'pause' : 'play'" />
+        </button>
+        <button class="btn btn--icon" type="button" aria-label="Previous fact" (click)="step(-1)">
+          <app-icon name="previous" />
+        </button>
+        <span class="facts-carousel__position">{{ index() + 1 }} of {{ facts().length }}</span>
+        <button class="btn btn--icon" type="button" aria-label="Next fact" (click)="step(1)">
+          <app-icon name="next" />
+        </button>
       </div>
-      <button type="button" class="btn btn--icon" (click)="next()" aria-label="Next fact">
-        <app-icon name="next" />
-      </button>
-    </div>
-  </div>
+    }
+  </section>
 }

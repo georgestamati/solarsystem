@@ -54,11 +54,31 @@ describe('App', () => {
     expect(main.scrollTop).toBe(0);
   });
 
+  it('moves the focus to a new page, but not on the first load', async () => {
+    const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
+    const focus = jest.spyOn(main, 'focus');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/next');
+    expect(focus).not.toHaveBeenCalled();
+    await router.navigateByUrl('/next?again');
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('has a link that skips the navigation', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const focus = jest.spyOn(host.querySelector('main')!, 'focus');
+    host.querySelector<HTMLElement>('.skip-link')!.click();
+    expect(focus).toHaveBeenCalled();
+  });
+
   it('navigates by voice', () => {
     const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     commands$.next({ type: 'gallery' });
     expect(navigate).not.toHaveBeenCalled();
+    const { helpOpen } = TestBed.inject(KeyboardService);
+    helpOpen.set(true);
     commands$.next({ type: 'navigate', planet: 'mars' });
+    expect(helpOpen()).toBe(false);
     expect(navigate).toHaveBeenLastCalledWith('/mars');
     commands$.next({ type: 'home' });
     expect(navigate).toHaveBeenLastCalledWith('/galaxy');

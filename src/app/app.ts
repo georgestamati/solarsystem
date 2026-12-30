@@ -8,6 +8,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { KeyboardService } from './core/services/keyboard.service';
 import { ThemeService } from './core/services/theme.service';
 import { VoiceService } from './core/services/voice.service';
 import { HeaderComponent } from './shared/components/header/header.component';
@@ -36,14 +37,16 @@ export class App {
     inject(ThemeService);
 
     const router = inject(Router);
+    const keyboard = inject(KeyboardService);
 
     inject(VoiceService)
       .commands$.pipe(takeUntilDestroyed())
       .subscribe((command) => {
-        if (command.type === 'home') {
-          void router.navigateByUrl('/galaxy');
-        } else if (command.type === 'navigate') {
-          void router.navigateByUrl(`/${command.planet}`);
+        if (command.type === 'home' || command.type === 'navigate') {
+          // Otherwise the dialog would go on covering the new page.
+          keyboard.searchOpen.set(false);
+          keyboard.helpOpen.set(false);
+          void router.navigateByUrl(command.type === 'home' ? '/galaxy' : `/${command.planet}`);
         }
       });
 
@@ -53,6 +56,19 @@ export class App {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => (this.main().nativeElement.scrollTop = 0));
+      .subscribe(({ id }) => {
+        const main = this.main().nativeElement;
+        main.scrollTop = 0;
+        // Lets keyboard and screen reader users start with the new page, not after the first load.
+        if (id > 1) {
+          main.focus();
+        }
+      });
+  }
+
+  protected skipToMain(event: Event): void {
+    // The plain link would resolve against <base href> and leave the page.
+    event.preventDefault();
+    this.main().nativeElement.focus();
   }
 }

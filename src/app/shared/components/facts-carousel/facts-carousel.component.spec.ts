@@ -1,135 +1,136 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MotionService } from '../../../core/services/motion.service';
 import { FactsCarouselComponent } from './facts-carousel.component';
 
-const FACTS = ['Fact A', 'Fact B', 'Fact C'];
-
-describe('FactsCarouselComponent (no timers)', () => {
+describe('FactsCarouselComponent', () => {
   let fixture: ComponentFixture<FactsCarouselComponent>;
-  let comp: FactsCarouselComponent;
+  let host: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [FactsCarouselComponent],
-    }).compileComponents();
+  const setup = ({ facts = ['one', 'two', 'three'], reducedMotion = false } = {}) => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: MotionService, useValue: { isReduced: signal(reducedMotion) } }],
+    });
     fixture = TestBed.createComponent(FactsCarouselComponent);
-    comp = fixture.componentInstance;
+    fixture.componentRef.setInput('facts', facts);
+    fixture.detectChanges();
+    host = fixture.nativeElement as HTMLElement;
+  };
+  const text = () => host.querySelector('p');
+  const wait = (ms: number) => {
+    jest.advanceTimersByTime(ms);
+    fixture.detectChanges();
+  };
+  const click = (label: string) => {
+    host.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click();
+    fixture.detectChanges();
+  };
+  const trigger = (type: string) => {
+    // focusin bubbles up from the focused button, mouseenter does not
+    const target = host.querySelector(type.startsWith('focus') ? 'button' : 'section')!;
+    target.dispatchEvent(new Event(type, { bubbles: true }));
+    fixture.detectChanges();
+  };
+
+  // jsdom cannot tell how an element got the focus.
+  let focusVisible = false;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.spyOn(Element.prototype, 'matches').mockImplementation(() => focusVisible);
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
-  it('should create', () => expect(comp).toBeTruthy());
-  it('currentIndex defaults to 0', () => expect(comp.currentIndex()).toBe(0));
-  it('isPaused defaults to false', () => expect(comp.isPaused()).toBe(false));
-  it('currentFact is empty when no facts', () => expect(comp.currentFact()).toBe(''));
-
-  it('returns first fact when facts provided', () => {
-    fixture.componentRef.setInput('facts', FACTS);
+  it('renders nothing without facts, and no controls for a single one', () => {
+    setup({ facts: [] });
+    expect(host.querySelector('section')).toBeNull();
+    fixture.componentRef.setInput('facts', ['only']);
     fixture.detectChanges();
-    expect(comp.currentFact()).toBe('Fact A');
+    expect(text()?.textContent).toBe('only');
+    expect(host.querySelector('button')).toBeNull();
+  });
+
+  it('steps through the facts, wrapping around', () => {
+    setup();
+    click('Previous fact');
+    expect(text()?.textContent).toBe('three');
+    click('Next fact');
+    expect(text()?.textContent).toBe('one');
+  });
+
+  it('rotates every five seconds, silently for screen readers', () => {
+    setup();
+    expect(text()?.getAttribute('aria-live')).toBe('off');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+    wait(5000);
+    expect(text()?.textContent).toBe('three');
+  });
+
+  it('gives a fact the full time after a manual change', () => {
+    setup();
+    wait(4000);
+    click('Next fact');
+    wait(4000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it.each([
+    ['mouseenter', 'mouseleave'],
+    ['focusin', 'focusout'],
+  ])('waits between %s and %s', (enter, leave) => {
+    setup();
+    focusVisible = true;
+    trigger(enter);
+    wait(20_000);
+    expect(text()?.textContent).toBe('one');
+    expect(text()?.getAttribute('aria-live')).toBe('polite');
+    trigger(leave);
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('can be paused and resumed', () => {
+    setup();
+    click('Pause');
+    wait(20_000);
+    expect(text()?.textContent).toBe('one');
+    click('Play');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('keeps rotating after a click, although the button keeps the focus', () => {
+    setup();
+    focusVisible = false;
+    trigger('focusin');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('starts at once when Play is pressed, although the card has the focus', () => {
+    setup({ reducedMotion: true });
+    focusVisible = true;
+    trigger('focusin');
+    click('Play');
+    wait(5000);
+    expect(text()?.textContent).toBe('two');
+  });
+
+  it('starts paused for users who prefer less motion', () => {
+    setup({ reducedMotion: true });
+    wait(20_000);
+    expect(text()?.textContent).toBe('one');
   });
 
   it('starts over with the facts of another planet', () => {
-    fixture.componentRef.setInput('facts', ['a', 'b', 'c']);
-    comp.next();
-    fixture.componentRef.setInput('facts', ['d', 'e', 'f']);
-    expect(comp.currentFact()).toBe('d');
-  });
-
-  it('next() advances index', () => {
-    fixture.componentRef.setInput('facts', FACTS);
+    setup();
+    click('Next fact');
+    fixture.componentRef.setInput('facts', ['four', 'five']);
     fixture.detectChanges();
-    comp.next();
-    expect(comp.currentIndex()).toBe(1);
-    expect(comp.currentFact()).toBe('Fact B');
-  });
-
-  it('next() wraps from last to first', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    fixture.detectChanges();
-    comp.next();
-    comp.next();
-    comp.next();
-    expect(comp.currentIndex()).toBe(0);
-  });
-
-  it('prev() decrements index', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    fixture.detectChanges();
-    comp.next();
-    comp.prev();
-    expect(comp.currentIndex()).toBe(0);
-  });
-
-  it('prev() wraps from first to last', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    fixture.detectChanges();
-    comp.prev();
-    expect(comp.currentIndex()).toBe(2);
-    expect(comp.currentFact()).toBe('Fact C');
-  });
-
-  it('next() does not throw when empty', () => expect(() => comp.next()).not.toThrow());
-  it('prev() does not throw when empty', () => expect(() => comp.prev()).not.toThrow());
-
-  it('currentFact uses modulo for safety', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    fixture.detectChanges();
-    comp.currentIndex.set(10);
-    expect(comp.currentFact()).toBe('Fact B');
-  });
-});
-
-describe('FactsCarouselComponent (fake timers)', () => {
-  let fixture: ComponentFixture<FactsCarouselComponent>;
-  let comp: FactsCarouselComponent;
-
-  // Install fake timers BEFORE the component is created so setInterval is patched
-  beforeEach(async () => {
-    jest.useFakeTimers();
-    await TestBed.configureTestingModule({
-      imports: [FactsCarouselComponent],
-    }).compileComponents();
-    fixture = TestBed.createComponent(FactsCarouselComponent);
-    comp = fixture.componentInstance;
-  });
-
-  afterEach(() => {
-    fixture.destroy();
-    jest.useRealTimers();
-  });
-
-  it('auto-advances every 5s when not paused', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    fixture.detectChanges();
-    expect(comp.currentIndex()).toBe(0);
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(1);
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(2);
-  });
-
-  it('does not auto-advance when isPaused', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    comp.isPaused.set(true);
-    fixture.detectChanges();
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(0);
-  });
-
-  it('does not auto-advance with only one fact', () => {
-    fixture.componentRef.setInput('facts', ['Only fact']);
-    fixture.detectChanges();
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(0);
-  });
-
-  it('resumes auto-advance after unpausing', () => {
-    fixture.componentRef.setInput('facts', FACTS);
-    comp.isPaused.set(true);
-    fixture.detectChanges();
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(0); // still paused
-
-    comp.isPaused.set(false);
-    jest.advanceTimersByTime(5000);
-    expect(comp.currentIndex()).toBe(1);
+    expect(text()?.textContent).toBe('four');
   });
 });

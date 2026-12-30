@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
+import { MotionService } from '../../core/services/motion.service';
 import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { GalaxyComponent } from './galaxy.component';
 
@@ -15,6 +16,7 @@ const PLANETS: Planet[] = [
 const ORBIT_MS = 40_000;
 
 const makeStubs = () => ({
+  isReduced: signal(false),
   data: { planets: signal(PLANETS) },
   audio: { playClick: jest.fn() },
 });
@@ -42,6 +44,7 @@ describe('GalaxyComponent', () => {
         provideRouter([{ path: '**', children: [] }]),
         { provide: PlanetDataService, useValue: stubs.data },
         { provide: AudioService, useValue: stubs.audio },
+        { provide: MotionService, useValue: { isReduced: stubs.isReduced } },
       ],
     });
     fixture = TestBed.createComponent(GalaxyComponent);
@@ -120,5 +123,11 @@ describe('GalaxyComponent', () => {
     stubs.data.planets.set([...PLANETS, { name: 'venus' }]);
     fixture.detectChanges();
     expect(updatePlaybackRate).toHaveBeenCalledWith(3);
+  });
+
+  it('has no speed control while motion is reduced', () => {
+    stubs.isReduced.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('.speed-control')).toBeNull();
   });
 });
