@@ -4,11 +4,20 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: var(--space-4);
+
+    @media print {
+      display: none;
+    }
   }
 
   &__speed {
     margin: var(--space-4) 0 var(--space-2);
     color: var(--color-text-muted);
+  }
+
+  // With very large text
+  &__scroller {
+    overflow-x: auto;
   }
 
   &__table {

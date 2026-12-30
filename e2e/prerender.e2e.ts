@@ -90,6 +90,37 @@ test.describe('on a slow connection', () => {
     await expect(date).toHaveValue('1969-07-20');
   });
 
+  test('the app leaves a date alone that is half typed when it starts', async ({ page }) => {
+    const start = await openWithoutApp(page, '/galaxy');
+    const date = page.getByLabel('The planets on');
+    await date.focus();
+    await page.keyboard.type('0720');
+    start();
+    // The marks of the prerendered page go away once the app has taken over.
+    await expect(page.locator('[ngh]')).toHaveCount(0);
+    await page.keyboard.type('1969');
+    await expect(date).toHaveValue('1969-07-20');
+    await expect(page).toHaveURL('/galaxy?date=1969-07-20');
+  });
+
+  test('the header never loses the open page', async ({ page }) => {
+    const start = await openWithoutApp(page, '/compare');
+    await expect(page.locator('nav [aria-current]')).toHaveText('Discover');
+    await page.evaluate(() => {
+      const link = document.querySelector('nav [aria-current]');
+      new MutationObserver(() => {
+        if (!link?.hasAttribute('aria-current')) {
+          document.body.dataset['lost'] = '';
+        }
+      }).observe(document.body, { subtree: true, attributes: true });
+    });
+    start();
+    await expect(page.locator('[ngh]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Jupiter' }).click();
+    await expect(page).toHaveURL(/jupiter/);
+    await expect(page.locator('body')).not.toHaveAttribute('data-lost');
+  });
+
   test('the quiz can only be started once the app has', async ({ page }) => {
     const start = await openWithoutApp(page, '/quiz');
     const button = page.getByRole('button', { name: 'Start the quiz' });

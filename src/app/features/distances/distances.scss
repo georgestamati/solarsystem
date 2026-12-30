@@ -1,7 +1,11 @@
 .distances {
   // The way starts below the middle of the screen, so that the distance starts at 0.
   &__intro {
-    min-height: 45vh;
+    min-height: 50vh;
+
+    @media print {
+      min-height: 0;
+    }
   }
 
   &__track {
@@ -42,6 +46,11 @@
     transform: translate(-50%, -50%);
     forced-color-adjust: none;
 
+    @media (forced-colors: active) {
+      background: CanvasText;
+      outline-color: CanvasText;
+    }
+
     &--sun {
       background: var(--color-sun-glow);
     }
@@ -49,7 +58,8 @@
 
   &__label {
     width: max-content;
-    max-width: calc(100vw - 6.5rem);
+    max-width: calc(100vw - 7rem);
+    overflow-wrap: anywhere;
     margin-left: 2.5rem;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
@@ -73,10 +83,15 @@
     margin: 0 var(--space-4) var(--space-4) auto;
     padding: var(--space-3) var(--space-4);
     font-size: var(--text-sm);
+
+    // On a tiny or strongly magnified screen it would cover everything.
+    @media (max-height: 20rem) {
+      position: static;
+    }
   }
 
   &__position {
-    min-width: 15rem;
+    width: min(15rem, 100vw - 6rem);
     font-variant-numeric: tabular-nums;
   }
 
@@ -87,6 +102,7 @@
 
   &__buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
 
     > .btn {
@@ -109,6 +125,7 @@
 
     &__stop {
       position: static;
+      break-inside: avoid;
       margin-bottom: var(--space-4);
     }
   }

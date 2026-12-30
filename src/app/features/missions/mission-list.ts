@@ -143,7 +143,7 @@ export const MISSIONS: readonly Mission[] = [
     agency: 'NASA',
     launched: 2006,
     visits: [{ body: 'jupiter', year: 2007 }],
-    text: 'Took a swing past Jupiter on its way to the dwarf planet Pluto, which it was the first to visit, in 2015.',
+    text: 'Swung past Jupiter on its way to the dwarf planet Pluto, which it was the first to visit, in 2015.',
   },
   {
     name: 'Juno',
@@ -177,7 +177,7 @@ export const MISSIONS: readonly Mission[] = [
       { body: 'venus', year: 2020 },
       { body: 'mercury', year: 2021 },
     ],
-    text: 'Two spacecraft that travelled together. After six flybys they entered orbit around Mercury in November 2026.',
+    text: 'Two spacecraft that travelled together. After six flybys of Mercury, they entered orbit around it in November 2026.',
   },
   {
     name: 'Chang’e 4',
@@ -201,7 +201,7 @@ export const MISSIONS: readonly Mission[] = [
       { body: 'venus', year: 2025 },
       { body: 'jupiter', year: 2031 },
     ],
-    text: 'On its way to Jupiter’s large icy moons. It is meant to be the first spacecraft in orbit around a moon of another planet, Ganymede.',
+    text: 'On its way to Jupiter’s large icy moons. Around one of them, Ganymede, it is meant to go into orbit, a first in the outer solar system.',
   },
   {
     name: 'Europa Clipper',

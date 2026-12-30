@@ -102,6 +102,24 @@ describe('Galaxy', () => {
     expect(mars).toHaveBeenCalledTimes(1);
   });
 
+  it('opens a planet that has moved on while the mouse button was down', () => {
+    const link = host.querySelector<HTMLElement>('.orbit--mars a')!;
+    const opened = vi.spyOn(link, 'click').mockReturnValue();
+    const fire = (target: Element, type: string, clientX: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, clientX, clientY: 0, pointerType: 'mouse' }),
+      );
+    const scene = host.querySelector('.scene')!;
+    fire(link, 'pointerdown', 100);
+    fire(scene, 'click', 300);
+    fire(scene, 'pointerdown', 100);
+    fire(scene, 'click', 100);
+    expect(opened).not.toHaveBeenCalled();
+    fire(link, 'pointerdown', 100);
+    fire(scene, 'click', 101);
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
   it('tilts each body as the data says', () => {
     const axes = ['sun', 'earth', 'mars', 'uranus'].map((name) =>
       host.querySelector<HTMLElement>(`.orbit--${name}`)!.style.getPropertyValue('--axis'),
@@ -195,6 +213,7 @@ describe('Galaxy', () => {
     press('Year');
     wait(1000);
     expect(dateField().value).toBe('3000-12-31');
+    expect(dateField().max).toBe('3000-12-31');
     expect(isPressed('Stop')).toBe('true');
   });
 
@@ -209,12 +228,16 @@ describe('Galaxy', () => {
     expect(isPressed('Month')).toBe('true');
   });
 
-  it('does not write to the field while the user is in it', () => {
+  it('waits while the user is in the field', () => {
     dateField().dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    const before = angles();
     wait(1000);
     expect(dateField().value).toBe('2026-12-30');
+    expect(angles()).toEqual(before);
     dateField().dispatchEvent(new Event('blur'));
     fixture.detectChanges();
+    wait(1000);
     expect(dateField().value > '2027-01-15').toBe(true);
   });
 
@@ -230,11 +253,21 @@ describe('Galaxy', () => {
   it('goes back to the state of the address when its own link is used', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/galaxy');
+    const revisit = async () => {
+      await router.navigateByUrl('/galaxy', { onSameUrlNavigation: 'reload' });
+      fixture.detectChanges();
+      expect(dateField().value).toBe('2026-12-30');
+      expect(isPressed('Month')).toBe('true');
+      expect(dateField().getAttribute('aria-invalid')).toBe('false');
+    };
     pick('2022-12-08');
-    await router.navigateByUrl('/galaxy', { onSameUrlNavigation: 'reload' });
-    fixture.detectChanges();
-    expect(dateField().value).toBe('2026-12-30');
-    expect(isPressed('Month')).toBe('true');
+    await revisit();
+    press('Year');
+    wait(1000);
+    await revisit();
+    pick('1066-10-14');
+    dateField().dispatchEvent(new Event('blur'));
+    await revisit();
   });
 
   it('explains which days it can show, once the user has left the field', () => {

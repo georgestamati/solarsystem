@@ -49,6 +49,7 @@ describe('Missions', () => {
     expect(names()).toHaveLength(MISSIONS.length);
     press('Uranus');
     expect(names()).toEqual(['Voyager 2']);
+    expect(host.querySelector('[role=status]')?.textContent.trim()).toBe('1 mission');
     expect(location.path()).toBe('/missions?body=uranus');
     press('All');
     expect(names()).toHaveLength(MISSIONS.length);
@@ -60,6 +61,9 @@ describe('Missions', () => {
     fixture.detectChanges();
     expect(names()).toEqual(['Apollo 11', 'Chang’e 4']);
     expect(host.querySelector('[aria-pressed=true]')?.textContent.trim()).toBe('Moon');
+    expect(host.querySelector<HTMLElement>('.missions__disc')?.style.backgroundImage).toContain(
+      'moon',
+    );
     fixture.componentRef.setInput('body', 'pluto');
     fixture.detectChanges();
     expect(names()).toHaveLength(MISSIONS.length);

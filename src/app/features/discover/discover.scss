@@ -26,6 +26,11 @@
     border-radius: 50%;
   }
 
+  &__text,
+  &__name {
+    overflow-wrap: anywhere;
+  }
+
   &__name {
     font-size: var(--text-lg);
   }

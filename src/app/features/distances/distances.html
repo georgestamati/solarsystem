@@ -30,10 +30,10 @@
       <span class="distances__light">Light takes {{ light() }}</span>
     </p>
     <div class="distances__buttons">
-      <button type="button" class="btn btn--quiet" [disabled]="!previous()" (click)="jumpTo(previous()?.name ?? 'sun')">
+      <button type="button" class="btn btn--quiet" [attr.aria-disabled]="!previous()" (click)="jumpTo(previous())">
         ↑ {{ previous()?.name ?? 'sun' | titlecase }}
       </button>
-      <button type="button" class="btn btn--quiet" [disabled]="!next()" (click)="jumpTo(next()?.name ?? 'neptune')">
+      <button type="button" class="btn btn--quiet" [attr.aria-disabled]="!next()" (click)="jumpTo(next())">
         ↓ {{ next()?.name ?? 'neptune' | titlecase }}
       </button>
     </div>

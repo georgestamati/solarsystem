@@ -1,6 +1,6 @@
 # Solar System
 
-An interactive 3D model of our solar system, built with Angular. Fly through the galaxy, open a planet to read about it and its moons, or compare up to three planets side by side. Let time pass and see where the planets are on any day from 1600 to 3000, look up the next alignments, follow the space missions, scroll from the Sun to Neptune to scale, find out how long the trip takes and what you would weigh there, and test what you know in a quiz.
+An interactive 3D model of our solar system, built with Angular. Fly through the galaxy, open a planet to read about it and its moons, or compare up to three planets side by side. Let time pass and see where the planets are on any day from 1600 to 3000, look up the next alignments, follow the space missions, scroll through a true-to-scale solar system, find out how long the trip takes and what you would weigh there, and test what you know in a quiz.
 
 ## Getting started
 

@@ -18,7 +18,7 @@
   // The year next to a line that connects all missions
   &__mission {
     display: grid;
-    grid-template-columns: 3rem 1fr;
+    grid-template-columns: 3rem minmax(0, 1fr);
     gap: var(--space-6);
     break-inside: avoid;
   }
@@ -32,10 +32,12 @@
   &__card {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     margin-bottom: var(--space-4);
     padding: var(--space-4);
     font-size: var(--text-sm);
+    overflow-wrap: anywhere;
 
     &::before {
       content: '';
@@ -56,6 +58,10 @@
       background: var(--color-accent);
       border-radius: 50%;
       forced-color-adjust: none;
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
     }
   }
 

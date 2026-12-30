@@ -82,8 +82,9 @@ test('lets time pass, with the date and the planets in step', async ({ page }) =
   await expect(field).toHaveValue(/^200[1-9]/);
   await page.getByRole('button', { name: 'Stop' }).click();
 
-  const day = await field.inputValue();
-  await expect(page).toHaveURL(`/galaxy?date=${day}`);
+  await expect(page).toHaveURL(/date=/);
+  const day = new URL(page.url()).searchParams.get('date') ?? '';
+  await expect(field).toHaveValue(day);
   const stopped = await angle();
   expect(stopped).not.toBe(start);
   // The address leads to the same sky.
@@ -117,7 +118,8 @@ test('starts over with a link to the page that is open', async ({ page }) => {
   await expect(page).toHaveURL('/galaxy?date=1969-07-20');
   await page.getByRole('link', { name: 'Galaxy' }).click();
   await expect(page).toHaveURL('/galaxy');
-  await expect(field).not.toHaveValue(/^1969/);
+  await field.blur();
+  await expect(field).toHaveValue(/^20/);
   await expect(page.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -150,17 +152,45 @@ test('leads from a planet to its missions and back', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Sun' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('travels from the Sun to Neptune', async ({ page }) => {
+for (const height of [340, 1920]) {
+  test(`travels from the Sun to Neptune and back (${height} px high)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1080, height });
+    await page.goto('/distances');
+    const names = ['Sun', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus'];
+    const status = page.getByRole('main').getByRole('status');
+    await expect(page.getByText('0 million km', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '↑ Sun' })).toBeDisabled();
+    for (const name of [...names.slice(1), 'Neptune']) {
+      await page.getByRole('button', { name: `↓ ${name}` }).press('Enter');
+      await expect(status).toContainText(name);
+      await expect(page.getByRole('heading', { name })).toBeInViewport();
+    }
+    // The focus stays where it is, although the button leads no further.
+    const down = page.getByRole('button', { name: '↓ Neptune' });
+    await expect(down).toBeDisabled();
+    await expect(down).toBeFocused();
+    for (const name of names.reverse()) {
+      await page.getByRole('button', { name: `↑ ${name}` }).press('Enter');
+      await expect(status).toContainText(name);
+    }
+    await expect(page.getByRole('button', { name: '↑ Sun' })).toBeFocused();
+  });
+}
+
+test('jumps two planets further with two quick presses', async ({ page }) => {
   await page.goto('/distances');
-  for (const name of ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus']) {
-    await page.getByRole('button', { name: `↓ ${name}` }).click();
-    await expect(page.getByRole('heading', { name })).toBeInViewport();
-  }
-  await page.getByRole('button', { name: '↓ Neptune' }).click();
-  await expect(page.getByText('4,515 million km from the Sun').first()).toBeInViewport();
-  await expect(page.getByRole('button', { name: '↓ Neptune' })).toBeDisabled();
-  await page.getByRole('main').evaluate((main) => (main.scrollTop = 0));
-  await expect(page.getByRole('button', { name: '↑ Sun' })).toBeDisabled();
+  await page.getByRole('button', { name: '↓ Mercury' }).click();
+  await page.getByRole('button', { name: '↓ Venus' }).click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Venus');
+});
+
+test('brings the events up to date after a while', async ({ page }) => {
+  await page.clock.setFixedTime('2027-03-01T12:00:00Z');
+  await page.goto('/events');
+  const first = page.getByRole('main').getByRole('listitem').first();
+  await expect(first).toContainText('Mercury between the Earth and the Sun');
+  await expect(first.locator('time')).toHaveAttribute('datetime', '2027-06-23');
+  await expect(first.getByRole('link')).toHaveAttribute('href', '/galaxy?date=2027-06-23');
 });
 
 test('compares planets', async ({ page }) => {
@@ -250,4 +280,10 @@ test('changes pages without animation for those who prefer less motion', async (
   });
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('body')).toHaveAttribute('data-animations', '');
+});
+
+test('takes a date out of the address that cannot be shown', async ({ page }) => {
+  await page.goto('/galaxy?date=1066-10-14');
+  await expect(page).toHaveURL('/galaxy');
+  await expect(page.getByLabel('The planets on')).toHaveValue(/^20/);
 });

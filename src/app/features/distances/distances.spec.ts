@@ -39,7 +39,11 @@ describe('Distances', () => {
       },
     };
   };
-  afterEach(() => vi.restoreAllMocks());
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it('has every body at its distance, and in its size', () => {
     const { host } = setup();
@@ -61,10 +65,10 @@ describe('Distances', () => {
 
     scrollTo(-300);
     expect(position()).toContain('0 million km');
-    expect(buttons()[0]?.disabled).toBe(true);
+    expect(buttons()[0]?.getAttribute('aria-disabled')).toBe('true');
     scrollTo(9000);
     expect(position()).toContain('230 million km');
-    expect(buttons()[1]?.disabled).toBe(true);
+    expect(buttons()[1]?.getAttribute('aria-disabled')).toBe('true');
   });
 
   it.each([
@@ -79,15 +83,35 @@ describe('Distances', () => {
     fixture.detectChanges();
     expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior });
     expect(scroll.mock.contexts[0]).toBe(host.querySelectorAll('.distances__body')[1]);
-    expect(host.querySelector('[role=status]')?.textContent).toBe('Earth');
+    // On the way, a second press leads further.
+    expect(buttons()[1]?.textContent).toContain('Mars');
+    const status = () => host.querySelector('[role=status]')?.textContent;
+    expect(status()).toBe('');
+
+    scrollTo(1500);
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    expect(status()).toBe('Earth, sunlight takes 8.3 minutes');
+  });
+
+  it('does nothing at the end of the way', () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockReturnValue();
+    const { scrollTo, buttons } = setup();
+    scrollTo(2300);
+    buttons()[1]?.click();
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it('stops listening when the page is left', () => {
-    const { fixture, scrollTo, position } = setup();
-    scrollTo(1000);
-    const before = position();
+    const { fixture, host } = setup();
+    const track = host.querySelector('.distances__track')!;
+    const measured = vi.spyOn(track, 'getBoundingClientRect');
+    document.body.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
+    expect(measured).toHaveBeenCalledTimes(2);
     fixture.destroy();
-    expect(() => document.body.dispatchEvent(new Event('scroll'))).not.toThrow();
-    expect(before).toContain('100 million km');
+    document.body.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
+    expect(measured).toHaveBeenCalledTimes(2);
   });
 });

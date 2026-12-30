@@ -15,7 +15,8 @@ export const format = (value: number, maximumFractionDigits = 2): string =>
 export const formatDuration = (hours: number): string => {
   const minutes = hours * 60;
   if (minutes < 2) {
-    return `${format(minutes * 60, 1)} seconds`;
+    const seconds = format(minutes * 60, 1);
+    return `${seconds} ${seconds === '1' ? 'second' : 'seconds'}`;
   }
   if (hours < 2) {
     return `${format(minutes, 1)} minutes`;

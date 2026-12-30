@@ -10,8 +10,6 @@
         class="field"
         type="date"
         autocomplete="off"
-        [min]="minDate"
-        [max]="maxDate"
         [attr.aria-invalid]="isDateInvalid()"
         [attr.aria-describedby]="isDateInvalid() ? 'date-error' : null"
         (change)="onDateChange($event)"
@@ -45,7 +43,7 @@
 <div class="sky">
   <!-- Only extends the reach of the links inside, which work with the keyboard. -->
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-  <div class="scene" appParallax (click)="openNearest($event)">
+  <div class="scene" appParallax (pointerdown)="rememberPlanet($event)" (click)="openNearest($event)">
     <div class="orbit-lines"></div>
     <div class="galaxy" #galaxyRef>
       @for (planet of planets(); track planet.name) {

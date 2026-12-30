@@ -22,7 +22,9 @@
       </button>
     }
   </div>
-  <p class="visually-hidden" role="status">{{ missions().length }} missions</p>
+  <p class="visually-hidden" role="status">
+    {{ missions().length }} {{ missions().length === 1 ? 'mission' : 'missions' }}
+  </p>
 
   <ol class="missions">
     @for (mission of missions(); track mission.name) {
@@ -36,7 +38,7 @@
             @for (visit of mission.visits; track visit.body) {
               <li>
                 <a class="missions__visit" [routerLink]="['/', visit.body]">
-                  <span class="missions__disc" [style.backgroundImage]="visit.body | texture"></span>
+                  <span class="missions__disc" [style.backgroundImage]="pictureOf(visit.body)"></span>
                   {{ nameOf(visit.body) | titlecase }}</a
                 >
                 {{ isAhead(visit.year) ? 'planned for' : '' }} {{ visit.year }}

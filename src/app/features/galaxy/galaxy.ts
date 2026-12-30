@@ -67,8 +67,6 @@ export class Galaxy {
 
   readonly planets = inject(PlanetDataService).planets;
   protected readonly speeds = SPEEDS;
-  protected readonly minDate = MIN_DATE;
-  protected readonly maxDate = MAX_DATE;
 
   /** Query param `?date=1969-07-20`, so that a sky has an address. */
   readonly date = input<string>();
@@ -82,7 +80,10 @@ export class Galaxy {
   private readonly daysPerSecond = computed(
     () => SPEEDS.find(({ id }) => id === this.speed())?.days ?? 0,
   );
-  private readonly isMoving = computed(() => this.daysPerSecond() > 0 && !this.isMotionReduced());
+  /** Not while the user is in the field, so that it goes on showing what is in the sky. */
+  private readonly isMoving = computed(
+    () => this.daysPerSecond() > 0 && !this.isMotionReduced() && !this.isEditing(),
+  );
   /** As in the date field, whatever the time zone of the user. */
   private readonly day = computed(() => this.time().toISOString().slice(0, 10));
 
@@ -99,9 +100,16 @@ export class Galaxy {
     // The prerendered field can be used before the app has started.
     afterNextRender({
       earlyRead: () => {
-        const { value } = this.dateField().nativeElement;
-        if (value && !this.requestedTime()) {
-          this.showDate(value);
+        const field = this.dateField().nativeElement;
+        if (document.activeElement === field) {
+          this.isEditing.set(true);
+        } else {
+          this.onDateBlur();
+        }
+        if (!this.requestedTime()) {
+          // Also takes a date out of the address that cannot be shown.
+          this.updateAddress('');
+          this.showDate(field.value);
         }
       },
     });
@@ -111,7 +119,11 @@ export class Galaxy {
       write: () => {
         const day = this.day();
         if (!this.isEditing() && !this.isDateInvalid()) {
-          this.dateField().nativeElement.value = day;
+          const field = this.dateField().nativeElement;
+          // Not in the template either: Chromium clears a half typed date when these are written.
+          field.min ||= MIN_DATE;
+          field.max ||= MAX_DATE;
+          field.value = day;
         }
       },
     });
@@ -217,12 +229,10 @@ export class Galaxy {
 
   /** Back to what the address says. */
   private reset(): void {
-    const speed = this.requestedTime() ? 'still' : DEFAULT_SPEED;
-    if (this.speed() === 'still' || speed === 'still') {
-      this.time.set(this.requestedTime() ?? today());
-      this.speed.set(speed);
-      this.isDateInvalid.set(false);
-    }
+    const time = this.requestedTime();
+    this.time.set(time ?? today());
+    this.speed.set(time ? 'still' : DEFAULT_SPEED);
+    this.isDateInvalid.set(false);
   }
 
   /** Not by the router, for which this would be a new page. */
@@ -230,10 +240,27 @@ export class Galaxy {
     this.location.replaceState('/galaxy', query, this.location.getState());
   }
 
+  /** The planet under the mouse when its button went down. */
+  private pressed?: { link: HTMLElement; x: number; y: number } | undefined;
+
+  protected rememberPlanet({ target, clientX: x, clientY: y }: PointerEvent): void {
+    const link = (target as Element).closest<HTMLElement>('a.planet');
+    this.pressed = link ? { link, x, y } : undefined;
+  }
+
   /** On phones most planets are too small to hit with a finger, so a near miss counts. */
   protected openNearest(event: MouseEvent): void {
     const { target, clientX, clientY } = event;
-    if ((event as PointerEvent).pointerType === 'mouse' || (target as Element).closest('a')) {
+    const pressed = this.pressed;
+    this.pressed = undefined;
+    if ((target as Element).closest('a')) {
+      return;
+    }
+    if ((event as PointerEvent).pointerType === 'mouse') {
+      // The planet may have moved on before the button was released.
+      if (pressed && Math.hypot(pressed.x - clientX, pressed.y - clientY) <= TOUCH_RADIUS_PX) {
+        pressed.link.click();
+      }
       return;
     }
     const links = [...this.galaxyRef().nativeElement.querySelectorAll<HTMLElement>('a.planet')];

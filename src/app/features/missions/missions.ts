@@ -2,13 +2,12 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Location, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PLANET_NAMES } from '../../core/utils/planet-names';
-import { onRevisit } from '../../core/utils/revisit';
-import { TexturePipe } from '../../shared/pipes/texture-pipe';
+import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { MISSIONS } from './mission-list';
 
 @Component({
   selector: 'app-missions',
-  imports: [RouterLink, TexturePipe, TitleCasePipe],
+  imports: [RouterLink, TitleCasePipe],
   templateUrl: './missions.html',
   styleUrl: './missions.scss',
 })
@@ -30,14 +29,14 @@ export class Missions {
     );
   });
 
-  constructor() {
-    onRevisit(() => this.selected.set(this.requested()));
-  }
-
   protected select(body: string | undefined): void {
     this.selected.set(body);
     // Not by the router, for which this would be a new page: it would scroll up and move the focus.
     this.location.replaceState('/missions', body ? `body=${body}` : '', this.location.getState());
+  }
+
+  protected pictureOf(body: string): string {
+    return cssUrl(body === 'earth' ? moonTexture('earth', 'moon') : planetTexture(body));
   }
 
   /** Missions to the Earth went to its moon. */

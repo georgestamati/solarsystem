@@ -6,6 +6,7 @@ import {
   inject,
   viewChildren,
 } from '@angular/core';
+import { Location } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TitleCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -29,15 +30,14 @@ import { Icon } from '../icon/icon';
   styleUrl: './header.scss',
 })
 export class Header {
-  private readonly router = inject(Router);
   protected readonly pages = ['galaxy', ...PLANET_NAMES, 'discover'];
 
   protected readonly openPage = toSignal(
-    this.router.events.pipe(
+    inject(Router).events.pipe(
       filter((event) => event instanceof NavigationEnd),
       map(({ urlAfterRedirects }) => urlPath(urlAfterRedirects)),
     ),
-    { initialValue: urlPath(this.router.url) },
+    { initialValue: urlPath(inject(Location).path()) },
   );
   /** The link to the open page, or to the one that leads to it. */
   protected readonly openLink = computed(() =>

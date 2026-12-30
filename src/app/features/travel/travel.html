@@ -16,32 +16,40 @@
   </div>
   <p class="travel__speed" role="status">{{ vehicle().name }}: {{ vehicle().speed | number }} km/h</p>
 
-  <table class="travel__table data-table panel">
-    <thead>
-      <tr>
-        <th scope="col">Destination</th>
-        <th scope="col">Distance</th>
-        <th scope="col">Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (trip of trips(); track trip.name) {
+  <div class="travel__scroller">
+    <table class="travel__table data-table panel">
+      <thead>
         <tr>
-          <th scope="row">
-            <a class="travel__destination" [routerLink]="['/', trip.page]">
-              <span class="travel__disc" [style.backgroundImage]="trip.texture"></span>
-              {{ trip.name | titlecase }}</a
-            >
-          </th>
-          <td>{{ trip.distanceKm / 1000000 | number: '1.0-1' }} million km</td>
-          <td class="travel__time">{{ trip.duration }}</td>
+          <th scope="col">Destination</th>
+          <th scope="col">Distance</th>
+          <th scope="col">Time</th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (trip of trips(); track trip.name) {
+          <tr>
+            <th scope="row">
+              <a class="travel__destination" [routerLink]="['/', trip.page]">
+                <span class="travel__disc" [style.backgroundImage]="trip.texture"></span>
+                {{ trip.name | titlecase }}</a
+              >
+            </th>
+            <td>
+              @if (trip.distanceKm < 1000000) {
+                {{ trip.distanceKm | number }} km
+              } @else {
+                {{ trip.distanceKm / 1000000 | number: '1.0-1' }} million km
+              }
+            </td>
+            <td class="travel__time">{{ trip.duration }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   <p class="page-intro">
     In a straight line without a stop, on a day when the planet is as close as it gets on average. Real spacecraft take
-    longer: they follow curved paths around the Sun. Voyager 1 and the Parker Solar Probe are shown at the speed of
-    Voyager 1 today and at the highest speed of the probe, which it only has close to the Sun.
+    longer: they follow curved paths around the Sun. For Voyager 1 this is its speed today, for the Parker Solar Probe
+    its highest speed, which it only reaches close to the Sun.
   </p>
 </div>

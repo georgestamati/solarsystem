@@ -9,7 +9,7 @@ export const DISCOVER_PAGES = [
   {
     path: 'missions',
     name: 'Missions',
-    text: 'The spacecraft that went there, from the first flyby to those on their way.',
+    text: 'The spacecraft that explored the solar system, from the first flyby to those on their way.',
     planet: 'mars',
   },
   {
