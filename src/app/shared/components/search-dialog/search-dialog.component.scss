@@ -1,78 +1,62 @@
-@use '../../../../styles/variables' as *;
-
-.search-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 80px;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-
-  &__box {
-    background: var(--color-dialog-bg);
-    border: 1px solid var(--color-panel-border);
-    border-radius: 8px;
-    width: 480px;
-    max-width: 90vw;
-    overflow: hidden;
-  }
-
+.search {
   &__input {
     width: 100%;
-    padding: 14px 16px;
+    padding: var(--space-4);
+    font-size: var(--text-md);
+    color: inherit;
     background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--color-panel-border);
-    color: var(--color-btn-text);
-    font-size: 14px;
-    outline: none;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+
+    // The field spans the whole dialog and always has focus while it is open.
+    &:focus-visible {
+      outline: 0;
+      border-bottom-color: var(--color-accent);
+    }
 
     &::placeholder {
-      color: var(--color-panel-text);
+      color: var(--color-text-muted);
     }
   }
 
   &__results {
-    list-style: none;
+    max-height: 50dvh;
     margin: 0;
     padding: 0;
-    max-height: 320px;
     overflow-y: auto;
+    list-style: none;
   }
 
   &__result {
-    padding: 10px 16px;
-    cursor: pointer;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    transition: background 0.15s ease;
+    align-items: baseline;
+    padding: var(--space-2) var(--space-4);
+    cursor: pointer;
 
-    &:hover,
     &--active {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--color-hover);
+      box-shadow: inset 3px 0 var(--color-accent);
     }
   }
 
-  &__label {
-    font-size: 13px;
-    color: var(--color-btn-text);
-    text-transform: capitalize;
-  }
-
-  &__sublabel {
-    font-size: 11px;
-    color: var(--color-panel-text);
-    text-transform: capitalize;
+  &__sub,
+  &__hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
   }
 
   &__empty {
-    padding: 20px 16px;
+    padding: var(--space-6);
     text-align: center;
-    font-size: 13px;
-    color: var(--color-panel-text);
+  }
+
+  &__hint {
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--color-border);
+
+    kbd:not(:first-child, :nth-child(2)) {
+      margin-left: var(--space-2);
+    }
   }
 }

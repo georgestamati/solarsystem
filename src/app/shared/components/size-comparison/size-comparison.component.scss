@@ -1,24 +1,30 @@
-.size-comp {
-  font-size: 12px;
+.size {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
   text-align: center;
 
-  &__visual {
+  &__title,
+  &__diameter {
+    color: var(--color-text-muted);
+  }
+
+  &__bodies {
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 16px;
-    margin: 12px 0;
+    gap: var(--space-6);
+    margin: var(--space-3) 0;
   }
 
-  &__item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+  &__body {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
   }
 
-  &__circle {
-    border-radius: 50%;
+  &__disc {
     background-size: cover;
+    border-radius: 50%;
   }
 }

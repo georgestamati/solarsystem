@@ -1,6 +1,27 @@
-// Root component — the .container shell lives in src/styles/_main.scss
-:host {
-  display: block;
-  width: 100%;
-  height: 100%;
+.app {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  // Lets wide children scroll inside the page instead of widening it
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg) var(--image-stars) center / cover no-repeat;
+
+  // Dark blotches drifting over the stars make them twinkle.
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1000px -1000px;
+    margin-top: -1000px;
+    background: var(--image-star-mask);
+    pointer-events: none;
+    animation: drift 50s linear infinite;
+  }
+
+  &__main {
+    overflow: auto;
+  }
 }

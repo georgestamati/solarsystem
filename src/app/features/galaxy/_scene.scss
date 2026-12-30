@@ -1,6 +1,7 @@
 @use 'sass:list';
 @use 'sass:map';
 @use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
 
 // One entry per body: orbit radius, body size, axial tilt, orbital period (seconds,
 // Earth = 10) and starting point on the orbit. Sizes are stylised, not to scale. All orbits
@@ -91,7 +92,7 @@ $bodies: (
   width: 100%;
   height: 100%;
   // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
-  font-size: min(100vw / 166, 100vh / 66);
+  font-size: min(100cqw / 166, 100cqh / 66);
   animation: scene-in 1s ease both;
 }
 
@@ -119,8 +120,8 @@ $bodies: (
           $stops,
           (
             transparent 34.5em,
-            rgba(200, 190, 170, 0.18) 35.5em,
-            rgba(200, 190, 170, 0.18) 36.5em,
+            var(--color-belt) 35.5em,
+            var(--color-belt) 36.5em,
             transparent 37.5em
           ),
           comma
@@ -133,8 +134,8 @@ $bodies: (
         $stops,
         (
           transparent calc(#{$radius} - 1.5px),
-          rgba(255, 255, 255, 0.35) calc(#{$radius} - 0.5px),
-          rgba(255, 255, 255, 0.35) calc(#{$radius} + 0.5px),
+          var(--color-orbit) calc(#{$radius} - 0.5px),
+          var(--color-orbit) calc(#{$radius} + 0.5px),
           transparent calc(#{$radius} + 1.5px)
         ),
         comma
@@ -188,26 +189,7 @@ $bodies: (
   &__surface {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    border-radius: 50%;
-
-    // The map is twice as wide as the disc; two copies let it scroll seamlessly.
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 400%;
-      background: var(--texture) 0 0 / 50% 100% repeat-x;
-      animation: spin 16s linear infinite;
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      box-shadow: inset -0.1em 0 0.2em 0 #000;
-    }
+    @include sphere(16s, inset -0.1em 0 0.2em 0 var(--color-shade));
   }
 
   &__rings {
@@ -241,11 +223,11 @@ $bodies: (
   }
 
   .planet__surface {
-    box-shadow: 0 0 0.12em 0.05em orange;
+    box-shadow: 0 0 0.12em 0.05em var(--color-sun-glow);
     animation: glow 5s ease-in-out infinite;
 
     &::after {
-      box-shadow: inset 0 0 0.4em 0.05em orange;
+      box-shadow: inset 0 0 0.4em 0.05em var(--color-sun-glow);
     }
   }
 }
@@ -309,15 +291,9 @@ $bodies: (
   }
 }
 
-@keyframes spin {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes glow {
   50% {
-    box-shadow: 0 0 0.22em 0.1em orange;
+    box-shadow: 0 0 0.22em 0.1em var(--color-sun-glow);
   }
 }
 

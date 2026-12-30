@@ -8,7 +8,9 @@ describe('KeyboardService', () => {
   let service: KeyboardService;
   let router: { events: Subject<any>; navigateByUrl: jest.Mock };
   let keyHandler: (e: KeyboardEvent) => void;
-  let mockDoc: Partial<Document>;
+  let mockDoc: Record<string, jest.Mock>;
+  /** What the service finds when it looks for an open dialog. */
+  let openDialog: Element | null;
 
   beforeEach(() => {
     router = {
@@ -16,7 +18,9 @@ describe('KeyboardService', () => {
       navigateByUrl: jest.fn().mockResolvedValue(true),
     };
 
+    openDialog = null;
     mockDoc = {
+      querySelector: jest.fn(() => openDialog),
       addEventListener: jest.fn((_, handler) => {
         keyHandler = handler as (e: KeyboardEvent) => void;
       }),
@@ -99,16 +103,22 @@ describe('KeyboardService', () => {
 
   // --- Escape ---
 
-  it('should close searchOpen on Escape', () => {
-    service.searchOpen.set(true);
+  it('leaves the keyboard to an open dialog', () => {
+    router.events.next(new NavigationEnd(1, '/earth', '/earth'));
+    openDialog = document.createElement('dialog');
+
     key('Escape');
-    expect(service.searchOpen()).toBe(false);
+    key('ArrowLeft');
+    key('ArrowRight');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('should close helpOpen on Escape when search is not open', () => {
-    service.helpOpen.set(true);
-    key('Escape');
+  it('does not open a second dialog on top of the first', () => {
+    openDialog = document.createElement('dialog');
+    key('?');
+    key('k', { ctrlKey: true });
     expect(service.helpOpen()).toBe(false);
+    expect(service.searchOpen()).toBe(false);
   });
 
   it('should navigate to /galaxy on Escape when no dialog is open', () => {

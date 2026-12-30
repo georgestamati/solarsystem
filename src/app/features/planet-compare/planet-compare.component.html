@@ -1,52 +1,40 @@
-<app-menu [planets]="allPlanets()"></app-menu>
+<div class="compare">
+  <h1 class="compare__title">Compare planets</h1>
+  <p class="compare__hint">Select up to {{ maxSelected }} to compare.</p>
 
-<div class="compare-page">
-  <div class="compare-page__header">
-    <button class="compare-page__back" type="button" (click)="goBack()" aria-label="Back to galaxy">
-      &#8592; Galaxy
-    </button>
-    <h1 class="compare-page__title">Planet Comparison</h1>
-    <p class="compare-page__subtitle">Select up to 3 planets to compare</p>
-  </div>
-
-  <!-- Planet selector -->
-  <div class="planet-selector" role="group" aria-label="Select planets to compare">
+  <div class="compare__selector" role="group" aria-label="Planets to compare">
     @for (planet of allPlanets(); track planet.name) {
       <button
+        class="btn btn--quiet"
         type="button"
-        class="planet-selector__btn"
-        [class.planet-selector__btn--selected]="isSelected(planet.name)"
-        [disabled]="!isSelected(planet.name) && selected().length >= 3"
-        (click)="toggle(planet.name)"
-        [attr.aria-pressed]="isSelected(planet.name)">
-        <div class="planet-selector__thumb" [style.backgroundImage]="planet.name | texture"></div>
-        <span>{{ planet.name | titlecase }}</span>
+        [class.btn--active]="isSelected(planet.name)"
+        [disabled]="!isSelected(planet.name) && selected().length >= maxSelected"
+        [attr.aria-pressed]="isSelected(planet.name)"
+        (click)="toggle(planet.name)">
+        <span class="compare__thumb" [style.backgroundImage]="planet.name | texture"></span>
+        {{ planet.name | titlecase }}
       </button>
     }
   </div>
 
   @if (selectedPlanets().length > 0) {
-    <!-- Size visualization -->
-    <div class="size-viz" aria-label="Relative size comparison">
-      <h2 class="size-viz__title">Relative Size</h2>
-      <div class="size-viz__planets">
-        @for (planet of selectedPlanets(); track planet.name) {
-          <div class="size-viz__item">
-            <div
-              class="size-viz__circle"
-              [style.width.px]="relativeSize(planet.name)"
-              [style.height.px]="relativeSize(planet.name)"
-              [style.backgroundImage]="planet.name | texture"
-              [attr.aria-label]="planet.name + ' relative size'"></div>
-            <span class="size-viz__label">{{ planet.name | titlecase }}</span>
-          </div>
-        }
-      </div>
+    <h2 class="compare__subtitle">Size, to scale</h2>
+    <div class="compare__sizes panel">
+      @for (planet of selectedPlanets(); track planet.name) {
+        <div class="compare__size">
+          <div
+            class="compare__disc"
+            [style.width.px]="relativeSize(planet)"
+            [style.height.px]="relativeSize(planet)"
+            [style.backgroundImage]="planet.name | texture"></div>
+          {{ planet.name | titlecase }}
+        </div>
+      }
     </div>
 
-    <!-- Stats table -->
-    <div class="compare-table-wrapper">
-      <table class="compare-table" aria-label="Planet statistics comparison">
+    <h2 id="compare-facts" class="compare__subtitle">Facts</h2>
+    <div class="compare__facts panel" role="region" aria-labelledby="compare-facts" tabindex="0">
+      <table class="data-table">
         <thead>
           <tr>
             <th scope="col">Property</th>
@@ -56,20 +44,16 @@
           </tr>
         </thead>
         <tbody>
-          @for (entry of descriptionEntries(selectedPlanets()[0]); track entry.key) {
+          @for (property of properties(); track property) {
             <tr>
-              <td class="compare-table__key">{{ entry.key }}</td>
+              <th scope="row">{{ property }}</th>
               @for (planet of selectedPlanets(); track planet.name) {
-                <td>{{ planet.description?.[entry.key] ?? '—' }}</td>
+                <td>{{ planet.description?.[property] ?? '—' }}</td>
               }
             </tr>
           }
         </tbody>
       </table>
-    </div>
-  } @else {
-    <div class="compare-empty">
-      <p>Select planets above to start comparing</p>
     </div>
   }
 </div>

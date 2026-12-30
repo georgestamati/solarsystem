@@ -44,36 +44,33 @@ export class KeyboardService {
   private handleKey(e: KeyboardEvent): void {
     const tag = (e.target as HTMLElement).tagName;
     const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
+    const dialogOpen = this.doc.querySelector('dialog[open]') !== null;
 
-    // Ctrl+K — open search (even in input: browser shortcut override)
+    // Works inside the search field too, where it closes the dialog again.
     if (e.key === 'k' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      this.searchOpen.update((v) => !v);
+      this.searchOpen.update((open) => !open && !dialogOpen);
       return;
     }
 
     if (inInput) {
       return;
-    } // remaining shortcuts don't apply inside inputs
+    }
+
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      this.helpOpen.update((open) => !open && !dialogOpen);
+      return;
+    }
+
+    // An open dialog has the keyboard to itself; the browser closes it on Escape.
+    if (dialogOpen) {
+      return;
+    }
 
     switch (e.key) {
       case 'Escape':
-        if (this.searchOpen()) {
-          this.searchOpen.set(false);
-          return;
-        }
-        if (this.helpOpen()) {
-          this.helpOpen.set(false);
-          return;
-        }
         void this.router.navigateByUrl('/galaxy');
-        break;
-
-      case '?':
-        if (!e.ctrlKey && !e.metaKey) {
-          e.preventDefault();
-          this.helpOpen.update((v) => !v);
-        }
         break;
 
       case 'ArrowLeft':

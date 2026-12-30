@@ -2,27 +2,10 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: var(--z-menu-button);
-  padding: 24px;
-  text-align: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.9);
-  border: 1px solid var(--color-accent);
-  border-radius: 8px;
+  z-index: var(--z-banner);
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  padding: var(--space-6);
   transform: translate(-50%, -50%);
-
-  &__text {
-    margin: 0 0 16px;
-    font-size: 14px;
-  }
-
-  &__retry {
-    padding: 8px 20px;
-    font-size: 14px;
-    color: var(--color-accent);
-    background: transparent;
-    border: 1px solid var(--color-accent);
-    border-radius: 4px;
-    cursor: pointer;
-  }
 }

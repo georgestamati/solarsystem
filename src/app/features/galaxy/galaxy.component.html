@@ -1,57 +1,26 @@
-<button
-  class="theme-btn"
-  type="button"
-  (click)="theme.toggle()"
-  [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-  [attr.title]="theme.theme() === 'dark' ? 'Light theme' : 'Dark theme'">
-  {{ theme.theme() === 'dark' ? '☀' : '🌙' }}
-</button>
-
-<button
-  class="mute-btn"
-  type="button"
-  (click)="audio.toggleMute()"
-  [attr.aria-label]="audio.isMuted() ? 'Unmute audio' : 'Mute audio'"
-  [attr.title]="audio.isMuted() ? 'Unmute audio' : 'Mute audio'">
-  {{ audio.isMuted() ? '🔇' : '🔊' }}
-</button>
-
-<a class="compare-btn" routerLink="/compare" aria-label="Compare planets">⚖ Compare</a>
-
-<app-menu [planets]="planets()" />
-
-<button
-  class="fullscreen-btn"
-  type="button"
-  (click)="fullscreen.toggle()"
-  [attr.aria-label]="fullscreen.isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
-  [attr.title]="fullscreen.isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'">
-  {{ fullscreen.isFullscreen() ? '✕' : '⤢' }}
-</button>
-
-<div class="speed-control" role="group" aria-label="Orbit speed control">
+<div class="speed-control panel" role="group" aria-label="Orbit speed control">
   <span class="speed-control__label">Orbit speed</span>
   <div class="speed-control__presets">
     <button
       type="button"
-      class="speed-control__btn"
-      [class.active]="speedMode() === 'real'"
+      class="btn btn--quiet"
+      [class.btn--active]="speedMode() === 'real'"
       (click)="setSpeedMode('real')"
       title="Real orbital proportions">
       Real
     </button>
     <button
       type="button"
-      class="speed-control__btn"
-      [class.active]="speedMode() === 'uniform'"
+      class="btn btn--quiet"
+      [class.btn--active]="speedMode() === 'uniform'"
       (click)="setSpeedMode('uniform')"
       title="All planets orbit at the same speed">
       Uniform
     </button>
     <button
       type="button"
-      class="speed-control__btn"
-      [class.active]="speedMode() === 'custom'"
+      class="btn btn--quiet"
+      [class.btn--active]="speedMode() === 'custom'"
       (click)="setSpeedMode('custom')"
       title="Custom speed multiplier">
       {{ customSpeed() }}×

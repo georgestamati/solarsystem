@@ -11,12 +11,9 @@ import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
-import { FullscreenService } from '../../core/services/fullscreen.service';
 import { PlanetDataService } from '../../core/services/planet-data.service';
-import { ThemeService } from '../../core/services/theme.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
-import { MenuComponent } from '../../shared/components/menu/menu.component';
 import { ParallaxDirective } from '../../shared/directives/parallax.directive';
 import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
@@ -27,7 +24,7 @@ const UNIFORM_ORBIT_MS = 10_000;
 
 @Component({
   selector: 'app-galaxy',
-  imports: [MenuComponent, ParallaxDirective, RouterLink, TexturePipe, TitleCasePipe],
+  imports: [ParallaxDirective, RouterLink, TexturePipe, TitleCasePipe],
   templateUrl: './galaxy.component.html',
   styleUrl: './galaxy.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +32,7 @@ const UNIFORM_ORBIT_MS = 10_000;
 export class GalaxyComponent {
   private readonly voice = inject(VoiceService);
   private readonly router = inject(Router);
-  protected readonly fullscreen = inject(FullscreenService);
   protected readonly audio = inject(AudioService);
-  protected readonly theme = inject(ThemeService);
 
   readonly planets = inject(PlanetDataService).planets;
   readonly speedMode = signal<SpeedMode>('real');

@@ -12,22 +12,33 @@
 
 html,
 body {
-  width: 100%;
   height: 100%;
   margin: 0;
 }
 
 body {
   overflow: hidden;
-  color: #fff;
+  color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 10px;
-  background: #000;
+  line-height: 1.5;
+  background: var(--color-bg);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  font-weight: normal;
 }
 
 button,
 input {
-  font-family: inherit;
+  font: inherit;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
 }
 
 :focus-visible {
@@ -35,47 +46,18 @@ input {
   outline-offset: 2px;
 }
 
-a {
-  text-decoration: none;
-}
-
-// App shell
-
-.container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  background: #000 url('/img/stars.png') center / cover no-repeat;
-
-  // Dark blotches drifting over the stars make them twinkle.
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: -1000px;
-    left: -1000px;
-    width: calc(100% + 2000px);
-    height: calc(100% + 2000px);
-    background: url('/img/clip-stars.png') repeat top center;
-    pointer-events: none;
-    animation: clippingStars 50s linear infinite;
-  }
-}
-
-// View transitions: planet morph between galaxy and detail
+// View transitions: the page zooms while the planet morphs into its detail view.
 
 ::view-transition-old(root) {
-  animation: vt-planet-out 0.35s ease both;
+  animation: page-out 0.35s ease both;
 }
 
 ::view-transition-new(root) {
-  animation: vt-planet-in 0.35s ease both;
+  animation: page-in 0.35s ease both;
 }
 
 ::view-transition-group(*) {
-  animation-duration: 0.4s;
+  animation-duration: var(--duration-slow);
   animation-timing-function: ease;
 }
 

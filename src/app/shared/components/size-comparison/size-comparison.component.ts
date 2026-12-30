@@ -1,31 +1,33 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
+import { EARTH_DIAMETER_KM, toScale } from '../../../core/utils/scale';
 import { TexturePipe } from '../../pipes/texture.pipe';
 
-const EARTH_DIAMETER = 12756;
+const MAX_SIZE_PX = 96;
 
 @Component({
   selector: 'app-size-comparison',
-  standalone: true,
   imports: [DecimalPipe, TexturePipe, TitleCasePipe],
   templateUrl: './size-comparison.component.html',
   styleUrl: './size-comparison.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SizeComparisonComponent {
-  readonly planetName = input<string>('');
-  readonly diameterKm = input<number>(EARTH_DIAMETER);
+  readonly planetName = input.required<string>();
+  readonly diameterKm = input.required<number>();
 
-  readonly relativeSize = computed(() => {
-    const ratio = this.diameterKm() / EARTH_DIAMETER;
-    // Scale: Earth = 40px reference, clamp between 8 and 120px
-    return Math.min(120, Math.max(8, Math.round(40 * ratio)));
+  protected readonly bodies = computed(() => {
+    const largest = Math.max(this.diameterKm(), EARTH_DIAMETER_KM);
+    return [
+      { name: 'earth', size: toScale(EARTH_DIAMETER_KM, largest, MAX_SIZE_PX) },
+      { name: this.planetName(), size: toScale(this.diameterKm(), largest, MAX_SIZE_PX) },
+    ];
   });
 
-  readonly earthSize = 40;
-
-  readonly ratio = computed(() => {
-    const r = this.diameterKm() / EARTH_DIAMETER;
-    return r >= 1 ? `${r.toFixed(1)}× Earth` : `${(1 / r).toFixed(1)}× smaller than Earth`;
+  protected readonly ratio = computed(() => {
+    const ratio = this.diameterKm() / EARTH_DIAMETER_KM;
+    return ratio >= 1
+      ? `${ratio.toFixed(1)}× as wide as Earth`
+      : `${Math.round(ratio * 100)}% as wide as Earth`;
   });
 }
