@@ -61,6 +61,28 @@ describe('Dialog', () => {
     expect(container()).not.toBeNull();
   });
 
+  it('closes with the back button of a phone', async () => {
+    let watcher: EventTarget | undefined;
+    const destroy = vi.fn();
+    vi.stubGlobal(
+      'CloseWatcher',
+      class extends EventTarget {
+        readonly destroy = destroy;
+        constructor() {
+          super();
+          // eslint-disable-next-line @typescript-eslint/no-this-alias
+          watcher = this;
+        }
+      },
+    );
+    await open(true);
+    watcher?.dispatchEvent(new Event('close'));
+    expect(fixture.componentInstance.open()).toBe(false);
+    await fixture.whenStable();
+    expect(destroy).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
   it('goes away together with its owner', async () => {
     await open(true);
     fixture.destroy();

@@ -4,6 +4,7 @@ import {
   inject,
   input,
   model,
+  output,
   type TemplateRef,
   untracked,
   viewChild,
@@ -11,6 +12,9 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { PageTransitionService } from '../../../core/services/page-transition.service';
+
+/** Not in every browser, and not yet among the types of TypeScript. */
+declare const CloseWatcher: (new () => EventTarget & { destroy(): void }) | undefined;
 
 /**
  * Modal window whose content stays in the template of its owner. Material traps the focus,
@@ -24,6 +28,8 @@ export class Dialog {
   readonly label = input.required<string>();
   readonly open = model(false);
   readonly wide = input(false);
+  /** Keys that are pressed anywhere while the dialog is open. */
+  readonly keyPressed = output<KeyboardEvent>();
 
   private readonly content = viewChild.required<TemplateRef<unknown>>('content');
 
@@ -53,8 +59,16 @@ export class Dialog {
             exitAnimationDuration: 0,
           }),
         );
-        dialog.beforeClosed().subscribe(() => this.open.set(false));
-        onCleanup(() => dialog.close());
+        const closed = dialog.beforeClosed().subscribe(() => this.open.set(false));
+        dialog.keydownEvents().subscribe((event) => this.keyPressed.emit(event));
+        // The back button of a phone closes the dialog too, instead of leaving the page.
+        const watcher = typeof CloseWatcher === 'undefined' ? undefined : new CloseWatcher();
+        watcher?.addEventListener('close', () => dialog.close());
+        onCleanup(() => {
+          closed.unsubscribe();
+          watcher?.destroy();
+          dialog.close();
+        });
       },
     });
   }
