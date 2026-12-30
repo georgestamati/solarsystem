@@ -43,18 +43,19 @@ export class KeyboardService {
 
     // An open dialog has the keyboard to itself; the browser closes it on Escape.
     // Combinations such as Alt+Left belong to the browser.
-    if (dialogOpen || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
+    if (dialogOpen || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
 
-    switch (e.key) {
-      case 'Escape':
+    // Lower case, because Caps Lock turns "f" into "F".
+    switch (e.key.toLowerCase()) {
+      case 'escape':
         void this.router.navigateByUrl('/galaxy');
         break;
-      case 'ArrowLeft':
+      case 'arrowleft':
         this.openNeighbour(-1);
         break;
-      case 'ArrowRight':
+      case 'arrowright':
         this.openNeighbour(1);
         break;
       case 'f':

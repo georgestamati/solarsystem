@@ -6,7 +6,7 @@ import { type VoiceCommand, VoiceService } from './voice.service';
 
 class FakeRecognition {
   start = jest.fn();
-  stop = jest.fn();
+  abort = jest.fn();
   onresult?: (event: unknown) => void;
   onerror?: (event: { error: string }) => void;
   onend?: () => void;
@@ -37,53 +37,87 @@ describe('VoiceService', () => {
     recognition.onresult!({ results: [[{ transcript }]] });
   };
 
+  /** Lets effects run and the restart delay pass. */
+  const settle = () => {
+    TestBed.tick();
+    jest.runAllTimers();
+  };
+  const listen = () => {
+    const service = setup();
+    service.toggle();
+    settle();
+    return service;
+  };
+
   beforeEach(() => {
+    jest.useFakeTimers();
     isSpeaking.set(false);
   });
+  afterEach(() => jest.useRealTimers());
 
   it('does not use the microphone until it is switched on', () => {
     const service = setup();
+    settle();
     expect(recognition.start).not.toHaveBeenCalled();
+    expect(recognition.abort).not.toHaveBeenCalled();
 
     service.toggle();
+    settle();
     expect(recognition.start).toHaveBeenCalledTimes(1);
     expect(service.isListening()).toBe(true);
-
-    service.toggle();
-    expect(recognition.stop).toHaveBeenCalledTimes(1);
-    expect(service.isListening()).toBe(false);
   });
 
-  it('keeps listening after a pause, until it is switched off', () => {
-    const service = setup();
+  it('drops what it still hears once it is switched off', () => {
+    const service = listen();
     service.toggle();
+    say('mars');
+    settle();
+    expect(recognition.abort).toHaveBeenCalledTimes(1);
+    expect(commands).toEqual([]);
+
+    recognition.onerror!({ error: 'aborted' });
+    recognition.onend!();
+    settle();
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps listening after a pause', () => {
+    const service = listen();
     recognition.onerror!({ error: 'no-speech' });
     recognition.onend!();
-    expect(recognition.start).toHaveBeenCalledTimes(2);
-
-    service.toggle();
-    recognition.onend!();
+    settle();
+    expect(service.isListening()).toBe(true);
     expect(recognition.start).toHaveBeenCalledTimes(2);
   });
 
-  it('switches off when the microphone is refused', () => {
-    const service = setup();
-    service.toggle();
-    recognition.onerror!({ error: 'not-allowed' });
+  it.each(['not-allowed', 'aborted'])('switches off on the error "%s"', (error) => {
+    const service = listen();
+    recognition.onerror!({ error });
     recognition.onend!();
+    settle();
     expect(service.isListening()).toBe(false);
     expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
-  it('survives being switched on while it is still stopping', () => {
-    const service = setup();
+  it('pauses while the app reads a text aloud, or it would obey its own voice', () => {
+    const service = listen();
+    isSpeaking.set(true);
+    say('mars');
+    settle();
+    expect(recognition.abort).toHaveBeenCalledTimes(1);
+    expect(commands).toEqual([]);
+
+    // Reading ends before the browser has finished aborting.
     recognition.start.mockImplementationOnce(() => {
       throw new Error('already started');
     });
-    service.toggle();
-    expect(service.isListening()).toBe(true);
+    isSpeaking.set(false);
+    settle();
+    recognition.onerror!({ error: 'aborted' });
     recognition.onend!();
-    expect(recognition.start).toHaveBeenCalledTimes(2);
+    settle();
+    expect(service.isListening()).toBe(true);
+    expect(recognition.start).toHaveBeenCalledTimes(3);
   });
 
   it.each<[string, VoiceCommand]>([
@@ -95,22 +129,15 @@ describe('VoiceService', () => {
     ['go to Mars', { type: 'navigate', planet: 'mars' }],
     ['sun', { type: 'navigate', planet: 'sun' }],
   ])('understands "%s"', (transcript, command) => {
-    setup();
+    listen();
     say(transcript);
     expect(commands).toEqual([command]);
   });
 
   it('ignores anything else, including names inside other words', () => {
-    setup();
+    listen();
     say('hello there');
     say('see you on sunday');
-    expect(commands).toEqual([]);
-  });
-
-  it('ignores the text that the app itself is reading aloud', () => {
-    setup();
-    isSpeaking.set(true);
-    say('mars');
     expect(commands).toEqual([]);
   });
 
@@ -118,6 +145,7 @@ describe('VoiceService', () => {
     const service = setup(false);
     expect(service.isSupported).toBe(false);
     service.toggle();
+    settle();
     expect(service.isListening()).toBe(false);
   });
 });

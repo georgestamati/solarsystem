@@ -58,7 +58,8 @@ describe('KeyboardService', () => {
 
   it('toggles fullscreen with F', () => {
     press('f');
-    expect(fullscreen.toggle).toHaveBeenCalledTimes(1);
+    press('F'); // with Caps Lock on
+    expect(fullscreen.toggle).toHaveBeenCalledTimes(2);
   });
 
   it('goes to the galaxy with Escape', () => {

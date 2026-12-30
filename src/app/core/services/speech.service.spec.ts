@@ -32,6 +32,17 @@ describe('SpeechService', () => {
     expect(service.isSpeaking()).toBe(false);
   });
 
+  it('speaks a long text sentence by sentence', () => {
+    service.speak('It is 1.5 times larger. Is it? Yes');
+    expect(synthesis.speak.mock.calls.map(([{ text }]) => text)).toEqual([
+      'It is 1.5 times larger.',
+      'Is it?',
+      'Yes',
+    ]);
+    utterance(2).onend!();
+    expect(service.isSpeaking()).toBe(false);
+  });
+
   it('replaces the current text instead of queueing the next one', () => {
     service.speak('One');
     service.speak('Two');

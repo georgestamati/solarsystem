@@ -6,7 +6,8 @@ export class SpeechService {
   /** Missing in some browsers and web views. */
   private readonly synthesis = (window as Partial<Window>).speechSynthesis;
   private readonly speaking = signal(false);
-  private current: SpeechSynthesisUtterance | null = null;
+  /** Identifies the current text; late events of a cancelled one are ignored. */
+  private session: object | null = null;
 
   readonly isSupported = this.synthesis !== undefined;
   readonly isSpeaking = this.speaking.asReadonly();
@@ -16,22 +17,35 @@ export class SpeechService {
       return;
     }
     this.stop();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.onend = utterance.onerror = () => {
-      // A cancelled text reports its end only after the next one has started.
-      if (this.current === utterance) {
-        this.current = null;
+
+    const session = {};
+    const finish = () => {
+      if (this.session === session) {
+        this.session = null;
         this.speaking.set(false);
       }
     };
-    this.current = utterance;
+    this.session = session;
     this.speaking.set(true);
-    this.synthesis.speak(utterance);
+
+    // Sentence by sentence: Chrome cuts off long utterances without reporting an end.
+    const utterances = text
+      .split(/(?<=[.!?])\s+/)
+      .map((sentence) => new SpeechSynthesisUtterance(sentence));
+    for (const utterance of utterances) {
+      utterance.lang = 'en-US';
+      utterance.onerror = finish;
+      utterance.onend = () => {
+        if (utterance === utterances.at(-1)) {
+          finish();
+        }
+      };
+      this.synthesis.speak(utterance);
+    }
   }
 
   stop(): void {
-    this.current = null;
+    this.session = null;
     this.speaking.set(false);
     this.synthesis?.cancel();
   }

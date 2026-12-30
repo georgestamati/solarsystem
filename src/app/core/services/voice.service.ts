@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { PlanetDataService } from './planet-data.service';
 import { SpeechService } from './speech.service';
@@ -17,7 +17,7 @@ interface SpeechRecognitionLike {
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start(): void;
-  stop(): void;
+  abort(): void;
 }
 
 type SpeechWindow = Window & {
@@ -25,8 +25,8 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
 
-/** Errors after which listening again makes sense. Others, such as a denied permission, last. */
-const PASSING_ERRORS = ['no-speech', 'aborted'];
+/** Browsers end a session after a pause; the delay keeps a failing one from spinning. */
+const RESTART_DELAY_MS = 300;
 
 const KEYWORDS: Array<[string, VoiceCommand]> = [
   ['profile', { type: 'tab', tab: 'profile' }],
@@ -46,21 +46,34 @@ export class VoiceService {
   private readonly recognition = this.createRecognition();
   private readonly commands = new Subject<VoiceCommand>();
   private readonly listening = signal(false);
+  /** Paused while the app reads a text aloud, or it would obey its own voice. */
+  private readonly active = computed(() => this.listening() && !this.speech.isSpeaking());
+  private aborting = false;
 
   readonly commands$ = this.commands.asObservable();
   readonly isSupported = this.recognition !== null;
   readonly isListening = this.listening.asReadonly();
 
-  toggle(): void {
-    if (!this.recognition) {
-      return;
+  constructor() {
+    const { recognition } = this;
+    if (recognition) {
+      let started = false;
+      effect(() => {
+        if (this.active()) {
+          started = true;
+          this.start(recognition);
+        } else if (started) {
+          // Unlike stop(), this drops what has been heard so far.
+          this.aborting = true;
+          recognition.abort();
+        }
+      });
     }
-    if (this.listening()) {
-      this.listening.set(false);
-      this.recognition.stop();
-    } else {
-      this.listening.set(true);
-      this.start(this.recognition);
+  }
+
+  toggle(): void {
+    if (this.isSupported) {
+      this.listening.update((listening) => !listening);
     }
   }
 
@@ -68,7 +81,7 @@ export class VoiceService {
     try {
       recognition.start();
     } catch {
-      // Still running: it has not finished stopping yet, and restarts when it ends.
+      // The previous session has not ended yet; onend starts the next one.
     }
   }
 
@@ -84,21 +97,24 @@ export class VoiceService {
     recognition.lang = 'en-US';
     recognition.onresult = ({ results }) => {
       const transcript = results[results.length - 1]?.[0]?.transcript;
-      // Ignore the app's own voice while it reads a text aloud.
-      if (transcript && !this.speech.isSpeaking()) {
+      if (transcript && this.active()) {
         this.handleTranscript(transcript.toLowerCase());
       }
     };
     recognition.onerror = ({ error }) => {
-      if (!PASSING_ERRORS.includes(error)) {
+      // Silence is fine. Anything else lasts: the microphone was refused, for example,
+      // or another tab took over ("aborted", unless this service did it).
+      if (error !== 'no-speech' && !(error === 'aborted' && this.aborting)) {
         this.listening.set(false);
       }
     };
-    // Browsers stop listening after a pause.
     recognition.onend = () => {
-      if (this.listening()) {
-        this.start(recognition);
-      }
+      this.aborting = false;
+      setTimeout(() => {
+        if (this.active()) {
+          this.start(recognition);
+        }
+      }, RESTART_DELAY_MS);
     };
     return recognition;
   }
