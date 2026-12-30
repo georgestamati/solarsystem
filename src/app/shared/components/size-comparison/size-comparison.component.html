@@ -4,9 +4,10 @@
     <!-- Earth reference -->
     <div class="size-comp__item">
       <div
-        class="size-comp__circle size-comp__circle--earth"
+        class="size-comp__circle"
         [style.width.px]="earthSize"
         [style.height.px]="earthSize"
+        [style.backgroundImage]="'earth' | texture"
         aria-label="Earth"></div>
       <span class="size-comp__label">Earth</span>
     </div>
