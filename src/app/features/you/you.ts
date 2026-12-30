@@ -10,7 +10,7 @@ import {
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatCard } from '@angular/material/card';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { isStar, type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { parseDateValue, toDateValue } from '../../core/utils/dates';
@@ -42,7 +42,6 @@ interface Birthdays {
     MatError,
     MatFormField,
     MatInput,
-    MatLabel,
     RouterLink,
     TexturePipe,
     TitleCasePipe,

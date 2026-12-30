@@ -99,17 +99,12 @@
 
       <div class="info__actions">
         @if (speech.isSupported && activeText(); as text) {
-          <button matButton="tonal" type="button" (click)="toggleReading(text)">
-            <mat-icon [svgIcon]="speech.isSpeaking() ? 'stop' : 'volume_up'" />
+          <button matButton="outlined" type="button" (click)="toggleReading(text)">
             {{ speech.isSpeaking() ? 'Stop reading' : 'Read aloud' }}
           </button>
         }
-        <button matButton="tonal" type="button" (click)="galleryOpen.set(true)">
-          <mat-icon svgIcon="photo_library" />View images
-        </button>
-        <a matButton="tonal" routerLink="/missions" [queryParams]="{ body: p.name }">
-          <mat-icon svgIcon="rocket_launch" />Space missions</a
-        >
+        <button matButton="outlined" type="button" (click)="galleryOpen.set(true)">View images</button>
+        <a matButton="outlined" routerLink="/missions" [queryParams]="{ body: p.name }">Space missions</a>
       </div>
 
       <div class="info__extras">

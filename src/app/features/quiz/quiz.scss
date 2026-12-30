@@ -32,8 +32,6 @@
   &__option {
     // The answers stay readable after one has been picked.
     --mat-button-outlined-disabled-label-text-color: var(--color-text);
-    --mat-button-outlined-label-text-color: var(--color-text);
-    --mat-button-outlined-container-shape: var(--radius-md);
 
     width: 100%;
     height: auto;
@@ -53,7 +51,7 @@
     }
 
     &--wrong {
-      --mat-button-outlined-disabled-outline-color: var(--color-outline);
+      --mat-button-outlined-disabled-outline-color: var(--color-border);
       border-style: dashed;
     }
   }

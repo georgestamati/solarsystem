@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
   template: `
     <h1 class="title">Lost in space</h1>
     <p>There is no page at this address.</p>
-    <a matButton="filled" routerLink="/galaxy">Go to the galaxy</a>
+    <a matButton="outlined" routerLink="/galaxy">Go to the galaxy</a>
   `,
   styles: `
     :host {

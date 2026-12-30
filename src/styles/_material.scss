@@ -19,11 +19,12 @@ html {
       surface: var(--color-bg),
       on-surface: var(--color-text),
       on-surface-variant: var(--color-text-muted),
-      secondary-container: var(--color-selected),
-      on-secondary-container: var(--color-on-selected),
-      outline: var(--color-outline),
+      secondary-container: var(--color-accent),
+      on-secondary-container: var(--color-on-accent),
+      outline: var(--color-border),
       outline-variant: var(--color-border),
-      error: var(--color-error),
+      // The text says what is wrong; the dashed border below marks the field.
+      error: var(--color-text),
       corner-medium: var(--radius-md),
     )
   );
@@ -39,28 +40,36 @@ html {
   // Heights grow along with the text on very large screens.
   @include mat.button-overrides(
     (
-      filled-container-height: var(--control-size),
       outlined-container-height: var(--control-size),
-      text-container-height: var(--control-size),
-      tonal-container-height: var(--control-size),
+      outlined-container-shape: var(--radius-sm),
+      outlined-horizontal-padding: var(--space-4),
+      outlined-icon-offset: 0,
+      outlined-icon-spacing: var(--space-1),
+      outlined-outline-color: var(--color-accent),
+      outlined-state-layer-color: var(--color-text),
+      outlined-hover-state-layer-opacity: 0.1,
+      outlined-disabled-label-text-color: color-mix(in srgb, var(--color-accent) 50%, transparent),
+      outlined-disabled-outline-color: color-mix(in srgb, var(--color-accent) 50%, transparent),
     )
   );
   @include mat.icon-button-overrides(
     (
-      icon-size: 1.5rem,
+      icon-size: 1.25rem,
+      container-shape: var(--radius-sm),
       state-layer-size: var(--control-size),
       icon-color: var(--color-text),
     )
   );
   @include mat.button-toggle-overrides(
     (
-      height: var(--control-size),
+      height: calc(var(--control-size) - 2px),
+      shape: var(--radius-sm),
     )
   );
   @include mat.chips-overrides(
     (
       container-height: var(--control-size),
-      container-shape-radius: var(--radius-md),
+      container-shape-radius: var(--radius-sm),
       with-icon-icon-size: 1.5rem,
       with-avatar-avatar-shape-radius: 50%,
       label-text-color: var(--color-text),
@@ -68,13 +77,24 @@ html {
   );
   @include mat.tabs-overrides(
     (
-      container-height: 3rem,
+      container-height: var(--control-size),
+      divider-height: 0,
+      active-indicator-height: 0,
+      active-label-text-color: var(--color-on-accent),
+      active-focus-label-text-color: var(--color-on-accent),
+      active-hover-label-text-color: var(--color-on-accent),
+      inactive-label-text-color: var(--color-accent),
+      inactive-focus-label-text-color: var(--color-accent),
+      inactive-hover-label-text-color: var(--color-accent),
     )
   );
   @include mat.form-field-overrides(
     (
-      container-height: 3.5rem,
-      container-vertical-padding: 1rem,
+      container-height: var(--control-size),
+      container-vertical-padding: 0.5rem,
+      container-text-size: var(--text-sm),
+      subscript-text-size: var(--text-sm),
+      outlined-error-focus-outline-color: var(--color-accent),
     )
   );
   @include mat.card-overrides(
@@ -84,16 +104,158 @@ html {
   );
   @include mat.dialog-overrides(
     (
-      container-shape: var(--radius-lg),
+      container-shape: var(--radius-md),
     )
   );
 }
 
-// Those that can still have the focus keep their usual colours otherwise.
-@media (forced-colors: active) {
-  .mat-mdc-button-base.mat-mdc-button-disabled-interactive[aria-disabled='true'] {
-    color: GrayText;
-    border-color: GrayText;
+// For a button that is one of many
+.quiet-button {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--color-text),
+      outlined-outline-color: var(--color-border),
+      outlined-disabled-label-text-color: color-mix(in srgb, var(--color-text) 50%, transparent),
+      outlined-disabled-outline-color: color-mix(in srgb, var(--color-border) 50%, transparent),
+    )
+  );
+}
+
+// What has no setting in Material. `:root` makes these rules win over its own.
+:root {
+  // Buttons side by side instead of one with parts
+  .mat-button-toggle-group {
+    gap: var(--space-1);
+    overflow: visible;
+    border: 0;
+
+    .mat-button-toggle {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .mat-button-toggle-label-content {
+      padding-inline: var(--space-4);
+    }
+  }
+
+  .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+    gap: var(--space-2);
+    margin: 0;
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .mat-mdc-chip-option {
+    .mdc-evolution-chip__action--primary {
+      padding-inline: var(--space-4);
+    }
+
+    // The colour shows what is selected, and the picture stays.
+    .mdc-evolution-chip__checkmark {
+      display: none;
+    }
+
+    .mat-mdc-chip-avatar {
+      opacity: 1;
+    }
+
+    &.mdc-evolution-chip--with-avatar .mdc-evolution-chip__action--primary {
+      justify-content: start;
+      padding-inline: 0 var(--space-2);
+    }
+
+    &.mdc-evolution-chip--with-avatar .mdc-evolution-chip__graphic {
+      padding-inline: var(--space-2);
+    }
+
+    &.mdc-evolution-chip--disabled .mat-mdc-chip-avatar {
+      opacity: 0.5;
+    }
+  }
+
+  // Tabs that look like the buttons, on as many lines as they need
+  .mat-mdc-tab-list {
+    min-width: 0;
+  }
+
+  .mat-mdc-tab-links {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .mat-mdc-tab-link {
+    min-width: 0;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+
+    &.mdc-tab--active {
+      background: var(--color-accent);
+    }
+  }
+
+  .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+    padding-inline: var(--space-3);
+  }
+
+  .mat-mdc-form-field-error-wrapper {
+    padding-inline: 0;
+  }
+
+  // The outline has three parts, without a line between them.
+  .mdc-text-field--invalid .mdc-notched-outline {
+    > * {
+      border-block-style: dashed;
+    }
+
+    > .mdc-notched-outline__leading {
+      border-left-style: dashed;
+    }
+
+    > .mdc-notched-outline__trailing {
+      border-right-style: dashed;
+    }
+  }
+
+  .mat-button-toggle-group .mat-button-toggle.mat-button-toggle-checked {
+    border-color: var(--color-accent);
+  }
+
+  // The ring of the focus is inside these.
+  .mat-button-toggle-checked,
+  .mat-mdc-tab-link.mdc-tab--active {
+    --mat-focus-indicator-border-color: var(--color-on-accent);
+
+    @media (forced-colors: active) {
+      --mat-focus-indicator-border-color: HighlightText;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mat-button-toggle-group .mat-button-toggle.mat-button-toggle-checked,
+    .mat-mdc-chip-option.mat-mdc-chip-selected,
+    .mat-mdc-tab-link.mdc-tab--active {
+      --mat-chip-selected-label-text-color: HighlightText;
+      --mat-tab-active-label-text-color: HighlightText;
+      --mat-tab-active-focus-label-text-color: HighlightText;
+      --mat-tab-active-hover-label-text-color: HighlightText;
+      color: HighlightText;
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .mat-button-toggle-focus-overlay {
+      display: none;
+    }
+
+    // Those that can still have the focus keep their usual colours otherwise.
+    .mat-mdc-button-disabled-interactive[aria-disabled='true'] {
+      color: GrayText;
+      border-color: GrayText;
+    }
   }
 }
 
@@ -102,8 +264,8 @@ html {
 
   // In buttons with a text they are smaller.
   &:not(.mat-mdc-button-base:not(.mat-mdc-icon-button) > .mat-icon) {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   // Or the line of text around it would push it up

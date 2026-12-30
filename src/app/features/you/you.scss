@@ -7,7 +7,11 @@
   }
 
   &__field {
-    width: 16rem;
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    width: 14rem;
+    font-size: var(--text-sm);
   }
 
   &__planets {

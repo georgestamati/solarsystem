@@ -1,26 +1,27 @@
 <h1 class="visually-hidden">The solar system</h1>
 
 <div class="controls panel">
-  <div class="controls__row">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="controls__date">
-      <mat-label>The planets on</mat-label>
-      <input
-        #dateField
-        matInput
-        type="date"
-        autocomplete="off"
-        [appInvalid]="isDateInvalid()"
-        (change)="onDateChange($event)"
-        (focus)="isEditing.set(true)"
-        (blur)="onDateBlur()" />
-      <mat-error>Pick a day from 1600 to 3000.</mat-error>
-    </mat-form-field>
-    <button matIconButton type="button" aria-label="Today" matTooltip="Today" (click)="showToday()">
-      <mat-icon svgIcon="today" />
-    </button>
+  <div class="controls__group">
+    <label class="controls__label" for="date">The planets on</label>
+    <div class="controls__row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="controls__date">
+        <input
+          #dateField
+          id="date"
+          matInput
+          type="date"
+          autocomplete="off"
+          [appInvalid]="isDateInvalid()"
+          (change)="onDateChange($event)"
+          (focus)="isEditing.set(true)"
+          (blur)="onDateBlur()" />
+        <mat-error>Pick a day from 1600 to 3000.</mat-error>
+      </mat-form-field>
+      <button matButton="outlined" class="quiet-button" type="button" (click)="showToday()">Today</button>
+    </div>
   </div>
   @if (!isMotionReduced()) {
-    <div class="controls__speed">
+    <div class="controls__group controls__group--speed">
       <span id="speed-label" class="controls__label">Time per second</span>
       <mat-button-toggle-group aria-labelledby="speed-label" hideSingleSelectionIndicator [value]="speed()">
         @for (option of speeds; track option.id) {
