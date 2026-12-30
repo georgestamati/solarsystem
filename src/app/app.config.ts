@@ -1,13 +1,17 @@
-import { type ApplicationConfig, isDevMode, provideZonelessChangeDetection } from '@angular/core';
+import {
+  type ApplicationConfig,
+  isDevMode,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
-import { retryInterceptor } from './core/interceptors/retry.interceptor';
+import { retryInterceptor } from './core/interceptors/retry-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
     provideHttpClient(withInterceptors([retryInterceptor])),
     // The options class is abstract and only describes this object, so there is nothing to instantiate.

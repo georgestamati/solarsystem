@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import planetsData from '../assets/data/solar-system.json';
 import { routes } from './app.routes';
 import { MotionService } from './core/services/motion.service';
-import { providePlanets } from './core/services/testing';
+import { providePlanets } from '../testing/planets';
 import { PLANET_NAMES } from './core/utils/planet-names';
 
 describe('routes', () => {

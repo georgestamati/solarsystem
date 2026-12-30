@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SpeechService } from './speech.service';
-import { providePlanets } from './testing';
+import { providePlanets } from '../../../testing/planets';
 import { type VoiceCommand, VoiceService } from './voice.service';
 
 class FakeRecognition {
-  start = jest.fn();
-  abort = jest.fn();
+  start = vi.fn();
+  abort = vi.fn();
   onresult?: (event: unknown) => void;
   onerror?: (event: { error: string }) => void;
   onend?: () => void;
@@ -20,7 +20,11 @@ describe('VoiceService', () => {
   const setup = (supported = true) => {
     recognition = new FakeRecognition();
     Object.assign(window, {
-      webkitSpeechRecognition: supported ? jest.fn(() => recognition) : undefined,
+      webkitSpeechRecognition: supported
+        ? vi.fn(function () {
+            return recognition;
+          })
+        : undefined,
     });
     TestBed.configureTestingModule({
       providers: [
@@ -40,7 +44,7 @@ describe('VoiceService', () => {
   /** Lets effects run and the restart delay pass. */
   const settle = () => {
     TestBed.tick();
-    jest.runAllTimers();
+    vi.runAllTimers();
   };
   const listen = () => {
     const service = setup();
@@ -50,10 +54,10 @@ describe('VoiceService', () => {
   };
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     isSpeaking.set(false);
   });
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('does not use the microphone until it is switched on', () => {
     const service = setup();

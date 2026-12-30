@@ -1,7 +1,7 @@
 import { readPreference, writePreference } from './storage';
 
 describe('preferences', () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('are remembered', () => {
     writePreference('colour', 'blue');
@@ -13,8 +13,8 @@ describe('preferences', () => {
     const blocked = () => {
       throw new DOMException('denied', 'SecurityError');
     };
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
-    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
     expect(() => writePreference('colour', 'red')).not.toThrow();
     expect(readPreference('colour')).toBeNull();
   });

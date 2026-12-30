@@ -15,7 +15,7 @@ const makeKbStub = () => ({
 
 const makeThemeStub = () => ({
   theme: signal<'dark' | 'light'>('dark'),
-  toggle: jest.fn(),
+  toggle: vi.fn(),
 });
 
 describe('App', () => {
@@ -56,7 +56,7 @@ describe('App', () => {
 
   it('moves the focus to a new page, but not on the first load', async () => {
     const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
-    const focus = jest.spyOn(main, 'focus');
+    const focus = vi.spyOn(main, 'focus');
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/next');
     expect(focus).not.toHaveBeenCalled();
@@ -66,13 +66,13 @@ describe('App', () => {
 
   it('has a link that skips the navigation', () => {
     const host = fixture.nativeElement as HTMLElement;
-    const focus = jest.spyOn(host.querySelector('main')!, 'focus');
+    const focus = vi.spyOn(host.querySelector('main')!, 'focus');
     host.querySelector<HTMLElement>('.skip-link')!.click();
     expect(focus).toHaveBeenCalled();
   });
 
   it('navigates by voice', () => {
-    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     commands$.next({ type: 'gallery' });
     expect(navigate).not.toHaveBeenCalled();
     const { helpOpen } = TestBed.inject(KeyboardService);

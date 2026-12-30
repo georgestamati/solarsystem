@@ -1,24 +1,10 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "types": ["node"],
     "noEmit": true,
     // The types of angular-eslint do not support this option.
     "exactOptionalPropertyTypes": false
   },
-  "include": [
-    "jest.config.ts",
-    "eslint.config.ts",
-    "playwright.config.ts",
-    "e2e/**/*.ts"
-  ],
-  "ts-node": {
-    "transpileOnly": true,
-    "compilerOptions": {
-      "module": "CommonJS",
-      "moduleResolution": "node"
-    }
-  }
+  "include": ["eslint.config.ts", "playwright.config.ts", "e2e/**/*.ts"]
 }

@@ -1,0 +1,32 @@
+import { Component, computed, input, linkedSignal, model } from '@angular/core';
+import { Dialog } from '../dialog/dialog';
+import { Icon } from '../icon/icon';
+
+export interface GalleryImage {
+  src: string;
+  caption: string;
+}
+
+@Component({
+  selector: 'app-image-gallery',
+  imports: [Dialog, Icon],
+  templateUrl: './image-gallery.html',
+  styleUrl: './image-gallery.scss',
+})
+export class ImageGallery {
+  readonly label = input.required<string>();
+  readonly images = input.required<GalleryImage[]>();
+  readonly open = model(false);
+
+  /** Starts over whenever the images change or the gallery is reopened. */
+  protected readonly index = linkedSignal({
+    source: () => ({ images: this.images(), open: this.open() }),
+    computation: () => 0,
+  });
+  protected readonly current = computed(() => this.images()[this.index()]);
+
+  protected step(offset: 1 | -1): void {
+    const count = this.images().length;
+    this.index.update((index) => (index + offset + count) % count);
+  }
+}

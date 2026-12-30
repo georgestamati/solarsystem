@@ -1,21 +1,22 @@
+import { type Mock } from 'vitest';
 import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
 import { KeyboardService } from './keyboard.service';
-import { providePlanets } from './testing';
+import { providePlanets } from '../../../testing/planets';
 
 describe('KeyboardService', () => {
   let service: KeyboardService;
-  let router: { url: string; navigateByUrl: jest.Mock };
-  let fullscreen: { toggle: jest.Mock };
+  let router: { url: string; navigateByUrl: Mock };
+  let fullscreen: { toggle: Mock };
   /** What the service finds when it looks for an open dialog. */
   let openDialog: Element | null;
   let handler: (event: Partial<KeyboardEvent>) => void;
 
   beforeEach(() => {
-    router = { url: '/earth', navigateByUrl: jest.fn().mockResolvedValue(true) };
-    fullscreen = { toggle: jest.fn() };
+    router = { url: '/earth', navigateByUrl: vi.fn().mockResolvedValue(true) };
+    fullscreen = { toggle: vi.fn() };
     openDialog = null;
     TestBed.configureTestingModule({
       providers: [
@@ -35,7 +36,7 @@ describe('KeyboardService', () => {
   });
 
   const press = (key: string, options: Partial<KeyboardEvent> = {}, tag = 'body') => {
-    const preventDefault = jest.fn();
+    const preventDefault = vi.fn();
     handler({ key, target: document.createElement(tag), preventDefault, ...options });
     return preventDefault;
   };

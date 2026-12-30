@@ -1,11 +1,11 @@
-import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, effect, inject, Service, signal } from '@angular/core';
 import { readPreference, writePreference } from '../utils/storage';
 
 export type Theme = 'dark' | 'light';
 
 const STORAGE_KEY = 'theme';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ThemeService {
   private readonly current = signal(this.initialTheme());
 

@@ -1,9 +1,9 @@
-import { inject, Injectable, signal, DOCUMENT } from '@angular/core';
+import { inject, Service, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
 import { PlanetDataService } from './planet-data.service';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class KeyboardService {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
