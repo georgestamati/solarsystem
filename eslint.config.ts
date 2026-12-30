@@ -38,6 +38,7 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    // Only what the presets above leave out or set differently
     rules: {
       // Angular-specific
       '@angular-eslint/directive-selector': [
@@ -48,39 +49,21 @@ export default defineConfig(
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
-      '@angular-eslint/no-empty-lifecycle-method': 'error',
-      '@angular-eslint/use-lifecycle-interface': 'error',
-      '@angular-eslint/no-output-native': 'error',
-      '@angular-eslint/no-input-rename': 'error',
-      '@angular-eslint/no-output-rename': 'error',
-      '@angular-eslint/use-pipe-transform-interface': 'error',
-      '@angular-eslint/no-inputs-metadata-property': 'error',
-      '@angular-eslint/no-outputs-metadata-property': 'error',
       '@angular-eslint/no-queries-metadata-property': 'error',
       '@angular-eslint/prefer-output-readonly': 'error',
       '@angular-eslint/prefer-output-emitter-ref': 'error',
 
       // TypeScript strict best practices
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/prefer-readonly': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/await-thenable': 'error',
-      '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/consistent-type-imports': [
         'error',
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
-      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/array-type': ['error', { default: 'array-simple' }],
-      '@typescript-eslint/prefer-nullish-coalescing': 'error',
-      '@typescript-eslint/prefer-optional-chain': 'error',
 
       '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
@@ -89,11 +72,19 @@ export default defineConfig(
       // General JS best practices
       'no-console': ['error', { allow: ['warn', 'error'] }],
       eqeqeq: ['error', 'always', { null: 'ignore' }],
-      'no-var': 'error',
-      'prefer-const': 'error',
       'object-shorthand': 'error',
       'prefer-template': 'error',
       curly: ['error', 'all'],
+    },
+  },
+
+  // --- The script that runs before the first paint ---
+  {
+    files: ['src/assets/*.js'],
+    extends: [eslint.configs.recommended, eslintConfigPrettier],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { document: 'readonly', localStorage: 'readonly' },
     },
   },
 

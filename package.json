@@ -61,6 +61,10 @@
       "eslint --fix",
       "prettier --write"
     ],
+    "src/assets/*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
     "src/**/*.html": [
       "eslint --fix",
       "prettier --write"

@@ -43,15 +43,17 @@ export class Dialog {
     const pageTransition = inject(PageTransitionService);
 
     // After render, so that the content exists when the browser looks for what to focus.
-    afterRenderEffect(() => {
-      const dialog = this.dialog().nativeElement;
-      if (this.open() && !dialog.open) {
-        // It would hide the dialog until it ends.
-        pageTransition.skip();
-        dialog.showModal();
-      } else if (!this.open() && dialog.open) {
-        dialog.close();
-      }
+    afterRenderEffect({
+      write: () => {
+        const dialog = this.dialog().nativeElement;
+        if (this.open() && !dialog.open) {
+          // It would hide the dialog until it ends.
+          pageTransition.skip();
+          dialog.showModal();
+        } else if (!this.open() && dialog.open) {
+          dialog.close();
+        }
+      },
     });
   }
 

@@ -16,6 +16,7 @@ import {
   PlanetDataService,
   type Star,
 } from '../../core/services/planet-data.service';
+import { DAYS_PER_YEAR } from '../../core/utils/profile';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { Parallax } from '../../shared/directives/parallax';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
@@ -27,7 +28,6 @@ const UNIFORM_ORBIT_MS = 10_000;
 
 /** The Earth's orbit takes this long, and the others in proportion. */
 const SECONDS_PER_YEAR = 10;
-const DAYS_PER_YEAR = 365.25;
 
 /** Half the size that is recommended for touch targets. */
 const TOUCH_RADIUS_PX = 22;
@@ -52,9 +52,11 @@ export class Galaxy {
   private readonly galaxyRef = viewChild.required<ElementRef<HTMLElement>>('galaxyRef');
 
   constructor() {
-    afterRenderEffect(() => {
-      this.planets(); // re-apply once the orbits have been rendered
-      this.applySpeed(this.speedMode(), this.customSpeed());
+    afterRenderEffect({
+      mixedReadWrite: () => {
+        this.planets(); // re-apply once the orbits have been rendered
+        this.applySpeed(this.speedMode(), this.customSpeed());
+      },
     });
   }
 
