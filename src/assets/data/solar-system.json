@@ -79,17 +79,16 @@
       ],
       "description": [
         "The Sun is an almost perfect sphere with a difference of just 10 km in diameter between the poles and the equator.",
-        "The average radius of the Sun is 695,700 km (109 times the radius of Earth), of which 20–25% is the core.",
+        "The average radius of the Sun is 695,700 km, of which 20–25% is the core.",
         "At its centre the Sun reaches temperatures of 15 million °C.",
         "The Sun is mostly composed of hydrogen (70%) and helium (28%).",
         "The Sun is 109 times wider than the Earth and 330,000 times as massive. One million Earths could fit inside the Sun.",
-        "The Sun contains 99.86% of the mass in the solar system.",
         "The distance from the Sun to Earth changes throughout the year."
       ],
       "facts": [
         "The Sun contains 99.86% of the total mass of the solar system.",
         "Light from the Sun takes about 8 minutes and 20 seconds to reach Earth.",
-        "The Sun is about 4.6 billion years old — roughly halfway through its life.",
+        "The Sun is roughly halfway through its life of about 10 billion years.",
         "The Sun’s surface temperature is about 5,500 °C, but its corona reaches over 1,000,000 °C."
       ]
     },
@@ -111,14 +110,13 @@
         "Because it never strays far from the Sun in the sky, it is hard to see except during twilight.",
         "For every two orbits of the Sun, Mercury completes three rotations about its axis.",
         "Your weight on this planet would be 38% of your weight on Earth.",
-        "A day on the surface lasts 176 Earth days.",
         "A year on Mercury takes 88 Earth days.",
         "It’s not known who discovered Mercury."
       ],
       "facts": [
         "Mercury has almost no atmosphere, so temperatures swing from -180 °C to 430 °C.",
         "A day on Mercury (sunrise to sunrise) lasts 176 Earth days.",
-        "Mercury is the smallest planet in the solar system.",
+        "Mercury’s iron core reaches about 85% of the way to its surface.",
         "Mercury is the closest planet to the Sun, yet Venus is hotter."
       ]
     },
@@ -134,7 +132,6 @@
       "introduction": [
         "Venus is the second planet from the Sun.",
         "It is named after the Roman goddess of love and beauty.",
-        "It is the second brightest object in the night sky after the Moon.",
         "Venus is the second largest terrestrial planet and is sometimes referred to as the Earth’s sister planet due to their similar size and mass.",
         "Venus does not have any moons or rings."
       ],
@@ -144,8 +141,7 @@
         "Venus is thought to be made up of a central iron core, rocky mantle and silicate crust.",
         "A day on the surface of Venus (solar day) would appear to take 117 Earth days.",
         "A year on Venus takes 225 Earth days.",
-        "The surface temperature can reach 471 °C.",
-        "Atmospheric pressure on Venus is 92 times greater than the Earth’s."
+        "The surface temperature can reach 471 °C."
       ],
       "facts": [
         "Venus rotates backwards compared to most planets.",
@@ -186,9 +182,8 @@
       ],
       "description": [
         "Our planet was once believed to be the centre of the universe.",
-        "It was formed approximately 4.54 billion years ago and is the only known planet to support life.",
+        "It was formed approximately 4.54 billion years ago.",
         "The Earth’s rotation is gradually slowing.",
-        "Earth has a powerful magnetic field.",
         "Earth is the densest planet in the solar system."
       ],
       "facts": [
@@ -243,7 +238,6 @@
       ],
       "description": [
         "Mars is a terrestrial planet with a thin atmosphere composed primarily of carbon dioxide.",
-        "It is home to the tallest mountain on any planet.",
         "Dozens of missions have been sent to Mars, and many of them failed.",
         "Mars has the largest dust storms in the solar system.",
         "Seen from Mars, the Sun looks about two-thirds as wide as it does from Earth.",
@@ -251,7 +245,7 @@
         "In tens of millions of years, Mars may tear its moon Phobos apart and gain a ring."
       ],
       "facts": [
-        "Mars has the largest volcano in the solar system: Olympus Mons.",
+        "Olympus Mons on Mars is the largest volcano in the solar system and the tallest mountain on any planet.",
         "A solar day on Mars, called a sol, lasts 24 hours and 39 minutes.",
         "Mars has two tiny moons: Phobos and Deimos.",
         "The red colour of Mars comes from iron oxide (rust) on its surface."
@@ -321,17 +315,15 @@
         }
       ],
       "introduction": [
-        "The planet Jupiter is the fifth planet out from the Sun.",
+        "Jupiter is the fifth planet from the Sun.",
         "Jupiter is usually the fourth brightest object in Earth’s sky, after the Sun, the Moon and Venus.",
         "It is two and a half times as massive as all the other planets in the solar system combined.",
         "It has a thin ring system."
       ],
       "description": [
         "It is made primarily of gases and is therefore known as a “gas giant”.",
-        "Jupiter has the shortest day of all the planets.",
         "The planet orbits the Sun once every 11.9 Earth years.",
-        "Jupiter has unique cloud features.",
-        "The Great Red Spot is a huge storm on Jupiter.",
+        "Jupiter’s clouds form light and dark bands parallel to its equator.",
         "Jupiter’s interior is mostly hydrogen and helium, around a core that also contains rock and ice.",
         "Jupiter’s moon Ganymede is the largest moon in the solar system."
       ],
@@ -452,14 +444,14 @@
       ],
       "description": [
         "Like Jupiter, Saturn is a gas giant and is composed of similar gases including hydrogen, helium and methane.",
-        "It is named for the Roman god Saturnus, and was known to the Greeks as Cronos.",
+        "It is named after the Roman god Saturn, whom the Greeks knew as Cronus.",
         "Saturn orbits the Sun once every 29.5 Earth years.",
         "Saturn has oval-shaped storms similar to Jupiter’s.",
-        "The region around its north pole has a hexagonal-shaped pattern of clouds.",
+        "The region around its north pole has a hexagonal pattern of clouds.",
         "Saturn has hundreds of moons, all of them frozen worlds. The largest are Titan and Rhea. Enceladus has an ocean below its frozen surface. Titan has a dense, nitrogen-rich atmosphere."
       ],
       "facts": [
-        "Saturn’s rings are made of ice and rock, spanning up to 282,000 km.",
+        "Saturn’s main rings are made of ice and rock. They are about 274,000 km across, but mostly only about 10 metres thick.",
         "Saturn is the least dense planet — less dense even than water.",
         "Saturn has more known moons than all the other planets together.",
         "Winds on Saturn can reach 1,800 km/h."
@@ -546,8 +538,7 @@
         "Uranus is the seventh planet from the Sun.",
         "It is often referred to as an “ice giant” planet.",
         "It is tipped over on its side with an axial tilt of 98 degrees.",
-        "Uranus became the first planet discovered with the use of a telescope.",
-        "It has two sets of very thin dark coloured rings."
+        "It has two sets of very thin, dark rings."
       ],
       "description": [
         "Although it is just visible to the naked eye, it was long taken for a star because it is so dim and moves so slowly.",
@@ -558,9 +549,9 @@
         "Uranus’ moons are named after characters created by William Shakespeare and Alexander Pope."
       ],
       "facts": [
-        "Uranus rotates on its side with an axial tilt of 98°.",
+        "Each pole of Uranus gets about 42 years of sunlight, followed by 42 years of darkness.",
         "Uranus has 13 known rings, first discovered in 1977.",
-        "It takes Uranus 84 Earth years to orbit the Sun.",
+        "Voyager 2 is the only spacecraft that has visited Uranus, in 1986.",
         "Uranus was the first planet discovered with a telescope, in 1781."
       ]
     },
@@ -610,16 +601,16 @@
       ],
       "description": [
         "This ice giant may have formed much closer to the Sun in early solar system history before migrating to its present position.",
-        "It is not visible to the naked eye and was first observed in 1846.",
+        "It is not visible to the naked eye and was discovered in 1846.",
         "Neptune spins on its axis once every 16 hours.",
-        "Neptune is the smallest of the ice giants.",
+        "Neptune is slightly smaller than Uranus, the other ice giant, but more massive.",
         "The atmosphere of Neptune is made of hydrogen and helium, with some methane.",
-        "Neptune has a very active climate with large storms and high-speed winds."
+        "Neptune has very active weather, with large storms."
       ],
       "facts": [
         "Neptune has the fastest winds in the solar system, reaching 2,100 km/h.",
-        "Neptune was discovered through mathematical prediction before it was observed.",
-        "Neptune had a storm called the Great Dark Spot, similar to Jupiter’s Red Spot.",
+        "Mathematicians predicted where Neptune would be before anyone identified it through a telescope.",
+        "Neptune had a storm called the Great Dark Spot, similar to Jupiter’s Great Red Spot.",
         "One year on Neptune equals 165 Earth years."
       ]
     }
