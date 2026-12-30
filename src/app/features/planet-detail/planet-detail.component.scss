@@ -26,7 +26,9 @@
 
   &.page-planet {
     position: absolute;
-    transition: transform 0.5s ease, opacity 0.5s ease;
+    transition:
+      transform 0.5s ease,
+      opacity 0.5s ease;
   }
 }
 
@@ -95,7 +97,9 @@
   border-radius: 50%;
   box-shadow: var(--shadow-planet-inset);
   transform-style: preserve-3d;
-  transition: transform 1s ease, opacity 1s ease;
+  transition:
+    transform 1s ease,
+    opacity 1s ease;
   cursor: pointer;
 
   &#saturn .rings {
@@ -130,7 +134,9 @@
   background: rgba(30, 25, 97, 0.9);
   opacity: 0;
   transform: scale(0);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
   color: #fff;
   z-index: var(--z-moon-hover);
 
@@ -150,7 +156,8 @@
     transform: scale(1) translateY(-50%);
   }
 
-  th, td {
+  th,
+  td {
     padding: 0 10px 5px 0;
     line-height: 1.5;
     white-space: nowrap;
@@ -204,7 +211,10 @@
     opacity: 0;
     visibility: hidden;
     transform: translateX(1000px);
-    transition: opacity 0.5s ease, visibility 0.5s ease, transform 0.5s ease;
+    transition:
+      opacity 0.5s ease,
+      visibility 0.5s ease,
+      transform 0.5s ease;
   }
 
   .slide__left {
@@ -357,5 +367,9 @@
   }
 }
 
-.prev { left: 0; }
-.next { right: 0; }
+.prev {
+  left: 0;
+}
+.next {
+  right: 0;
+}

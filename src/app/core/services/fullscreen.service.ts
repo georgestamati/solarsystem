@@ -8,10 +8,14 @@ export class FullscreenService {
 
   toggle(): void {
     if (!this.doc.fullscreenElement) {
-      this.doc.documentElement.requestFullscreen().catch(() => {});
+      this.doc.documentElement.requestFullscreen().catch(() => {
+        /* denied by the browser */
+      });
       this.isFullscreen.set(true);
     } else {
-      this.doc.exitFullscreen().catch(() => {});
+      this.doc.exitFullscreen().catch(() => {
+        /* denied by the browser */
+      });
       this.isFullscreen.set(false);
     }
   }

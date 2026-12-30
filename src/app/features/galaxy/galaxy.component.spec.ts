@@ -1,29 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { GalaxyComponent, SpeedMode } from './galaxy.component';
-import { PlanetDataService, Planet } from '../../core/services/planet-data.service';
-import { VoiceService, VoiceCommand } from '../../core/services/voice.service';
+import { GalaxyComponent } from './galaxy.component';
+import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
+import { VoiceService, type VoiceCommand } from '../../core/services/voice.service';
 import { SessionService } from '../../core/services/session.service';
 import { FullscreenService } from '../../core/services/fullscreen.service';
 import { AudioService } from '../../core/services/audio.service';
 import { ThemeService } from '../../core/services/theme.service';
 
-const PLANETS: Planet[] = [
-  { name: 'sun' },
-  { name: 'earth' },
-  { name: 'mars' },
-];
+const PLANETS: Planet[] = [{ name: 'sun' }, { name: 'earth' }, { name: 'mars' }];
 
 const makeStubs = () => ({
-  data:       { planets: signal(PLANETS) },
-  voice:      { commands$: new Subject<VoiceCommand>(), start: jest.fn(), stop: jest.fn() },
-  session:    { introSeen: signal(false), markIntroSeen: jest.fn() },
+  data: { planets: signal(PLANETS) },
+  voice: { commands$: new Subject<VoiceCommand>(), start: jest.fn(), stop: jest.fn() },
+  session: { introSeen: signal(false), markIntroSeen: jest.fn() },
   fullscreen: { isFullscreen: signal(false), toggle: jest.fn() },
-  audio:      { isMuted: signal(false), volume: signal(0.3), playClick: jest.fn(), playWhoosh: jest.fn(), toggleMute: jest.fn(), setVolume: jest.fn() },
-  theme:      { theme: signal('dark' as 'dark'|'light'), toggle: jest.fn() },
+  audio: {
+    isMuted: signal(false),
+    volume: signal(0.3),
+    playClick: jest.fn(),
+    playWhoosh: jest.fn(),
+    toggleMute: jest.fn(),
+    setVolume: jest.fn(),
+  },
+  theme: { theme: signal('dark'), toggle: jest.fn() },
 });
 
 describe('GalaxyComponent', () => {
@@ -36,13 +39,14 @@ describe('GalaxyComponent', () => {
     stubs = makeStubs();
     await TestBed.configureTestingModule({
       imports: [GalaxyComponent],
-      providers: [provideRouter([]),
-        { provide: PlanetDataService,  useValue: stubs.data },
-        { provide: VoiceService,       useValue: stubs.voice },
-        { provide: SessionService,     useValue: stubs.session },
-        { provide: FullscreenService,  useValue: stubs.fullscreen },
-        { provide: AudioService,       useValue: stubs.audio },
-        { provide: ThemeService,       useValue: stubs.theme },
+      providers: [
+        provideRouter([]),
+        { provide: PlanetDataService, useValue: stubs.data },
+        { provide: VoiceService, useValue: stubs.voice },
+        { provide: SessionService, useValue: stubs.session },
+        { provide: FullscreenService, useValue: stubs.fullscreen },
+        { provide: AudioService, useValue: stubs.audio },
+        { provide: ThemeService, useValue: stubs.theme },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(GalaxyComponent);
@@ -62,7 +66,7 @@ describe('GalaxyComponent', () => {
   });
 
   it('orbitPlanets excludes the sun', () => {
-    const names = comp.orbitPlanets().map(p => p.name);
+    const names = comp.orbitPlanets().map((p) => p.name);
     expect(names).not.toContain('sun');
     expect(names).toContain('earth');
   });
@@ -104,26 +108,26 @@ describe('GalaxyComponent', () => {
   });
 
   it('navigate() calls playClick and navigates', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     comp.navigate('mars');
     expect(stubs.audio.playClick).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith('/mars');
   });
 
   it('voice navigate command triggers router navigation', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     stubs.voice.commands$.next({ type: 'navigate', payload: 'jupiter' });
     expect(spy).toHaveBeenCalledWith('/jupiter');
   });
 
   it('voice non-navigate command does not navigate', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     stubs.voice.commands$.next({ type: 'home' });
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('voice navigate command without payload does not navigate', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     stubs.voice.commands$.next({ type: 'navigate' }); // no payload
     expect(spy).not.toHaveBeenCalled();
   });

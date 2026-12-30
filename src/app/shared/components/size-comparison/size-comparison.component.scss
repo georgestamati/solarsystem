@@ -20,7 +20,9 @@
     border-radius: 50%;
     background: var(--color-accent);
     opacity: 0.7;
-    transition: width 0.4s ease, height 0.4s ease;
+    transition:
+      width 0.4s ease,
+      height 0.4s ease;
   }
 
   &__label {

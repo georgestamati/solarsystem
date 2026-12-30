@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FactsCarouselComponent } from './facts-carousel.component';
 
 const FACTS = ['Fact A', 'Fact B', 'Fact C'];
@@ -37,7 +37,9 @@ describe('FactsCarouselComponent (no timers)', () => {
   it('next() wraps from last to first', () => {
     fixture.componentRef.setInput('facts', FACTS);
     fixture.detectChanges();
-    comp.next(); comp.next(); comp.next();
+    comp.next();
+    comp.next();
+    comp.next();
     expect(comp.currentIndex()).toBe(0);
   });
 
@@ -112,7 +114,7 @@ describe('FactsCarouselComponent (fake timers)', () => {
     expect(comp.currentIndex()).toBe(0);
   });
 
-  i  it('resumes auto-advance after unpausing', () => {
+  it('resumes auto-advance after unpausing', () => {
     fixture.componentRef.setInput('facts', FACTS);
     comp.isPaused.set(true);
     fixture.detectChanges();

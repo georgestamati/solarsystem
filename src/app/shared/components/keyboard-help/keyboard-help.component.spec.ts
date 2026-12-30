@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { KeyboardHelpComponent } from './keyboard-help.component';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { signal } from '@angular/core';

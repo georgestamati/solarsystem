@@ -1,13 +1,8 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router, NavigationEnd } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Subject } from 'rxjs';
 import { KeyboardService } from './keyboard.service';
-
-const PLANET_ORDER = [
-  'sun', 'mercury', 'venus', 'earth', 'mars',
-  'jupiter', 'saturn', 'uranus', 'neptune',
-];
 
 describe('KeyboardService', () => {
   let service: KeyboardService;
@@ -18,7 +13,7 @@ describe('KeyboardService', () => {
   beforeEach(() => {
     router = {
       events: new Subject(),
-      navigateByUrl: jest.fn(),
+      navigateByUrl: jest.fn().mockResolvedValue(true),
     };
 
     mockDoc = {
@@ -195,13 +190,13 @@ describe('KeyboardService', () => {
 
   it('should not throw on f key', () => {
     expect(() => {
-      dispatch('f');
-      dispatch('F');
+      key('f');
+      key('F');
     }).not.toThrow();
   });
 
   it('Meta+? should NOT toggle helpOpen', () => {
-    dispatch('?', { metaKey: true });
+    key('?', { metaKey: true });
     expect(service.helpOpen()).toBe(false);
   });
 });

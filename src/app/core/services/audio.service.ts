@@ -10,18 +10,18 @@ export class AudioService {
   private ctx: AudioContext | null = null;
 
   private getCtx(): AudioContext | null {
-    if (typeof AudioContext === 'undefined') return null;
-    if (!this.ctx) {
-      this.ctx = new AudioContext();
+    if (typeof AudioContext === 'undefined') {
+      return null;
     }
+    this.ctx ??= new AudioContext();
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      void this.ctx.resume();
     }
     return this.ctx;
   }
 
   toggleMute(): void {
-    this.isMuted.update(m => {
+    this.isMuted.update((m) => {
       const next = !m;
       localStorage.setItem('audio-muted', String(next));
       return next;
@@ -35,9 +35,13 @@ export class AudioService {
 
   /** Short whoosh — played on route transitions */
   playWhoosh(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted()) {
+      return;
+    }
     const ctx = this.getCtx();
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
     const buf = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -65,9 +69,13 @@ export class AudioService {
 
   /** Soft click — played when selecting a planet thumbnail */
   playClick(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted()) {
+      return;
+    }
     const ctx = this.getCtx();
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -86,12 +94,18 @@ export class AudioService {
   }
 
   private loadMuted(): boolean {
-    try { return localStorage.getItem('audio-muted') === 'true'; }
-    catch { return false; }
+    try {
+      return localStorage.getItem('audio-muted') === 'true';
+    } catch {
+      return false;
+    }
   }
 
   private loadVolume(): number {
-    try { return parseFloat(localStorage.getItem('audio-volume') ?? '0.3'); }
-    catch { return 0.3; }
+    try {
+      return parseFloat(localStorage.getItem('audio-volume') ?? '0.3');
+    } catch {
+      return 0.3;
+    }
   }
 }

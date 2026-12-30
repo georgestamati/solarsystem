@@ -1,15 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
 import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
 import { PlanetCompareComponent } from './planet-compare.component';
-import { PlanetDataService, Planet } from '../../core/services/planet-data.service';
+import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
 
 const PLANETS: Planet[] = [
-  { name: 'earth',   description: { 'Type': 'Terrestrial', 'Moons': '1' } },
-  { name: 'mars',    description: { 'Type': 'Terrestrial', 'Moons': '2' } },
-  { name: 'jupiter', description: { 'Type': 'Gas Giant',   'Moons': '95' } },
+  { name: 'earth', description: { Type: 'Terrestrial', Moons: '1' } },
+  { name: 'mars', description: { Type: 'Terrestrial', Moons: '2' } },
+  { name: 'jupiter', description: { Type: 'Gas Giant', Moons: '95' } },
   { name: 'saturn' },
 ];
 
@@ -50,7 +49,9 @@ describe('PlanetCompareComponent', () => {
   });
 
   it('toggle() caps selection at 3', () => {
-    comp.toggle('earth'); comp.toggle('mars'); comp.toggle('jupiter');
+    comp.toggle('earth');
+    comp.toggle('mars');
+    comp.toggle('jupiter');
     comp.toggle('saturn');
     expect(comp.selected().length).toBe(3);
   });
@@ -103,12 +104,12 @@ describe('PlanetCompareComponent', () => {
   });
 
   it('goBack() navigates to /galaxy', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     comp.goBack();
     expect(spy).toHaveBeenCalledWith('/galaxy');
   });
 
-  i  it('selectedPlanets() filters out unknown planet names', () => {
+  it('selectedPlanets() filters out unknown planet names', () => {
     comp.selected.set(['earth', 'unknownplanet']);
     expect(comp.selectedPlanets().length).toBe(1);
     expect(comp.selectedPlanets()[0].name).toBe('earth');

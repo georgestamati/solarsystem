@@ -4,9 +4,18 @@ import { AudioService } from './audio.service';
 
 /** Minimal AudioContext stub */
 const makeAudioCtx = () => {
-  const gain = { gain: { value: 0, setValueAtTime: jest.fn(), exponentialRampToValueAtTime: jest.fn() }, connect: jest.fn() };
+  const gain = {
+    gain: { value: 0, setValueAtTime: jest.fn(), exponentialRampToValueAtTime: jest.fn() },
+    connect: jest.fn(),
+  };
   const filter = { type: '', frequency: { value: 0 }, Q: { value: 0 }, connect: jest.fn() };
-  const osc = { type: '', frequency: { setValueAtTime: jest.fn(), exponentialRampToValueAtTime: jest.fn() }, connect: jest.fn(), start: jest.fn(), stop: jest.fn() };
+  const osc = {
+    type: '',
+    frequency: { setValueAtTime: jest.fn(), exponentialRampToValueAtTime: jest.fn() },
+    connect: jest.fn(),
+    start: jest.fn(),
+    stop: jest.fn(),
+  };
   const src = { buffer: null as any, connect: jest.fn(), start: jest.fn() };
   const buf = { getChannelData: jest.fn().mockReturnValue(new Float32Array(44100)) };
 
@@ -61,9 +70,9 @@ describe('AudioService', () => {
   });
 
   it('should load isMuted = true from localStorage', () => {
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(k =>
-      k === 'audio-muted' ? 'true' : null
-    );
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((k) => (k === 'audio-muted' ? 'true' : null));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [{ provide: DOCUMENT, useValue: document }],
@@ -73,9 +82,9 @@ describe('AudioService', () => {
   });
 
   it('should load volume from localStorage', () => {
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(k =>
-      k === 'audio-volume' ? '0.7' : null
-    );
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((k) => (k === 'audio-volume' ? '0.7' : null));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [{ provide: DOCUMENT, useValue: document }],
@@ -174,7 +183,6 @@ describe('AudioService', () => {
     (window as any).AudioContext = jest.fn(() => mockCtx);
   });
 
-  /
   it('should reuse the existing AudioContext on subsequent calls', () => {
     service.playWhoosh();
     service.playWhoosh();

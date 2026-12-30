@@ -1,8 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import { App } from './app';
 import { KeyboardService } from './core/services/keyboard.service';
+import { PlanetDataService } from './core/services/planet-data.service';
 import { ThemeService } from './core/services/theme.service';
 
 const makeKbStub = () => ({
@@ -24,8 +25,10 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), 
+      providers: [
+        provideRouter([]),
         { provide: KeyboardService, useValue: makeKbStub() },
+        { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
     }).compileComponents();

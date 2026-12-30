@@ -30,7 +30,9 @@
     font-size: 14px;
     outline: none;
 
-    &::placeholder { color: var(--color-panel-text); }
+    &::placeholder {
+      color: var(--color-panel-text);
+    }
   }
 
   &__results {

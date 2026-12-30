@@ -4,15 +4,13 @@
   <div id="universe" class="universe__same-session">
     <div id="galaxy" class="page-planet">
       <div class="wrapper">
-
         <!-- Planet + moons -->
         <div class="planet-wrapper">
           <div
             [id]="p.name"
             class="planet"
             [style.backgroundImage]="'url(assets/img/' + p.name + '.jpg)'"
-            [style.viewTransitionName]="'planet-' + p.name"
-          ></div>
+            [style.viewTransitionName]="'planet-' + p.name"></div>
 
           @if (p.moons?.length) {
             <div class="moons-wrapper">
@@ -29,14 +27,12 @@
                   (focus)="hoverMoon(moon)"
                   (blur)="hoverMoon(null)"
                   tabindex="0"
-                  [attr.aria-describedby]="'moon-tooltip-' + moon.name"
-                >
+                  [attr.aria-describedby]="'moon-tooltip-' + moon.name">
                   <div
                     class="tooltip"
                     [id]="'moon-tooltip-' + moon.name"
                     role="tooltip"
-                    [class.visible]="hoveredMoon() === moon"
-                  >
+                    [class.visible]="hoveredMoon() === moon">
                     <table>
                       <tr class="tooltip__name">
                         <th colspan="2">{{ moon.name | titlecase }}</th>
@@ -63,8 +59,7 @@
                 class="info__controls--button"
                 [class.active]="activeTab() === tab"
                 (click)="toggleTab(tab)"
-                [attr.aria-pressed]="activeTab() === tab"
-              >
+                [attr.aria-pressed]="activeTab() === tab">
                 {{ tab | titlecase }}
               </button>
             }
@@ -126,7 +121,6 @@
         @if (p.diameterKm) {
           <app-size-comparison [planetName]="p.name" [diameterKm]="p.diameterKm" />
         }
-
       </div>
     </div>
   </div>
@@ -141,9 +135,10 @@
       aria-modal="true"
       [attr.aria-label]="(p.name | titlecase) + ' image gallery'"
       tabindex="-1"
-      (keydown)="onModalKeydown($event)"
-    >
-      <button #closeButton type="button" class="close" (click)="closeModal()" aria-label="Close image gallery">&times;</button>
+      (keydown)="onModalKeydown($event)">
+      <button #closeButton type="button" class="close" (click)="closeModal()" aria-label="Close image gallery">
+        &times;
+      </button>
       <div class="info__modal--content">
         <div class="info__modal--content__hero" style="display: block">
           <img [src]="galleryImages()[modalIndex()]" [alt]="p.name" />

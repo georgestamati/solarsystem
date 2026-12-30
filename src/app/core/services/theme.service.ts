@@ -17,15 +17,17 @@ export class ThemeService {
   }
 
   toggle(): void {
-    this.theme.update(t => t === 'dark' ? 'light' : 'dark');
+    this.theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
   }
 
   private loadTheme(): Theme {
     try {
       const saved = localStorage.getItem('theme') as Theme | null;
-      if (saved === 'dark' || saved === 'light') return saved;
+      if (saved === 'dark' || saved === 'light') {
+        return saved;
+      }
       // Respect OS preference
-      return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     } catch {
       return 'dark';
     }

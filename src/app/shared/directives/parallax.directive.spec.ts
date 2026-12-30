@@ -1,5 +1,5 @@
-import { Component, ElementRef } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ParallaxDirective } from './parallax.directive';
 
@@ -17,7 +17,9 @@ describe('ParallaxDirective', () => {
 
   beforeEach(async () => {
     jest.spyOn(window, 'addEventListener').mockImplementation((type, handler) => {
-      if (type === 'mousemove') mouseMoveListener = handler as (e: MouseEvent) => void;
+      if (type === 'mousemove') {
+        mouseMoveListener = handler as (e: MouseEvent) => void;
+      }
     });
     jest.spyOn(window, 'removeEventListener').mockImplementation(() => {});
 
@@ -37,11 +39,9 @@ describe('ParallaxDirective', () => {
   });
 
   it('should register a mousemove listener on window', () => {
-    expect(window.addEventListener).toHaveBeenCalledWith(
-      'mousemove',
-      expect.any(Function),
-      { passive: true }
-    );
+    expect(window.addEventListener).toHaveBeenCalledWith('mousemove', expect.any(Function), {
+      passive: true,
+    });
   });
 
   it('should apply a CSS transform on mousemove', () => {

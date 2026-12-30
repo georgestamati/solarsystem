@@ -5,16 +5,16 @@ import { ThemeService } from './theme.service';
 const buildDoc = () =>
   ({
     documentElement: { setAttribute: jest.fn() } as unknown as HTMLElement,
-  } as unknown as Document);
+  }) as unknown as Document;
 
 describe('ThemeService', () => {
   let service: ThemeService;
   let mockDoc: ReturnType<typeof buildDoc>;
 
   const configure = (stored: string | null, prefersLight = false) => {
-    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(key =>
-      key === 'theme' ? stored : null
-    );
+    jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation((key) => (key === 'theme' ? stored : null));
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -25,7 +25,7 @@ describe('ThemeService', () => {
       providers: [{ provide: DOCUMENT, useValue: mockDoc }],
     });
     service = TestBed.inject(ThemeService);
-    TestBed.flushEffects();
+    TestBed.tick();
   };
 
   afterEach(() => {
@@ -68,7 +68,7 @@ describe('ThemeService', () => {
       providers: [{ provide: DOCUMENT, useValue: mockDoc }],
     });
     service = TestBed.inject(ThemeService);
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(service.theme()).toBe('dark');
   });
 
@@ -88,17 +88,16 @@ describe('ThemeService', () => {
     configure('dark');
     const spy = jest.spyOn(Storage.prototype, 'setItem');
     service.toggle();
-    TestBed.flushEffects();
+    TestBed.tick();
     expect(spy).toHaveBeenCalledWith('theme', 'light');
   });
 
   it('should set data-theme on documentElement via effect', () => {
     configure('dark');
-    expect(mockDoc.documentElement.setAttribute)
-      .toHaveBeenCalledWith('data-theme', 'dark');
+    expect(mockDoc.documentElement.setAttribute).toHaveBeenCalledWith('data-theme', 'dark');
   });
 
-  i  it('should fall back to "dark" when matchMedia is undefined', () => {
+  it('should fall back to "dark" when matchMedia is undefined', () => {
     Object.defineProperty(window, 'matchMedia', { writable: true, value: undefined });
     jest.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
     jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
@@ -111,7 +110,7 @@ describe('ThemeService', () => {
   });
 
   it('should fall back to OS preference when stored value is unknown', () => {
-    configure('unknown' as any, true);
+    configure('unknown', true);
     expect(service.theme()).toBe('light');
   });
 });

@@ -1,16 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { PlanetDetailComponent } from './planet-detail.component';
-import { PlanetDataService, Planet } from '../../core/services/planet-data.service';
-import { VoiceService, VoiceCommand } from '../../core/services/voice.service';
+import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
+import { VoiceService, type VoiceCommand } from '../../core/services/voice.service';
 
 const EARTH: Planet = {
   name: 'earth',
   diameterKm: 12756,
-  description: { 'Type': 'Terrestrial', 'Distance from Sun': '149.6M km' },
+  description: { Type: 'Terrestrial', 'Distance from Sun': '149.6M km' },
   facts: ['Earth is the only known planet with life'],
   moons: [{ name: 'moon', description: {}, pos: { top: '0', left: '0', scale: '1' } }],
   contents: {
@@ -22,7 +22,10 @@ const EARTH: Planet = {
 const PLANETS = [EARTH, { name: 'mars', diameterKm: 6779 }];
 
 const makeStubs = () => ({
-  data:  { planets: signal(PLANETS), getPlanet: jest.fn((n: string) => PLANETS.find(p => p.name === n)) },
+  data: {
+    planets: signal(PLANETS),
+    getPlanet: jest.fn((n: string) => PLANETS.find((p) => p.name === n)),
+  },
   voice: { commands$: new Subject<VoiceCommand>(), start: jest.fn(), stop: jest.fn() },
 });
 
@@ -46,16 +49,17 @@ describe('PlanetDetailComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [PlanetDetailComponent],
-      providers: [provideRouter([]),
+      providers: [
+        provideRouter([]),
         { provide: PlanetDataService, useValue: stubs.data },
-        { provide: VoiceService,      useValue: stubs.voice },
+        { provide: VoiceService, useValue: stubs.voice },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PlanetDetailComponent);
     comp = fixture.componentInstance;
     router = TestBed.inject(Router);
-    fixture.componentRef.setInput('planet', 'earth');
+    fixture.componentRef.setInput('planetName', 'earth');
     fixture.detectChanges();
   });
 
@@ -67,7 +71,7 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('planet() returns null when param is empty', () => {
-    fixture.componentRef.setInput('planet', '');
+    fixture.componentRef.setInput('planetName', '');
     expect(comp.planet()).toBeNull();
   });
 
@@ -109,7 +113,7 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('openGallery() does nothing when no planet', () => {
-    fixture.componentRef.setInput('planet', '');
+    fixture.componentRef.setInput('planetName', '');
     fixture.detectChanges();
     comp.openGallery();
     expect(comp.modalOpen()).toBe(false);
@@ -164,13 +168,13 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('descriptionEntries() returns [] for planet without description', () => {
-    fixture.componentRef.setInput('planet', 'mars');
+    fixture.componentRef.setInput('planetName', 'mars');
     fixture.detectChanges();
     expect(comp.descriptionEntries()).toEqual([]);
   });
 
   it('navigatePlanet() navigates by url', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     comp.navigatePlanet('mars');
     expect(spy).toHaveBeenCalledWith('/mars');
   });
@@ -194,7 +198,7 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('readActiveText() does nothing when no planet', () => {
-    fixture.componentRef.setInput('planet', '');
+    fixture.componentRef.setInput('planetName', '');
     fixture.detectChanges();
     comp.toggleTab('intro');
     (window.speechSynthesis.speak as jest.Mock).mockClear();
@@ -213,7 +217,7 @@ describe('PlanetDetailComponent', () => {
     const noContentPlanet: Planet = { name: 'venus', diameterKm: 12104 };
     stubs.data.getPlanet.mockReturnValue(noContentPlanet);
     stubs.data.planets.set([noContentPlanet]);
-    fixture.componentRef.setInput('planet', 'venus');
+    fixture.componentRef.setInput('planetName', 'venus');
     fixture.detectChanges();
     comp.toggleTab('intro');
     (window.speechSynthesis.speak as jest.Mock).mockClear();
@@ -237,28 +241,28 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('voice home command navigates to galaxy', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     stubs.voice.commands$.next({ type: 'home' });
     expect(spy).toHaveBeenCalledWith('/galaxy');
   });
 
   it('voice navigate command navigates to planet', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     stubs.voice.commands$.next({ type: 'navigate', payload: 'mars' });
     expect(spy).toHaveBeenCalledWith('/mars');
   });
 
   it('effect redirects to galaxy for unknown planet', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
-    fixture.componentRef.setInput('planet', 'pluto');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentRef.setInput('planetName', 'pluto');
     fixture.detectChanges();
     expect(spy).toHaveBeenCalledWith('/galaxy');
   });
 
   it('effect does NOT redirect when planet param is empty string', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl');
+    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     spy.mockClear();
-    fixture.componentRef.setInput('planet', '');
+    fixture.componentRef.setInput('planetName', '');
     fixture.detectChanges();
     // empty name -> guard if (missing) is false -> no redirect
     expect(spy).not.toHaveBeenCalled();
@@ -272,13 +276,14 @@ describe('PlanetDetailComponent', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [PlanetDetailComponent],
-      providers: [provideRouter([]),
+      providers: [
+        provideRouter([]),
         { provide: PlanetDataService, useValue: emptyDataStub },
         { provide: VoiceService, useValue: stubs.voice },
       ],
     });
     const f = TestBed.createComponent(PlanetDetailComponent);
-    f.componentRef.setInput('planet', 'earth');
+    f.componentRef.setInput('planetName', 'earth');
     const spy = jest.spyOn(TestBed.inject(Router), 'navigateByUrl');
     f.detectChanges();
     // planets().length === 0 -> loaded = false -> no redirect

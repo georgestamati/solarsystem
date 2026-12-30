@@ -40,10 +40,10 @@ describe('FullscreenService', () => {
   it('should exit fullscreen and set isFullscreen to false when in fullscreen', () => {
     // put the service into fullscreen state
     (mockDoc as any).fullscreenElement = null;
-    service.toggle();                     // → enters fullscreen
+    service.toggle(); // → enters fullscreen
 
     (mockDoc as any).fullscreenElement = document.createElement('div');
-    service.toggle();                     // → exits fullscreen
+    service.toggle(); // → exits fullscreen
 
     expect(mockDoc.exitFullscreen).toHaveBeenCalled();
     expect(service.isFullscreen()).toBe(false);

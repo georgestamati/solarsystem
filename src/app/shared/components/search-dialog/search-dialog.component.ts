@@ -4,7 +4,7 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
+  type ElementRef,
   inject,
   signal,
   viewChild,
@@ -29,31 +29,33 @@ interface SearchResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchDialogComponent {
-  private readonly router     = inject(Router);
-  private readonly data       = inject(PlanetDataService);
-  private readonly kb         = inject(KeyboardService);
+  private readonly router = inject(Router);
+  private readonly data = inject(PlanetDataService);
+  private readonly kb = inject(KeyboardService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly inputRef   = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
-  readonly isOpen      = this.kb.searchOpen;
-  readonly query       = signal('');
+  readonly isOpen = this.kb.searchOpen;
+  readonly query = signal('');
   readonly activeIndex = signal(0);
 
   /** Direct signal from the httpResource — no Observable bridge needed. */
   private readonly allPlanets = this.data.planets;
 
   readonly results = computed<SearchResult[]>(() => {
-    const q       = this.query().toLowerCase().trim();
+    const q = this.query().toLowerCase().trim();
     const planets = this.allPlanets();
-    if (!q) return planets.map(p => ({ label: p.name, route: '/' + p.name }));
+    if (!q) {
+      return planets.map((p) => ({ label: p.name, route: `/${p.name}` }));
+    }
     const out: SearchResult[] = [];
     for (const planet of planets) {
       if (planet.name.includes(q)) {
-        out.push({ label: planet.name, route: '/' + planet.name });
+        out.push({ label: planet.name, route: `/${planet.name}` });
       }
       for (const moon of planet.moons ?? []) {
         if (moon.name.includes(q)) {
-          out.push({ label: moon.name, sublabel: planet.name, route: '/' + planet.name });
+          out.push({ label: moon.name, sublabel: planet.name, route: `/${planet.name}` });
         }
       }
     }
@@ -76,7 +78,9 @@ export class SearchDialogComponent {
     this.destroyRef.onDestroy(() => clearTimeout(this.focusTimeout));
   }
 
-  close(): void { this.kb.searchOpen.set(false); }
+  close(): void {
+    this.kb.searchOpen.set(false);
+  }
 
   onBackdropClick(event: MouseEvent): void {
     if ((event.target as HTMLElement).classList.contains('search-backdrop')) {
@@ -92,20 +96,22 @@ export class SearchDialogComponent {
     const len = this.results().length;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.activeIndex.update(i => (i + 1) % len);
+      this.activeIndex.update((i) => (i + 1) % len);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      this.activeIndex.update(i => (i - 1 + len) % len);
+      this.activeIndex.update((i) => (i - 1 + len) % len);
     } else if (event.key === 'Enter') {
       const result = this.results()[this.activeIndex()];
-      if (result) this.select(result);
+      if (result) {
+        this.select(result);
+      }
     } else if (event.key === 'Escape') {
       this.close();
     }
   }
 
   select(result: SearchResult): void {
-    this.router.navigateByUrl(result.route);
+    void this.router.navigateByUrl(result.route);
     this.close();
   }
 }

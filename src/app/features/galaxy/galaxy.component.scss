@@ -31,14 +31,18 @@
     .planet {
       font-size: $sun3dViewSize;
       transform: rotateX(110deg);
-      box-shadow: 0 0 30px 12px orange, 0 0 100px 20px orange inset;
+      box-shadow:
+        0 0 30px 12px orange,
+        0 0 100px 20px orange inset;
 
       &::after {
         content: '';
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        box-shadow: 0 0 50px 20px orange, 0 0 120px 30px orange inset;
+        box-shadow:
+          0 0 50px 20px orange,
+          0 0 120px 30px orange inset;
         pointer-events: none;
         animation: sunRaysFade 5s infinite linear;
         will-change: opacity;
@@ -46,21 +50,65 @@
     }
   }
 
-  #mercury   { font-size: $mercuryOrbitSize;  .planet { font-size: $mercury3dViewSize; } }
-  #venus     { font-size: $venusOrbitSize;    .planet { font-size: $venus3dViewSize; } }
-  #earth     { font-size: $earthOrbitSize;    .planet { font-size: $earth3dViewSize; } }
-  #mars      { font-size: $marsOrbitSize;     .planet { font-size: $mars3dViewSize; } }
-  #asteroids { font-size: $asteroidOrbitSize; }
-  #jupiter   { font-size: $jupiterOrbitSize;  .planet { font-size: $jupiter3dViewSize; } }
-  #saturn    { font-size: $saturnOrbitSize;   .planet { font-size: $saturn3dViewSize; } }
-  #uranus    { font-size: $uranusOrbitSize;   .planet { font-size: $uranus3dViewSize; } }
-  #neptune   { font-size: $neptuneOrbitSize;  .planet { font-size: $neptune3dViewSize; } }
+  #mercury {
+    font-size: $mercuryOrbitSize;
+    .planet {
+      font-size: $mercury3dViewSize;
+    }
+  }
+  #venus {
+    font-size: $venusOrbitSize;
+    .planet {
+      font-size: $venus3dViewSize;
+    }
+  }
+  #earth {
+    font-size: $earthOrbitSize;
+    .planet {
+      font-size: $earth3dViewSize;
+    }
+  }
+  #mars {
+    font-size: $marsOrbitSize;
+    .planet {
+      font-size: $mars3dViewSize;
+    }
+  }
+  #asteroids {
+    font-size: $asteroidOrbitSize;
+  }
+  #jupiter {
+    font-size: $jupiterOrbitSize;
+    .planet {
+      font-size: $jupiter3dViewSize;
+    }
+  }
+  #saturn {
+    font-size: $saturnOrbitSize;
+    .planet {
+      font-size: $saturn3dViewSize;
+    }
+  }
+  #uranus {
+    font-size: $uranusOrbitSize;
+    .planet {
+      font-size: $uranus3dViewSize;
+    }
+  }
+  #neptune {
+    font-size: $neptuneOrbitSize;
+    .planet {
+      font-size: $neptune3dViewSize;
+    }
+  }
 }
 
 .galaxy-view--3D {
   transform: rotateX(70deg) scale3d(1, 1, 1);
   transform-style: preserve-3d;
-  transition: transform 1s ease, opacity 1s ease;
+  transition:
+    transform 1s ease,
+    opacity 1s ease;
 
   .planet-wrap {
     transform-style: preserve-3d;
@@ -135,9 +183,13 @@
     border-radius: 3px;
     color: var(--color-btn-text);
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
 
-    &:hover { border-color: var(--color-accent); }
+    &:hover {
+      border-color: var(--color-accent);
+    }
 
     &.active {
       background: var(--color-accent);
@@ -174,7 +226,9 @@
   align-items: center;
   gap: 4px;
 
-  &:hover { opacity: 1; }
+  &:hover {
+    opacity: 1;
+  }
 }
 
 // Feature 9: Theme toggle button
@@ -197,7 +251,10 @@
   opacity: 0.6;
   transition: opacity 0.2s ease;
 
-  &:hover, &:focus-visible { opacity: 1; }
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
 }
 
 // Feature 8: Audio mute button
@@ -220,7 +277,10 @@
   opacity: 0.6;
   transition: opacity 0.2s ease;
 
-  &:hover, &:focus-visible { opacity: 1; }
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
 }
 
 // Feature 7: Fullscreen toggle button
@@ -244,7 +304,10 @@
   opacity: 0.6;
   transition: opacity 0.2s ease;
 
-  &:hover, &:focus-visible { opacity: 1; }
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
 }
 
 @media (max-width: $bp-md) {
@@ -258,6 +321,8 @@
     left: 8px;
     padding: 8px 10px;
 
-    &__slider { width: 110px; }
+    &__slider {
+      width: 110px;
+    }
   }
 }

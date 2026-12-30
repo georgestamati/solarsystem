@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { SizeComparisonComponent } from './size-comparison.component';
 
 const EARTH_DIAMETER = 12756;
