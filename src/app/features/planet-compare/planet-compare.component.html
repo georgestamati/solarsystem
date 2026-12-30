@@ -15,7 +15,7 @@
       <button
         type="button"
         class="planet-selector__btn"
-        [class.selected]="isSelected(planet.name)"
+        [class.planet-selector__btn--selected]="isSelected(planet.name)"
         [disabled]="!isSelected(planet.name) && selected().length >= 3"
         (click)="toggle(planet.name)"
         [attr.aria-pressed]="isSelected(planet.name)">

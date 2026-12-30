@@ -28,7 +28,7 @@ describe('App', () => {
       providers: [
         provideRouter([]),
         { provide: KeyboardService, useValue: makeKbStub() },
-        { provide: PlanetDataService, useValue: { planets: signal([]) } },
+        { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
     }).compileComponents();

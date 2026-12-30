@@ -23,7 +23,7 @@
           <li
             [id]="'result-' + i"
             class="search-dialog__result"
-            [class.active]="activeIndex() === i"
+            [class.search-dialog__result--active]="activeIndex() === i"
             role="option"
             [attr.aria-selected]="activeIndex() === i"
             (click)="select(result)"

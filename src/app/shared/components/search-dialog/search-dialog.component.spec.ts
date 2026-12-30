@@ -209,4 +209,21 @@ describe('SearchDialogComponent', () => {
     fixture.detectChanges();
     expect(() => fixture.destroy()).not.toThrow();
   });
+
+  it('handles the keyboard from the rendered input and highlights the active option', () => {
+    kbStub.searchOpen.set(true);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector('input')!;
+    const press = (key: string) => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      fixture.detectChanges();
+    };
+
+    press('ArrowDown');
+    expect(host.querySelector('.search-dialog__result--active')?.textContent).toContain('Mars');
+
+    press('Enter');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/mars');
+  });
 });
