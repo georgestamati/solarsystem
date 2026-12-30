@@ -1,8 +1,7 @@
-import { Component, DOCUMENT, inject } from '@angular/core';
+import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, NavigationError, Router } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
 
 /** Says when the planet data is still on its way, and when it or a page could not be loaded. */
@@ -12,7 +11,12 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
     @if (failedUrl(); as url) {
       <div class="status status--error panel" role="alert">
         <p>This page could not be loaded.</p>
-        <button type="button" class="btn" (click)="open(url)">Try again</button>
+        <div class="status__actions">
+          <button type="button" class="btn" (click)="open(url)">Try again</button>
+          <button type="button" class="btn btn--quiet" (click)="failedUrl.set(undefined)">
+            Close
+          </button>
+        </div>
       </div>
     } @else if (data.error()) {
       <div class="status status--error panel" role="alert">
@@ -31,12 +35,19 @@ export class AppStatus {
   private readonly doc = inject(DOCUMENT);
 
   /** Where the last navigation was going, if it failed. */
-  protected readonly failedUrl = toSignal(
-    inject(Router).events.pipe(
-      filter((event) => event instanceof NavigationEnd || event instanceof NavigationError),
-      map((event) => (event instanceof NavigationError ? event.url : undefined)),
-    ),
-  );
+  protected readonly failedUrl = signal<string | undefined>(undefined);
+
+  constructor() {
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event instanceof NavigationError) {
+          this.failedUrl.set(event.url);
+        } else if (event instanceof NavigationStart || event instanceof NavigationSkipped) {
+          this.failedUrl.set(undefined);
+        }
+      });
+  }
 
   /**
    * Loads the whole app again: the code of a page goes missing when a new version is

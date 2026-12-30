@@ -26,10 +26,10 @@
               [style.--top]="moon.pos.top"
               [style.--left]="moon.pos.left"
               [style.--scale]="moon.pos.scale"
-              (mouseenter)="hoveredMoon.set(moon.name)"
-              (mouseleave)="hoveredMoon.set(undefined)"
-              (focusin)="focusedMoon.set(moon.name)"
-              (focusout)="focusedMoon.set(undefined)">
+              (mouseenter)="enterMoon(moon.name)"
+              (mouseleave)="leaveMoon(moon.name)"
+              (focusin)="enterMoon(moon.name)"
+              (focusout)="leaveMoon(moon.name)">
               @if (moon.hasPage) {
                 <a
                   class="moon__disc"

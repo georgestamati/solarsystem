@@ -44,16 +44,21 @@ a {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+
+  // Also inside parts that keep their own colours
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
 }
 
 // View transitions: the page zooms while the planet morphs into its detail view.
 
 ::view-transition-old(root) {
-  animation: page-out 0.35s ease both;
+  animation: page-out var(--duration-page) ease both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 0.35s ease both;
+  animation: page-in var(--duration-page) ease both;
 }
 
 // The header would be painted below the planets, which fly to their new place.

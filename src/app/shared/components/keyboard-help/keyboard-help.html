@@ -8,7 +8,7 @@
     </div>
     <table class="data-table">
       <tbody>
-        @for (shortcut of shortcuts; track shortcut.description) {
+        @for (shortcut of shortcuts(); track shortcut.description) {
           <tr>
             <td class="help__keys">
               @for (key of shortcut.keys; track key) {
@@ -22,7 +22,7 @@
     </table>
     <label class="help__setting">
       <input type="checkbox" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()" />
-      Use the shortcuts that are a single character
+      Shortcuts without Ctrl (? and F)
     </label>
   </div>
 </app-dialog>

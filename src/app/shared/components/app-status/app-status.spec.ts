@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavigationEnd, NavigationError, Router } from '@angular/router';
+import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
 import { AppStatus } from './app-status';
@@ -54,15 +54,33 @@ describe('AppStatus', () => {
     expect(data.reload).toHaveBeenCalled();
   });
 
-  it('announces that a page failed to load, and opens it from scratch on demand', () => {
-    events.next(new NavigationError(2, '/mars', new Error('Failed to fetch module')));
-    fixture.detectChanges();
-    expect(alert()?.textContent).toContain('page');
-    host.querySelector('button')!.click();
-    expect(window.location.hash).toBe('#/base/mars');
+  describe('when a page failed to load', () => {
+    beforeEach(() => {
+      events.next(new NavigationError(2, '/mars', new Error('Failed to fetch module')));
+      fixture.detectChanges();
+    });
+    const button = (label: string) =>
+      [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === label)!;
 
-    events.next(new NavigationEnd(3, '/galaxy', '/galaxy'));
-    fixture.detectChanges();
-    expect(alert()).toBeNull();
+    it('announces it, and opens the page from scratch on demand', () => {
+      expect(alert()?.textContent).toContain('page');
+      button('Try again').click();
+      expect(window.location.hash).toBe('#/base/mars');
+    });
+
+    it('can be closed', () => {
+      button('Close').click();
+      fixture.detectChanges();
+      expect(alert()).toBeNull();
+    });
+
+    it.each([
+      new NavigationStart(3, '/galaxy'),
+      new NavigationSkipped(3, '/galaxy', 'already there'),
+    ])('makes way for the next navigation (%o)', (event) => {
+      events.next(event);
+      fixture.detectChanges();
+      expect(alert()).toBeNull();
+    });
   });
 });

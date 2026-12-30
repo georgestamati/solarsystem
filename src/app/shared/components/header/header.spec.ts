@@ -13,7 +13,11 @@ import { Header } from './header';
 describe('Header', () => {
   let fixture: ComponentFixture<Header>;
   let host: HTMLElement;
-  const keyboard = { searchOpen: signal(false), helpOpen: signal(false) };
+  const keyboard = {
+    searchOpen: signal(false),
+    helpOpen: signal(false),
+    singleKeysEnabled: signal(true),
+  };
   const theme = { theme: signal('dark'), toggle: vi.fn() };
   const audio = { isMuted: signal(false), toggleMute: vi.fn() };
   const voice = { isSupported: true, isListening: signal(false), toggle: vi.fn() };
@@ -91,6 +95,13 @@ describe('Header', () => {
     expect(button('Unmute sounds')).not.toBeNull();
     expect(button('Play animations')).not.toBeNull();
     expect(button('Exit fullscreen')).not.toBeNull();
+  });
+
+  it('mentions the single character shortcuts only while they work', () => {
+    expect(button('Keyboard shortcuts').title).toContain('(?)');
+    keyboard.singleKeysEnabled.set(false);
+    fixture.detectChanges();
+    expect(button('Keyboard shortcuts').title).not.toContain('(?)');
   });
 
   it('hides the buttons that would do nothing', () => {

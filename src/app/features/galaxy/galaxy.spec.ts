@@ -83,6 +83,27 @@ describe('Galaxy', () => {
     expect(stubs.audio.playClick).toHaveBeenCalled();
   });
 
+  it('opens the planet nearest to a near miss, as fingers are larger than planets', () => {
+    const placeAt = (name: string, x: number) => {
+      const link = host.querySelector<HTMLElement>(`.orbit--${name} a`)!;
+      vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(new DOMRect(x, 100, 6, 6));
+      return vi.spyOn(link, 'click').mockImplementation(() => undefined);
+    };
+    const earth = placeAt('earth', 100);
+    const mars = placeAt('mars', 130);
+    const click = (target: string, clientX: number) =>
+      host
+        .querySelector(target)!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, clientX, clientY: 103 }));
+
+    click('.scene', 120);
+    expect(mars).toHaveBeenCalledTimes(1);
+    click('.scene', 200);
+    click('.orbit--sun a', 104);
+    expect(earth).not.toHaveBeenCalled();
+    expect(mars).toHaveBeenCalledTimes(1);
+  });
+
   it('runs at real speed by default', () => {
     expect(comp.speedMode()).toBe('real');
     expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);

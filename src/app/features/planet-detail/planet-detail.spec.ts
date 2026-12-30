@@ -102,8 +102,13 @@ describe('PlanetDetail', () => {
   });
 
   it('moves between tabs with the arrow keys, without leaving the planet', () => {
-    const press = (key: string) => {
-      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    const press = (key: string, modifiers = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...modifiers,
+      });
       host.querySelector('[aria-selected="true"]')!.dispatchEvent(event);
       fixture.detectChanges();
       return event.defaultPrevented;
@@ -119,6 +124,9 @@ describe('PlanetDetail', () => {
     press('End');
     expect(selectedTab()).toBe('Description');
     expect(press('Escape')).toBe(false);
+    // Goes back in the browser
+    expect(press('ArrowLeft', { altKey: true })).toBe(false);
+    expect(selectedTab()).toBe('Description');
   });
 
   it('describes each moon and opens its card towards the free side', () => {
@@ -151,6 +159,14 @@ describe('PlanetDetail', () => {
     expect(openCard()).toBe('Mimas');
     fire(mimas!, 'focusout');
     expect(openCard()).toBeUndefined();
+
+    // The keyboard moves on while the pointer rests.
+    fire(titan!, 'mouseenter');
+    fire(mimas!, 'focusin');
+    expect(openCard()).toBe('Mimas');
+    fire(mimas!, 'focusout');
+    expect(openCard()).toBe('Titan');
+    fire(titan!, 'mouseleave');
 
     fire(titan!, 'mouseenter');
     expect(escape()).toBe(true);

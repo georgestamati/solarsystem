@@ -18,3 +18,13 @@ const NO_MATCH = {
   addEventListener: () => undefined,
 } as unknown as MediaQueryList;
 window.matchMedia = () => NO_MATCH;
+
+// jsdom has no geometry.
+globalThis.DOMRect = class {
+  constructor(
+    readonly x: number,
+    readonly y: number,
+    readonly width: number,
+    readonly height: number,
+  ) {}
+} as typeof DOMRect;

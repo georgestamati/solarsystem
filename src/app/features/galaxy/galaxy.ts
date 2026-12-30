@@ -20,6 +20,9 @@ export type SpeedMode = 'real' | 'uniform' | 'custom';
 /** In "uniform" mode every body takes this long per orbit. */
 const UNIFORM_ORBIT_MS = 10_000;
 
+/** Half the size that is recommended for touch targets. */
+const TOUCH_RADIUS_PX = 22;
+
 @Component({
   selector: 'app-galaxy',
   imports: [Parallax, RouterLink, TexturePipe, TitleCasePipe],
@@ -55,6 +58,24 @@ export class Galaxy {
     if (value > 0) {
       this.customSpeed.set(value);
       this.speedMode.set('custom');
+    }
+  }
+
+  /** On phones most planets are too small to hit with a finger, so a near miss counts. */
+  protected openNearest({ target, clientX, clientY }: MouseEvent): void {
+    if ((target as Element).closest('a')) {
+      return;
+    }
+    const links = [...this.galaxyRef().nativeElement.querySelectorAll<HTMLElement>('a.planet')];
+    const [nearest] = links
+      .map((link) => {
+        // The link itself is tilted along with the planet's axis, but keeps its centre.
+        const { x, y, width, height } = link.getBoundingClientRect();
+        return { link, distance: Math.hypot(x + width / 2 - clientX, y + height / 2 - clientY) };
+      })
+      .sort((a, b) => a.distance - b.distance);
+    if (nearest && nearest.distance <= TOUCH_RADIUS_PX) {
+      nearest.link.click();
     }
   }
 

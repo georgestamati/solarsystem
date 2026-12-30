@@ -132,6 +132,17 @@ describe('KeyboardService', () => {
     expect(service.searchOpen()).toBe(false);
   });
 
+  it.each(['checkbox', 'range'])('works while the focus is on a %s', (type) => {
+    const field = target.appendChild(document.createElement('input'));
+    field.type = type;
+    const send = (key: string) =>
+      field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    send('?');
+    expect(service.helpOpen()).toBe(true);
+    send('ArrowRight'); // moves a slider
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
   it('counts a key that is held down once, except for the arrow keys', () => {
     const repeat = true;
     press('f', { repeat });

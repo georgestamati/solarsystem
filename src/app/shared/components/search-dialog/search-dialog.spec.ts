@@ -131,7 +131,14 @@ describe('SearchDialog', () => {
 
   it('opens a result on click, after highlighting it on hover', () => {
     const option = host.querySelectorAll<HTMLElement>('[role="option"]')[1]!;
-    option.dispatchEvent(new MouseEvent('mouseenter'));
+    // The list scrolls under a pointer that rests.
+    option.dispatchEvent(new MouseEvent('mousemove'));
+    fixture.detectChanges();
+    expect(active()).not.toBe(option);
+
+    const move = new MouseEvent('mousemove');
+    Object.defineProperty(move, 'movementY', { value: 3 }); // unknown to jsdom
+    option.dispatchEvent(move);
     fixture.detectChanges();
     expect(active()).toBe(option);
     option.click();

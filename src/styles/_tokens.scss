@@ -47,12 +47,15 @@
   // Motion
   --duration-fast: 0.2s;
   --duration-slow: 0.4s;
+  --duration-page: 0.35s;
+  --duration-enter: 1s;
 
   // Endless animations use this as their play state, so that they can all be paused.
   --endless: running;
 
   @media (prefers-reduced-motion: reduce) {
     --endless: paused;
+    --duration-enter: 0s;
   }
 
   // Layers. Dialogs use the browser's top layer and need no z-index.
@@ -82,6 +85,9 @@
 
 [data-motion-paused] {
   --endless: paused;
+  --duration-slow: 0s;
+  --duration-page: 0s;
+  --duration-enter: 0s;
 }
 
 // High contrast themes replace colours by a few of the system's. These draw shapes, and would vanish.

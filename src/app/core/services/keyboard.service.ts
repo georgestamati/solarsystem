@@ -43,7 +43,8 @@ export class KeyboardService {
     if (e.defaultPrevented) {
       return;
     }
-    const inInput = e.target instanceof Element && e.target.matches('input, textarea');
+    const targetMatches = (selector: string): boolean =>
+      e.target instanceof Element && e.target.matches(selector);
     const dialogOpen = this.isDialogOpen();
 
     // Works inside the search field too, where it closes the dialog again.
@@ -56,12 +57,14 @@ export class KeyboardService {
     }
 
     // Combinations such as Alt+Left belong to the browser.
-    if (inInput || e.ctrlKey || e.metaKey || e.altKey) {
+    const isTyping = targetMatches('input:not([type=checkbox], [type=range]), textarea');
+    if (isTyping || e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
 
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      if (!dialogOpen) {
+      // A slider uses them too.
+      if (!dialogOpen && !targetMatches('input')) {
         this.openNeighbour(e.key === 'ArrowLeft' ? -1 : 1);
       }
       return;

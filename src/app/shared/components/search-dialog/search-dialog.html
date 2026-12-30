@@ -27,7 +27,7 @@
             role="option"
             [attr.aria-selected]="activeIndex() === i"
             (click)="select(result)"
-            (mouseenter)="activeIndex.set(i)">
+            (mousemove)="onPointerMove($event, i)">
             {{ result.label | titlecase }}
             @if (result.sublabel) {
               <span class="search__sub">Moon of {{ result.sublabel | titlecase }}</span>

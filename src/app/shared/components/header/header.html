@@ -73,7 +73,7 @@
         class="btn btn--icon"
         type="button"
         [attr.aria-label]="fullscreenLabel()"
-        [title]="fullscreenLabel() + ' (F)'"
+        [title]="fullscreenLabel() + (keyboard.singleKeysEnabled() ? ' (F)' : '')"
         (click)="fullscreen.toggle()">
         <app-icon [name]="fullscreen.isFullscreen() ? 'shrink' : 'expand'" />
       </button>
@@ -82,7 +82,7 @@
       class="btn btn--icon"
       type="button"
       aria-label="Keyboard shortcuts"
-      title="Keyboard shortcuts (?)"
+      [title]="'Keyboard shortcuts' + (keyboard.singleKeysEnabled() ? ' (?)' : '')"
       (click)="keyboard.helpOpen.set(true)">
       <app-icon name="help" />
     </button>

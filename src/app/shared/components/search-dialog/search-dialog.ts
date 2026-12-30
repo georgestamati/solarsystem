@@ -74,6 +74,13 @@ export class SearchDialog {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
+  protected onPointerMove({ movementX, movementY }: MouseEvent, index: number): void {
+    // The list also scrolls below a pointer that rests; the keyboard is in charge then.
+    if (movementX || movementY) {
+      this.activeIndex.set(index);
+    }
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
     const { length } = this.results();
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

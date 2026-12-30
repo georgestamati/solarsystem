@@ -44,10 +44,14 @@ describe('KeyboardHelp', () => {
   });
 
   it('switches the single character shortcuts off', () => {
-    const { host, keyboard } = setup();
+    const { fixture, host, keyboard } = setup();
     const checkbox = host.querySelector<HTMLInputElement>('input[type=checkbox]')!;
     expect(checkbox.checked).toBe(true);
     checkbox.click();
     expect(keyboard.toggleSingleKeys).toHaveBeenCalledTimes(1);
+
+    keyboard.singleKeysEnabled.set(false);
+    fixture.detectChanges();
+    expect(host.querySelectorAll('tr')).toHaveLength(3);
   });
 });

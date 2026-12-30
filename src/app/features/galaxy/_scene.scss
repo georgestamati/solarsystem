@@ -95,11 +95,7 @@ $bodies: (
   forced-color-adjust: none;
   // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
   font-size: min(100cqw / 166, 100cqh / 66);
-  animation: scene-in 1s ease both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  animation: scene-in var(--duration-enter) ease both;
 }
 
 .galaxy {
@@ -191,14 +187,6 @@ $bodies: (
   transform: rotateZ(var(--axis));
   transform-style: preserve-3d;
   pointer-events: auto;
-
-  // On phones most planets are too small to hit with a finger.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: min(0px, (1em - 28px) / 2);
-    border-radius: 50%;
-  }
 
   &__surface {
     position: absolute;
