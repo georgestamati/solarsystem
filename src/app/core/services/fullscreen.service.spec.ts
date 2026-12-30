@@ -1,66 +1,55 @@
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DOCUMENT } from '@angular/common';
 import { FullscreenService } from './fullscreen.service';
 
 describe('FullscreenService', () => {
+  const root = document.documentElement;
   let service: FullscreenService;
-  let mockDoc: Partial<Document>;
+  let doc: {
+    fullscreenElement: Element | null;
+    documentElement: { requestFullscreen: jest.Mock };
+    exitFullscreen: jest.Mock;
+    addEventListener: jest.Mock<void, [string, () => void]>;
+  };
 
   beforeEach(() => {
-    mockDoc = {
+    doc = {
       fullscreenElement: null,
-      documentElement: {
-        requestFullscreen: jest.fn().mockResolvedValue(undefined),
-        style: {},
-      } as unknown as HTMLElement,
+      documentElement: { requestFullscreen: jest.fn().mockResolvedValue(undefined) },
       exitFullscreen: jest.fn().mockResolvedValue(undefined),
+      addEventListener: jest.fn(),
     };
-
-    TestBed.configureTestingModule({
-      providers: [{ provide: DOCUMENT, useValue: mockDoc }],
-    });
+    TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: doc }] });
     service = TestBed.inject(FullscreenService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+  const browserSwitchesTo = (element: Element | null) => {
+    doc.fullscreenElement = element;
+    const [event, listener] = doc.addEventListener.mock.calls[0]!;
+    expect(event).toBe('fullscreenchange');
+    listener();
+  };
 
-  it('should initialise isFullscreen to false', () => {
-    expect(service.isFullscreen()).toBe(false);
-  });
-
-  it('should request fullscreen and set isFullscreen to true when not in fullscreen', () => {
-    (mockDoc as any).fullscreenElement = null;
+  it('enters and leaves fullscreen', () => {
     service.toggle();
-    expect(mockDoc.documentElement!.requestFullscreen).toHaveBeenCalled();
+    expect(doc.documentElement.requestFullscreen).toHaveBeenCalledTimes(1);
+
+    browserSwitchesTo(root);
+    service.toggle();
+    expect(doc.exitFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the browser, which can also leave fullscreen by itself', () => {
+    browserSwitchesTo(root);
     expect(service.isFullscreen()).toBe(true);
-  });
-
-  it('should exit fullscreen and set isFullscreen to false when in fullscreen', () => {
-    // put the service into fullscreen state
-    (mockDoc as any).fullscreenElement = null;
-    service.toggle(); // → enters fullscreen
-
-    (mockDoc as any).fullscreenElement = document.createElement('div');
-    service.toggle(); // → exits fullscreen
-
-    expect(mockDoc.exitFullscreen).toHaveBeenCalled();
+    browserSwitchesTo(null);
     expect(service.isFullscreen()).toBe(false);
   });
 
-  it('should not throw if requestFullscreen rejects', () => {
-    (mockDoc.documentElement as any).requestFullscreen = jest
-      .fn()
-      .mockRejectedValue(new Error('denied'));
-    expect(() => service.toggle()).not.toThrow();
-  });
-
-  it('should not throw if exitFullscreen rejects', () => {
-    (mockDoc as any).fullscreenElement = null;
+  it('stays out of fullscreen when the request is refused', async () => {
+    doc.documentElement.requestFullscreen.mockRejectedValue(new Error('refused'));
     service.toggle();
-    (mockDoc as any).fullscreenElement = document.createElement('div');
-    (mockDoc as any).exitFullscreen = jest.fn().mockRejectedValue(new Error('denied'));
-    expect(() => service.toggle()).not.toThrow();
+    await Promise.resolve();
+    expect(service.isFullscreen()).toBe(false);
   });
 });

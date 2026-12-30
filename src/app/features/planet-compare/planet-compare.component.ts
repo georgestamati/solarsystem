@@ -1,81 +1,51 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { TitleCasePipe } from '@angular/common';
-import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
-import { MenuComponent } from '../../shared/components/menu/menu.component';
+import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
+import { toScale } from '../../core/utils/scale';
 import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
-// Approximate diameters in km for size visualization
-const DIAMETER_KM: Record<string, number> = {
-  sun: 1392700,
-  mercury: 4879,
-  venus: 12104,
-  earth: 12756,
-  mars: 6792,
-  jupiter: 142984,
-  saturn: 120536,
-  uranus: 51118,
-  neptune: 49528,
-};
+const MAX_SIZE_PX = 96;
 
 @Component({
   selector: 'app-planet-compare',
-  standalone: true,
-  imports: [MenuComponent, TexturePipe, TitleCasePipe],
+  imports: [TexturePipe, TitleCasePipe],
   templateUrl: './planet-compare.component.html',
   styleUrl: './planet-compare.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanetCompareComponent {
-  private readonly data = inject(PlanetDataService);
-  private readonly router = inject(Router);
+  protected readonly allPlanets = inject(PlanetDataService).planets;
+  protected readonly maxSelected = 3;
 
-  /** Direct signal from httpResource — no Observable bridge needed. */
-  readonly allPlanets = this.data.planets;
+  /** Names, in the order in which they were picked. */
+  protected readonly selected = signal<string[]>([]);
 
-  readonly selected = signal<string[]>([]);
-
-  readonly selectedPlanets = computed(() =>
-    this.selected()
-      .map((name) => this.allPlanets().find((p) => p.name === name))
-      .filter((p): p is Planet => !!p),
+  protected readonly selectedPlanets = computed(() =>
+    this.selected().flatMap((name) => this.allPlanets().find((p) => p.name === name) ?? []),
   );
 
-  readonly maxDiameter = computed(() => {
-    const names = this.selected();
-    return Math.max(...names.map((n) => DIAMETER_KM[n] ?? 12756), 12756);
-  });
+  /** Every property that at least one of the selected planets has. */
+  protected readonly properties = computed(() => [
+    ...new Set(this.selectedPlanets().flatMap((p) => Object.keys(p.description ?? {}))),
+  ]);
 
-  toggle(name: string): void {
-    this.selected.update((sel) => {
-      if (sel.includes(name)) {
-        return sel.filter((n) => n !== name);
-      }
-      if (sel.length >= 3) {
-        return sel;
-      }
-      return [...sel, name];
-    });
+  private readonly largestKm = computed(() =>
+    Math.max(...this.selectedPlanets().map((p) => p.diameterKm ?? 0)),
+  );
+
+  protected toggle(name: string): void {
+    this.selected.update((names) =>
+      names.includes(name)
+        ? names.filter((n) => n !== name)
+        : [...names, name].slice(0, this.maxSelected),
+    );
   }
 
-  isSelected(name: string): boolean {
+  protected isSelected(name: string): boolean {
     return this.selected().includes(name);
   }
 
-  relativeSize(name: string): number {
-    const d = DIAMETER_KM[name] ?? 12756;
-    return Math.max(12, Math.round((d / this.maxDiameter()) * 120));
-  }
-
-  descriptionEntries(planet: Planet | undefined): Array<{ key: string; value: string }> {
-    const desc = planet?.description;
-    if (!desc) {
-      return [];
-    }
-    return Object.entries(desc).map(([key, value]) => ({ key, value }));
-  }
-
-  goBack(): void {
-    void this.router.navigateByUrl('/galaxy');
+  protected relativeSize(planet: Planet): number {
+    return toScale(planet.diameterKm ?? 0, this.largestKm(), MAX_SIZE_PX);
   }
 }

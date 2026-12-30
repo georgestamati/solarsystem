@@ -3,9 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AudioService } from '../../core/services/audio.service';
-import { FullscreenService } from '../../core/services/fullscreen.service';
 import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
-import { ThemeService } from '../../core/services/theme.service';
 import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { GalaxyComponent } from './galaxy.component';
 
@@ -21,9 +19,7 @@ const ORBIT_MS = 40_000;
 const makeStubs = () => ({
   data: { planets: signal(PLANETS) },
   voice: { commands$: new Subject<VoiceCommand>() },
-  fullscreen: { isFullscreen: signal(false), toggle: jest.fn() },
-  audio: { isMuted: signal(false), playClick: jest.fn(), toggleMute: jest.fn() },
-  theme: { theme: signal<'dark' | 'light'>('dark'), toggle: jest.fn() },
+  audio: { playClick: jest.fn() },
 });
 
 describe('GalaxyComponent', () => {
@@ -50,9 +46,7 @@ describe('GalaxyComponent', () => {
         provideRouter([]),
         { provide: PlanetDataService, useValue: stubs.data },
         { provide: VoiceService, useValue: stubs.voice },
-        { provide: FullscreenService, useValue: stubs.fullscreen },
         { provide: AudioService, useValue: stubs.audio },
-        { provide: ThemeService, useValue: stubs.theme },
       ],
     });
     navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -67,7 +61,7 @@ describe('GalaxyComponent', () => {
   });
 
   const buttonLabelled = (label: string) =>
-    [...host.querySelectorAll<HTMLButtonElement>('.speed-control__btn')].find((button) =>
+    [...host.querySelectorAll<HTMLButtonElement>('.speed-control button')].find((button) =>
       button.textContent.includes(label),
     )!;
 

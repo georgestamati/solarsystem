@@ -2,13 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { Router, NavigationEnd } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Subject } from 'rxjs';
+import { FullscreenService } from './fullscreen.service';
 import { KeyboardService } from './keyboard.service';
 
 describe('KeyboardService', () => {
   let service: KeyboardService;
   let router: { events: Subject<any>; navigateByUrl: jest.Mock };
   let keyHandler: (e: KeyboardEvent) => void;
-  let mockDoc: Partial<Document>;
+  let fullscreen: { toggle: jest.Mock };
+  let mockDoc: Record<string, jest.Mock>;
+  /** What the service finds when it looks for an open dialog. */
+  let openDialog: Element | null;
 
   beforeEach(() => {
     router = {
@@ -16,7 +20,10 @@ describe('KeyboardService', () => {
       navigateByUrl: jest.fn().mockResolvedValue(true),
     };
 
+    fullscreen = { toggle: jest.fn() };
+    openDialog = null;
     mockDoc = {
+      querySelector: jest.fn(() => openDialog),
       addEventListener: jest.fn((_, handler) => {
         keyHandler = handler as (e: KeyboardEvent) => void;
       }),
@@ -26,6 +33,7 @@ describe('KeyboardService', () => {
       providers: [
         { provide: Router, useValue: router },
         { provide: DOCUMENT, useValue: mockDoc },
+        { provide: FullscreenService, useValue: fullscreen },
       ],
     });
 
@@ -99,16 +107,22 @@ describe('KeyboardService', () => {
 
   // --- Escape ---
 
-  it('should close searchOpen on Escape', () => {
-    service.searchOpen.set(true);
+  it('leaves the keyboard to an open dialog', () => {
+    router.events.next(new NavigationEnd(1, '/earth', '/earth'));
+    openDialog = document.createElement('dialog');
+
     key('Escape');
-    expect(service.searchOpen()).toBe(false);
+    key('ArrowLeft');
+    key('ArrowRight');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
-  it('should close helpOpen on Escape when search is not open', () => {
-    service.helpOpen.set(true);
-    key('Escape');
+  it('does not open a second dialog on top of the first', () => {
+    openDialog = document.createElement('dialog');
+    key('?');
+    key('k', { ctrlKey: true });
     expect(service.helpOpen()).toBe(false);
+    expect(service.searchOpen()).toBe(false);
   });
 
   it('should navigate to /galaxy on Escape when no dialog is open', () => {
@@ -188,11 +202,11 @@ describe('KeyboardService', () => {
 
   // --- f/F key: no-op (handled in template) ---
 
-  it('should not throw on f key', () => {
-    expect(() => {
-      key('f');
-      key('F');
-    }).not.toThrow();
+  it('toggles fullscreen on F, but leaves Ctrl+F to the browser', () => {
+    key('f');
+    key('F');
+    key('f', { ctrlKey: true });
+    expect(fullscreen.toggle).toHaveBeenCalledTimes(2);
   });
 
   it('Meta+? should NOT toggle helpOpen', () => {

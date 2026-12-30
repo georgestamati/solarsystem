@@ -1,6 +1,6 @@
 @if (facts().length > 0) {
   <div
-    class="facts-carousel"
+    class="facts-carousel panel"
     (mouseenter)="isPaused.set(true)"
     (mouseleave)="isPaused.set(false)"
     (focus)="isPaused.set(true)"
@@ -10,7 +10,9 @@
     <div class="facts-carousel__label">Did you know?</div>
     <p class="facts-carousel__text">{{ currentFact() }}</p>
     <div class="facts-carousel__controls">
-      <button type="button" class="facts-carousel__btn" (click)="prev()" aria-label="Previous fact">&#8249;</button>
+      <button type="button" class="btn btn--icon" (click)="prev()" aria-label="Previous fact">
+        <app-icon name="previous" />
+      </button>
       <div class="facts-carousel__dots">
         @for (f of facts(); track $index; let i = $index) {
           <button
@@ -21,7 +23,9 @@
             [attr.aria-label]="'Fact ' + (i + 1)"></button>
         }
       </div>
-      <button type="button" class="facts-carousel__btn" (click)="next()" aria-label="Next fact">&#8250;</button>
+      <button type="button" class="btn btn--icon" (click)="next()" aria-label="Next fact">
+        <app-icon name="next" />
+      </button>
     </div>
   </div>
 }

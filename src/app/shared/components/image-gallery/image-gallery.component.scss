@@ -1,0 +1,23 @@
+.gallery {
+  margin: 0;
+
+  &__image {
+    display: block;
+    width: 100%;
+    max-height: 75dvh;
+    aspect-ratio: 2;
+    object-fit: contain;
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    padding: var(--space-2);
+  }
+
+  &__caption {
+    flex: 1;
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+}

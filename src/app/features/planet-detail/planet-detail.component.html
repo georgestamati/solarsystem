@@ -1,151 +1,131 @@
-<app-menu [planets]="allPlanets()"></app-menu>
-
 @if (planet(); as p) {
-  <div id="universe" class="universe__same-session">
-    <div id="galaxy" class="page-planet">
-      <div class="wrapper">
-        <!-- Planet + moons -->
-        <div class="planet-wrapper">
+  <div class="page">
+    <section class="stage" [attr.aria-label]="(p.name | titlecase) + ' and its surroundings'">
+      <div class="stage__sky">
+        <div class="planet" [class]="'planet--' + p.name">
+          @if (p.rings) {
+            <div class="planet__rings planet__rings--back"></div>
+          }
           <div
-            [id]="p.name"
-            class="planet"
-            [style.backgroundImage]="p.name | texture: 'hd'"
+            class="planet__surface"
+            [style.--texture]="p.name | texture: 'hd'"
             [style.viewTransitionName]="'planet-' + p.name"></div>
-
-          @if (p.moons?.length) {
-            <div class="moons-wrapper">
-              @for (moon of p.moons!; track moon.name) {
-                <div
-                  class="moon"
-                  [id]="moon.name"
-                  [style.backgroundImage]="moonImageUrl(p.name, moon.name)"
-                  [style.top]="moon.pos.top + 'px'"
-                  [style.left]="moon.pos.left + 'px'"
-                  [style.transform]="'scale(' + moon.pos.scale + ')'"
-                  (mouseenter)="hoverMoon(moon)"
-                  (mouseleave)="hoverMoon(null)"
-                  (focus)="hoverMoon(moon)"
-                  (blur)="hoverMoon(null)"
-                  tabindex="0"
-                  [attr.aria-describedby]="'moon-tooltip-' + moon.name">
-                  <div
-                    class="tooltip"
-                    [id]="'moon-tooltip-' + moon.name"
-                    role="tooltip"
-                    [class.visible]="hoveredMoon() === moon">
-                    <table>
-                      <tr class="tooltip__name">
-                        <th colspan="2">{{ moon.name | titlecase }}</th>
-                      </tr>
-                      @for (entry of moon.description | keyvalue; track entry.key) {
-                        <tr>
-                          <td>{{ entry.key }}</td>
-                          <td>{{ entry.value }}</td>
-                        </tr>
-                      }
-                    </table>
-                  </div>
-                </div>
-              }
-            </div>
+          @if (p.rings) {
+            <div class="planet__rings planet__rings--front"></div>
           }
         </div>
+      </div>
 
-        <!-- Info sidebar -->
-        <div class="info-wrapper visible">
-          <div class="info__controls">
-            @for (tab of tabs; track tab) {
-              <button
-                class="info__controls--button"
-                [class.active]="activeTab() === tab"
-                (click)="toggleTab(tab)"
-                [attr.aria-pressed]="activeTab() === tab">
-                {{ tab | titlecase }}
-              </button>
-            }
-          </div>
-
-          <div class="info__contents">
-            <!-- Profile -->
-            <div class="info__contents--profile" [class.slide__left]="activeTab() === 'profile'">
-              <div class="info__contents--title">{{ p.name | titlecase }}</div>
-              <div class="info__contents--content">
-                <table class="planet-tooltip">
-                  @for (entry of descriptionEntries(); track entry.key) {
-                    <tr>
-                      <td>{{ entry.key }}</td>
-                      <td>{{ entry.value }}</td>
-                    </tr>
-                  }
+      @if (p.moons; as moons) {
+        <ul class="moons">
+          @for (moon of moons; track moon.name) {
+            <li
+              class="moon"
+              [class.moon--flip]="+moon.pos.left > 200"
+              [style.--top]="moon.pos.top"
+              [style.--left]="moon.pos.left"
+              [style.--scale]="moon.pos.scale">
+              @if (p.name === 'sun') {
+                <a
+                  class="moon__disc"
+                  [routerLink]="['/', moon.name]"
+                  [style.backgroundImage]="moonImageUrl(p.name, moon.name)"
+                  [attr.aria-label]="'Open ' + (moon.name | titlecase)"
+                  [attr.aria-describedby]="'moon-' + moon.name"></a>
+              } @else {
+                <button
+                  class="moon__disc"
+                  type="button"
+                  [style.backgroundImage]="moonImageUrl(p.name, moon.name)"
+                  [attr.aria-label]="moon.name | titlecase"
+                  [attr.aria-describedby]="'moon-' + moon.name"></button>
+              }
+              <div class="moon__card panel" role="tooltip" [id]="'moon-' + moon.name">
+                <strong class="moon__name">{{ moon.name | titlecase }}</strong>
+                <table class="data-table">
+                  <tbody>
+                    @for (entry of entries(moon.description); track entry[0]) {
+                      <tr>
+                        <th scope="row">{{ entry[0] }}</th>
+                        <td>{{ entry[1] }}</td>
+                      </tr>
+                    }
+                  </tbody>
                 </table>
               </div>
-            </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
 
-            <!-- Introduction -->
-            <div class="info__contents--intro" [class.slide__left]="activeTab() === 'intro'">
-              <div class="info__contents--title">{{ p.contents?.introduction?.title }}</div>
-              <div class="info__contents--content">
-                @for (line of p.contents?.introduction?.content ?? []; track $index) {
-                  <p>{{ line }}</p>
-                }
-              </div>
-              <div class="info__contents--read__text">
-                <button type="button" class="info__contents--read__link" (click)="readActiveText()">Read text</button>
-              </div>
-            </div>
+    <section class="info" aria-labelledby="planet-name">
+      <h1 id="planet-name" class="info__name">{{ p.name | titlecase }}</h1>
 
-            <!-- Description -->
-            <div class="info__contents--description" [class.slide__left]="activeTab() === 'description'">
-              <div class="info__contents--title">{{ p.contents?.description?.title }}</div>
-              <div class="info__contents--content">
-                @for (line of p.contents?.description?.content ?? []; track $index) {
-                  <p>{{ line }}</p>
-                }
-              </div>
-              <div class="info__contents--read__text">
-                <button type="button" class="info__contents--read__link" (click)="readActiveText()">Read text</button>
-              </div>
-              <div class="info__contents--display__gallery">
-                <button type="button" class="info__contents--display__gallery--link" (click)="openGallery()">
-                  View images
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Feature 6: Facts carousel -->
-        <app-facts-carousel [facts]="p.facts ?? []" />
-
-        <!-- Feature 11: Planet size comparison -->
-        @if (p.diameterKm) {
-          <app-size-comparison [planetName]="p.name" [diameterKm]="p.diameterKm" />
+      <div class="tabs" role="tablist" aria-label="Information">
+        @for (tab of tabs; track tab.id) {
+          <button
+            class="btn"
+            type="button"
+            role="tab"
+            aria-controls="info-panel"
+            [id]="'tab-' + tab.id"
+            [class.btn--active]="activeTab() === tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            [tabindex]="activeTab() === tab.id ? 0 : -1"
+            (click)="activeTab.set(tab.id)"
+            (keydown)="onTabKeydown($event, $index)">
+            {{ tab.label }}
+          </button>
         }
       </div>
-    </div>
+
+      <div
+        #infoPanel
+        id="info-panel"
+        class="info__panel panel"
+        role="tabpanel"
+        tabindex="0"
+        [attr.aria-labelledby]="'tab-' + activeTab()">
+        @if (activeText(); as text) {
+          <h2 class="info__title">{{ text.title }}</h2>
+          @for (line of text.content; track $index) {
+            <p>{{ line }}</p>
+          }
+        } @else {
+          <table class="data-table">
+            <tbody>
+              @for (entry of entries(p.description); track entry[0]) {
+                <tr>
+                  <th scope="row">{{ entry[0] }}</th>
+                  <td>{{ entry[1] }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="info__actions">
+        @if (activeText()) {
+          <button class="btn" type="button" (click)="readActiveText()">Read aloud</button>
+        }
+        <button class="btn" type="button" (click)="galleryOpen.set(true)">View images</button>
+      </div>
+
+      <div class="info__extras">
+        <app-facts-carousel [facts]="p.facts ?? []" />
+        @if (p.diameterKm; as diameterKm) {
+          @if (p.name !== 'earth') {
+            <app-size-comparison [planetName]="p.name" [diameterKm]="diameterKm" />
+          }
+        }
+      </div>
+    </section>
   </div>
 
-  <!-- Image gallery modal -->
-  @if (modalOpen()) {
-    <div
-      #modalDialog
-      class="info__modal"
-      style="display: flex"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="(p.name | titlecase) + ' image gallery'"
-      tabindex="-1"
-      (keydown)="onModalKeydown($event)">
-      <button #closeButton type="button" class="close" (click)="closeModal()" aria-label="Close image gallery">
-        &times;
-      </button>
-      <div class="info__modal--content">
-        <div class="info__modal--content__hero" style="display: block">
-          <img [src]="galleryImages()[modalIndex()]" [alt]="p.name" />
-        </div>
-        <button type="button" class="prev" (click)="prevSlide()" aria-label="Previous image">&#10094;</button>
-        <button type="button" class="next" (click)="nextSlide()" aria-label="Next image">&#10095;</button>
-      </div>
-    </div>
-  }
+  <app-image-gallery
+    [label]="(p.name | titlecase) + ' image gallery'"
+    [images]="galleryImages()"
+    [(open)]="galleryOpen" />
 }

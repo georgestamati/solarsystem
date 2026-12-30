@@ -1,4 +1,5 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,32 +9,41 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TitleCasePipe, KeyValuePipe } from '@angular/common';
-import { PlanetDataService, type Planet, type Moon } from '../../core/services/planet-data.service';
+import { Router, RouterLink } from '@angular/router';
+import { PlanetDataService, type PlanetDescription } from '../../core/services/planet-data.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
-import { MenuComponent } from '../../shared/components/menu/menu.component';
 import { FactsCarouselComponent } from '../../shared/components/facts-carousel/facts-carousel.component';
+import {
+  type GalleryImage,
+  ImageGalleryComponent,
+} from '../../shared/components/image-gallery/image-gallery.component';
 import { SizeComparisonComponent } from '../../shared/components/size-comparison/size-comparison.component';
 import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
-type SidebarTab = 'profile' | 'intro' | 'description' | null;
+export type InfoTab = 'profile' | 'intro' | 'description';
+
+const TABS: Array<{ id: InfoTab; label: string }> = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'intro', label: 'Introduction' },
+  { id: 'description', label: 'Description' },
+];
+
+const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
 @Component({
   selector: 'app-planet-detail',
-  standalone: true,
   imports: [
-    MenuComponent,
-    TitleCasePipe,
-    KeyValuePipe,
     FactsCarouselComponent,
+    ImageGalleryComponent,
+    RouterLink,
     SizeComparisonComponent,
     TexturePipe,
+    TitleCasePipe,
   ],
   templateUrl: './planet-detail.component.html',
   styleUrl: './planet-detail.component.scss',
@@ -44,80 +54,81 @@ export class PlanetDetailComponent {
   private readonly data = inject(PlanetDataService);
   private readonly voice = inject(VoiceService);
 
-  private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
-
   /** Route param `:planetName`, bound by the router via withComponentInputBinding(). */
   readonly planetName = input('');
 
-  /** All planets from the resource -- used for prev/next navigation in menu. */
-  readonly allPlanets = this.data.planets;
+  /** Undefined while the data is loading, and for an unknown name. */
+  readonly planet = computed(() => this.data.getPlanet(this.planetName()));
 
-  /**
-   * The resolved Planet object -- pure derivation, no side-effects.
-   * Returns null while the resource is still loading.
-   */
-  readonly planet = computed<Planet | null>(() => {
-    const name = this.planetName();
-    if (!name) {
-      return null;
-    }
-    return this.data.getPlanet(name) ?? null;
-  });
+  readonly tabs = TABS;
 
-  /**
-   * Active sidebar tab -- automatically resets to null whenever the planet
-   * changes, using linkedSignal's source+computation pattern.
-   */
-  readonly activeTab = linkedSignal<Planet | null, SidebarTab>({
+  /** Both go back to their initial state when another planet is opened. */
+  readonly activeTab = linkedSignal<unknown, InfoTab>({
     source: this.planet,
-    computation: () => null,
+    computation: () => 'profile',
+  });
+  readonly galleryOpen = linkedSignal({ source: this.planet, computation: () => false });
+
+  /** The text of the active tab; the profile tab shows a table instead. */
+  readonly activeText = computed(() => {
+    const contents = this.planet()?.contents;
+    switch (this.activeTab()) {
+      case 'intro':
+        return contents?.introduction;
+      case 'description':
+        return contents?.description;
+      case 'profile':
+        return undefined;
+    }
   });
 
-  readonly hoveredMoon = signal<Moon | null>(null);
-  readonly galleryImages = signal<string[]>([]);
-  readonly modalOpen = signal(false);
-  readonly modalIndex = signal(0);
-
-  readonly tabs: SidebarTab[] = ['profile', 'intro', 'description'];
-
-  readonly descriptionEntries = computed(() => {
-    const desc = this.planet()?.description;
-    if (!desc) {
+  /** The planet's own map, followed by those of its moons. */
+  readonly galleryImages = computed<GalleryImage[]>(() => {
+    const planet = this.planet();
+    if (!planet) {
       return [];
     }
-    return Object.entries(desc).map(([key, value]) => ({ key, value }));
+    return [
+      { src: planetTexture(planet.name, 'hd'), caption: titleCase(planet.name) },
+      ...(planet.moons ?? []).map(({ name }) => ({
+        src: planet.name === 'sun' ? planetTexture(name, 'hd') : moonTexture(planet.name, name),
+        caption: titleCase(name),
+      })),
+    ];
   });
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
+  private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
 
-    /**
-     * Redirect to /galaxy if the route param names a planet that doesn't exist
-     * once data has loaded. effect() is correct for router side-effects.
-     */
+  constructor() {
+    // The panel element is reused, so new content would keep the old scroll position.
+    afterRenderEffect(() => {
+      this.planet();
+      this.activeTab();
+      const panel = this.infoPanel()?.nativeElement;
+      if (panel) {
+        panel.scrollTop = 0;
+      }
+    });
+
+    // Once the data is there, an unknown name leads back to the galaxy.
     effect(() => {
-      const name = this.planetName();
-      const loaded = this.data.planets().length > 0;
-      const missing = name && loaded && !this.data.getPlanet(name);
-      if (missing) {
+      if (this.data.planets().length > 0 && !this.planet()) {
         void this.router.navigateByUrl('/galaxy');
       }
     });
 
-    // Start voice recognition; stop + cancel speech on destroy
     this.voice.start();
-    destroyRef.onDestroy(() => {
+    inject(DestroyRef).onDestroy(() => {
       this.voice.stop();
       speechSynthesis.cancel();
     });
 
-    // Voice command handling -- auto-cleaned up via takeUntilDestroyed
     this.voice.commands$.pipe(takeUntilDestroyed()).subscribe((cmd) => {
       if (cmd.type === 'sidebar' && cmd.payload) {
-        this.toggleTab(cmd.payload as SidebarTab);
+        this.activeTab.set(cmd.payload as InfoTab);
       }
       if (cmd.type === 'gallery') {
-        this.openGallery();
+        this.galleryOpen.set(true);
       }
       if (cmd.type === 'home') {
         void this.router.navigateByUrl('/galaxy');
@@ -128,76 +139,35 @@ export class PlanetDetailComponent {
     });
   }
 
-  toggleTab(tab: SidebarTab): void {
-    this.activeTab.update((current) => (current === tab ? null : tab));
-  }
-
-  hoverMoon(moon: Moon | null): void {
-    this.hoveredMoon.set(moon);
+  protected entries(description: PlanetDescription | undefined): Array<[string, string]> {
+    return Object.entries(description ?? {});
   }
 
   /** The Sun's "moons" are the planets themselves, which have their own maps. */
-  moonImageUrl(planetName: string, moonName: string): string {
+  protected moonImageUrl(planetName: string, moonName: string): string {
     return cssUrl(
       planetName === 'sun' ? planetTexture(moonName) : moonTexture(planetName, moonName),
     );
   }
 
-  openGallery(): void {
-    const p = this.planet();
-    if (!p) {
+  protected onTabKeydown(event: KeyboardEvent, index: number): void {
+    const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const tab = offset && this.tabs.at((index + offset) % this.tabs.length);
+    if (!tab) {
       return;
     }
-    this.galleryImages.set([planetTexture(p.name, 'hd')]);
-    this.modalOpen.set(true);
-    setTimeout(() => this.closeButton()?.nativeElement.focus(), 50);
+    // Keep the arrow keys from also switching to another planet.
+    event.stopPropagation();
+    this.activeTab.set(tab.id);
+    (event.currentTarget as HTMLElement).parentElement
+      ?.querySelector<HTMLElement>(`#tab-${tab.id}`)
+      ?.focus();
   }
 
-  closeModal(): void {
-    this.modalOpen.set(false);
-  }
-
-  prevSlide(): void {
-    const len = this.galleryImages().length;
-    this.modalIndex.update((i) => (i - 1 + len) % len);
-  }
-
-  nextSlide(): void {
-    const len = this.galleryImages().length;
-    this.modalIndex.update((i) => (i + 1) % len);
-  }
-
-  onModalKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      this.closeModal();
-    }
-    if (event.key === 'ArrowLeft') {
-      this.prevSlide();
-    }
-    if (event.key === 'ArrowRight') {
-      this.nextSlide();
-    }
-  }
-
-  readActiveText(): void {
-    const tab = this.activeTab();
-    const p = this.planet();
-    if (!p || !tab) {
-      return;
-    }
-    const content =
-      tab === 'intro'
-        ? p.contents?.introduction.content.join(' ')
-        : tab === 'description'
-          ? p.contents?.description.content.join(' ')
-          : '';
+  protected readActiveText(): void {
+    const content = this.activeText()?.content.join(' ');
     if (content) {
-      const utt = new SpeechSynthesisUtterance(content);
-      speechSynthesis.speak(utt);
+      speechSynthesis.speak(new SpeechSynthesisUtterance(content));
     }
-  }
-
-  navigatePlanet(name: string): void {
-    void this.router.navigateByUrl(`/${name}`);
   }
 }

@@ -1,43 +1,24 @@
-@use 'mixins' as *;
-
-// Planet texture scroll
-@keyframes animatedBackground {
-  from {
-    background-position-x: 0;
-  }
+// Scrolls a sphere's surface by one full map; see the sphere() mixin.
+@keyframes spin {
   to {
-    background-position-x: -200%;
+    transform: translateX(-50%);
   }
 }
 
-// Star-field drift (.container::before)
-@keyframes clippingStars {
-  from {
-    transform: translate(0, 0);
-  }
+@keyframes drift {
   to {
     transform: translate(-1000px, 1000px);
   }
 }
 
-@keyframes scaleUniverse {
-  from {
-    @include scaleElement(0, scale(0));
-  }
-  to {
-    @include scaleElement(1, scale(1));
-  }
-}
-
-// View transitions
-@keyframes vt-planet-in {
+@keyframes page-in {
   from {
     opacity: 0;
     transform: scale(0.6);
   }
 }
 
-@keyframes vt-planet-out {
+@keyframes page-out {
   to {
     opacity: 0;
     transform: scale(1.4);

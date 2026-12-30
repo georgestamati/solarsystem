@@ -3,373 +3,241 @@
 
 :host {
   display: block;
-  width: 100%;
   height: 100%;
+  container-type: size;
 }
 
-// ── Universe / page shell ────────────────────────────────────────────────────
+// The planet and its moons are placed on a stage of 830 by 800 units (--u), which
+// grows and shrinks with the page.
+.page {
+  --u: min(100cqw / 1500, 100cqh / 800);
 
-#universe {
-  width: 100%;
+  display: grid;
+  grid-template-columns: calc(830 * var(--u)) minmax(0, 1fr);
+  gap: var(--space-8);
   height: 100%;
-  @include scaleElement(0, scale(0, 0));
 
-  &.universe__same-session {
-    @include animationMixin(scaleUniverse, 1s, 0s);
+  @container (max-width: #{$bp-lg}) {
+    --u: min(100cqw / 830, 60cqh / 800);
+
+    display: block;
+    height: auto;
   }
 }
 
-#galaxy {
+.stage {
   position: relative;
-  width: 100%;
-  height: 100%;
+  height: calc(800 * var(--u));
 
-  &.page-planet {
+  &__sky {
+    // Wider than the stage, so that rings may reach behind the text without causing a scrollbar
     position: absolute;
-    transition:
-      transform 0.5s ease,
-      opacity 0.5s ease;
+    top: 0;
+    left: 0;
+    width: 100cqw;
+    height: 100cqh;
+    overflow: hidden;
+
+    @container (max-width: #{$bp-lg}) {
+      height: 100%;
+    }
   }
 }
 
-// ── Wrapper layout ───────────────────────────────────────────────────────────
+.planet {
+  position: absolute;
+  top: calc(-210 * var(--u));
+  left: calc(-500 * var(--u));
+  width: calc(1000 * var(--u));
+  height: calc(1000 * var(--u));
 
-.wrapper {
-  display: flex;
-  justify-content: space-between;
-  height: 100%;
-  padding: 30px;
-  box-sizing: border-box;
-
-  > div {
-    position: relative;
-    width: 50%;
+  &__surface {
+    position: absolute;
+    inset: 0;
+    @include sphere(60s, inset -0.5em -0.1em 2.5em 1em var(--color-shade));
   }
-}
 
-// ── Planet display ───────────────────────────────────────────────────────────
-
-.planet-wrapper {
-  box-sizing: border-box;
-
-  > .planet {
-    position: fixed;
-    top: -250px;
-    left: -500px;
-    width: 1000px;
-    height: 1000px;
-    padding: 14px;
-    margin: 40px auto;
-    background-repeat: repeat-x;
-    box-shadow: var(--shadow-planet-inset);
+  &__rings {
+    position: absolute;
     border-radius: 50%;
-    background-size: cover;
-    animation: animatedBackground 8s infinite linear;
-    will-change: background-position;
-    transition: background-image 0.5s ease;
+    pointer-events: none;
+
+    // The far half of the rings passes behind the planet.
+    &--back {
+      clip-path: inset(0 0 50%);
+    }
+
+    &--front {
+      clip-path: inset(50% 0 0);
+    }
   }
 
-  #uranus .rings {
-    @include elementPosition(1700px, 700px, 100px, -370px);
+  &--saturn .planet__rings {
+    inset: -60%;
+    background: $saturnRingsBackground;
+    transform: rotateZ(26.73deg) rotateX(75deg);
   }
 
-  #saturn .rings {
-    @include elementPosition(2300px, 520px, 300px, -650px);
-    transform: rotateX(40deg);
+  &--uranus .planet__rings {
+    inset: -40%;
+    background: $uranusRingsBackground;
+    transform: rotateZ(97.86deg) rotateX(75deg);
   }
 }
 
-// ── Moons ────────────────────────────────────────────────────────────────────
-
-.moons-wrapper {
-  position: relative;
-  margin: 100px;
-  z-index: var(--z-moons-wrapper);
+.moons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .moon {
+  --size: max(24px, 150 * var(--scale) * var(--u));
+
+  // The centre. Positions in the data refer to the corner of a 150 unit box.
+  --x: calc((205 + var(--left)) * var(--u));
+  --y: calc((205 + var(--top)) * var(--u));
+
   position: absolute;
-  display: block;
-  width: 150px;
-  height: 150px;
-  margin: 0 auto;
-  background-size: cover;
-  border-radius: 50%;
-  box-shadow: var(--shadow-planet-inset);
-  transform-style: preserve-3d;
-  transition:
-    transform 1s ease,
-    opacity 1s ease;
-  cursor: pointer;
-
-  &#saturn .rings {
-    @include elementPosition(320px, 100%, 0, -80px);
-  }
-
-  &#uranus .rings {
-    @include elementPosition(100%, 320px, -80px, 0);
-    transform: rotateY(130deg);
-  }
+  top: calc(var(--y) - var(--size) / 2);
+  left: calc(var(--x) - var(--size) / 2);
 
   &:hover,
-  &:focus-visible {
-    z-index: var(--z-moon-hover);
-    transform: scale(1.2) !important;
+  &:focus-within {
+    z-index: var(--z-raised);
+  }
 
-    .tooltip {
-      opacity: 1;
-      transform: scale(1) translateY(-50%);
+  &__disc {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    background-color: transparent;
+    background-size: cover;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: inset calc(var(--size) * -0.02) 0 calc(var(--size) * 0.12) calc(var(--size) * 0.03)
+      var(--color-shade);
+    cursor: help;
+    transition: transform var(--duration-slow) ease;
+
+    &:is(a) {
+      cursor: pointer;
     }
   }
-}
 
-// ── Moon tooltip ─────────────────────────────────────────────────────────────
+  &:hover &__disc,
+  &__disc:focus-visible {
+    transform: scale(1.15);
+  }
 
-.tooltip {
-  position: absolute;
-  top: 50%;
-  left: 110%;
-  padding: 8px 20px;
-  border-radius: 5px;
-  background: rgba(30, 25, 97, 0.9);
-  opacity: 0;
-  transform: scale(0);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-  color: #fff;
-  z-index: var(--z-moon-hover);
+  &__card {
+    --width: 330px;
+    --half-height: 165px;
 
-  &::after {
-    content: '';
+    // Next to the moon, but always inside the page
     position: absolute;
-    bottom: 50%;
-    left: -4px;
-    transform: translateX(-50%);
-    border-bottom: 10px solid transparent;
-    border-top: 10px solid transparent;
-    border-right: 10px solid rgba(30, 25, 97, 0.9);
-  }
-
-  &.visible {
-    opacity: 1;
-    transform: scale(1) translateY(-50%);
-  }
-
-  th,
-  td {
-    padding: 0 10px 5px 0;
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-}
-
-.tooltip__name {
-  text-align: center;
-}
-
-// ── Info sidebar ─────────────────────────────────────────────────────────────
-
-.info-wrapper {
-  width: 50%;
-  visibility: hidden;
-
-  &.visible {
-    visibility: visible;
-  }
-}
-
-.info__controls {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  position: absolute;
-  top: 50%;
-  right: 0;
-  z-index: var(--z-info-controls);
-  transform: translateY(-50%) rotateZ(90deg);
-  visibility: visible;
-
-  &--button {
-    @include action-button();
-    margin: 0;
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-
-    &.active {
-      background: var(--color-accent);
-      color: #000;
-    }
-  }
-}
-
-.info__contents {
-  > div {
-    position: absolute;
-    top: 0;
-    z-index: var(--z-info-contents);
-    opacity: 0;
+    top: calc(
+      var(--size) / 2 - var(--y) + clamp(var(--half-height), var(--y), 100cqh - var(--half-height))
+    );
+    left: calc(100% + var(--space-3));
+    width: var(--width);
+    padding: var(--space-3);
+    background: var(--color-bg);
     visibility: hidden;
-    transform: translateX(1000px);
+    opacity: 0;
+    transform: translateY(-50%);
     transition:
-      opacity 0.5s ease,
-      visibility 0.5s ease,
-      transform 0.5s ease;
+      opacity var(--duration-fast) ease,
+      visibility var(--duration-fast) ease;
   }
 
-  .slide__left {
-    width: 100%;
-    opacity: 1;
+  &--flip &__card {
+    left: max(var(--space-2) + var(--size) / 2 - var(--x), -1 * var(--width) - var(--space-3));
+  }
+
+  &:hover &__card,
+  &:focus-within &__card {
     visibility: visible;
-    transform: translateX(0);
-    background: rgba(0, 0, 0, 0.6);
-    border-radius: 5px;
+    opacity: 1;
   }
 
-  &--title {
-    @include section-title();
-    padding: 20px;
+  &__name {
+    display: block;
+    padding-inline: var(--space-3);
+    font-size: var(--text-md);
+    font-weight: normal;
   }
 
-  &--read__text,
-  &--display__gallery {
-    display: flex;
-    padding: 0 20px;
-  }
-
-  &--read__link,
-  &--display__gallery--link {
-    @include action-button();
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-
-    &:hover,
-    &:focus-visible {
-      background: var(--color-accent);
-      color: #000;
-    }
-  }
-
-  &--content {
-    font-family: Arial, serif;
-    font-size: 17px;
-    max-height: 250px;
-    overflow-y: scroll;
-    padding: 0 20px;
-
-    p {
-      margin: 0 0 10px;
-      line-height: 1.6;
+  @container (max-width: #{$bp-lg}) {
+    &__card {
+      position: fixed;
+      inset: auto var(--space-4) var(--space-4);
+      width: auto;
+      transform: none;
     }
 
-    .planet-tooltip {
-      position: static;
-      opacity: 1;
-      margin: 0;
-      transform: scale(1);
-      font-size: 14px;
-      width: 100%;
-
-      td {
-        padding: 4px 8px 4px 0;
-        line-height: 1.5;
-      }
-    }
-
-    &::-webkit-scrollbar {
-      width: 8px;
-      background-color: transparent;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: rgba(0, 255, 255, 0.4);
-      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5);
-    }
-
-    &::-webkit-scrollbar-track {
-      background-color: transparent;
+    &--flip &__card {
+      right: var(--space-4);
+      left: var(--space-4);
     }
   }
 }
 
-// ── Image gallery modal ───────────────────────────────────────────────────────
-
-.info__modal {
-  position: fixed !important;
-  inset: 0;
-  z-index: 9999;
-  overflow: auto;
-  background-color: rgba(0, 0, 0, 0.95);
-  display: none;
+.info {
+  position: relative; // above rings that reach into this column
+  display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+  min-height: 0;
+  padding: var(--space-6) var(--space-6) var(--space-6) 0;
 
-  &--content {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    max-width: 1200px;
-    width: 100%;
-    padding: 50px 60px 0;
-    margin: auto;
-    box-sizing: border-box;
+  &__name {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+  }
 
-    &__hero {
-      height: calc(90vh - 100px);
-      overflow: hidden;
-      text-align: center;
+  &__panel {
+    flex: 0 1 auto;
+    min-height: 120px;
+    padding: var(--space-4);
+    overflow-y: auto;
 
-      img {
-        max-height: 100%;
-        max-width: 100%;
-        object-fit: contain;
-      }
+    p + p {
+      margin-top: var(--space-3);
     }
   }
-}
 
-.close {
-  color: white;
-  position: absolute;
-  top: 10px;
-  right: 25px;
-  font-size: 35px;
-  font-weight: bold;
-  z-index: 1;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  line-height: 1;
+  &__title {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-lg);
+  }
 
-  &:hover,
-  &:focus {
-    color: #999;
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  &__extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+
+    > * {
+      flex: 1 1 220px;
+    }
+  }
+
+  @container (max-width: #{$bp-lg}) {
+    max-width: none;
+    padding: var(--space-4);
   }
 }
 
-.prev,
-.next {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 99;
-  padding: 16px;
-  color: white;
-  font-weight: bold;
-  font-size: 20px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-accent);
-  }
-}
-
-.prev {
-  left: 0;
-}
-.next {
-  right: 0;
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

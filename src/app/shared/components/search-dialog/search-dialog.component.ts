@@ -1,117 +1,77 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  effect,
-  type ElementRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { PlanetDataService } from '../../../core/services/planet-data.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
+import { PlanetDataService } from '../../../core/services/planet-data.service';
+import { DialogComponent } from '../dialog/dialog.component';
 
 interface SearchResult {
   label: string;
+  /** For a moon, the planet it orbits. */
   sublabel?: string;
   route: string;
 }
 
 @Component({
   selector: 'app-search-dialog',
-  standalone: true,
-  imports: [TitleCasePipe],
+  imports: [DialogComponent, TitleCasePipe],
   templateUrl: './search-dialog.component.html',
   styleUrl: './search-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchDialogComponent {
   private readonly router = inject(Router);
-  private readonly data = inject(PlanetDataService);
-  private readonly kb = inject(KeyboardService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly inputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly planets = inject(PlanetDataService).planets;
 
-  readonly isOpen = this.kb.searchOpen;
-  readonly query = signal('');
-  readonly activeIndex = signal(0);
+  protected readonly isOpen = inject(KeyboardService).searchOpen;
 
-  /** Direct signal from the httpResource — no Observable bridge needed. */
-  private readonly allPlanets = this.data.planets;
+  /** Cleared each time the dialog opens or closes. */
+  protected readonly query = linkedSignal({ source: this.isOpen, computation: () => '' });
 
-  readonly results = computed<SearchResult[]>(() => {
-    const q = this.query().toLowerCase().trim();
-    const planets = this.allPlanets();
-    if (!q) {
-      return planets.map((p) => ({ label: p.name, route: `/${p.name}` }));
+  protected readonly results = computed<SearchResult[]>(() => {
+    const query = this.query().toLowerCase().trim();
+    const planets: SearchResult[] = this.planets().map(({ name }) => ({
+      label: name,
+      route: `/${name}`,
+    }));
+    if (!query) {
+      return planets;
     }
-    const out: SearchResult[] = [];
-    for (const planet of planets) {
-      if (planet.name.includes(q)) {
-        out.push({ label: planet.name, route: `/${planet.name}` });
-      }
-      for (const moon of planet.moons ?? []) {
-        if (moon.name.includes(q)) {
-          out.push({ label: moon.name, sublabel: planet.name, route: `/${planet.name}` });
-        }
-      }
-    }
-    return out;
+
+    // The data lists the planets as "moons" of the Sun; they are already in the list above.
+    const moons: SearchResult[] = this.planets()
+      .filter(({ name }) => name !== 'sun')
+      .flatMap(({ name, moons = [] }) =>
+        moons.map((moon) => ({ label: moon.name, sublabel: name, route: `/${name}` })),
+      );
+    return [...planets, ...moons].filter(({ label }) => label.includes(query));
   });
 
-  private focusTimeout?: ReturnType<typeof setTimeout>;
+  /** Back to the first result whenever the results change. */
+  protected readonly activeIndex = linkedSignal({ source: this.results, computation: () => 0 });
 
-  constructor() {
-    effect(() => {
-      this.results();
-      this.activeIndex.set(0);
-    });
-    effect(() => {
-      if (this.isOpen()) {
-        this.query.set('');
-        this.focusTimeout = setTimeout(() => this.inputRef()?.nativeElement.focus(), 50);
-      }
-    });
-    this.destroyRef.onDestroy(() => clearTimeout(this.focusTimeout));
-  }
-
-  close(): void {
-    this.kb.searchOpen.set(false);
-  }
-
-  onBackdropClick(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('search-backdrop')) {
-      this.close();
-    }
-  }
-
-  onInput(event: Event): void {
+  protected onInput(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  onKeydown(event: KeyboardEvent): void {
-    const len = this.results().length;
-    if (event.key === 'ArrowDown') {
+  protected onKeydown(event: KeyboardEvent): void {
+    const { length } = this.results();
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      this.activeIndex.update((i) => (i + 1) % len);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      this.activeIndex.update((i) => (i - 1 + len) % len);
+      const offset = event.key === 'ArrowDown' ? 1 : -1;
+      if (length > 0) {
+        this.activeIndex.update((index) => (index + offset + length) % length);
+      }
     } else if (event.key === 'Enter') {
       const result = this.results()[this.activeIndex()];
       if (result) {
         this.select(result);
       }
-    } else if (event.key === 'Escape') {
-      this.close();
     }
   }
 
-  select(result: SearchResult): void {
+  protected select(result: SearchResult): void {
+    this.isOpen.set(false);
     void this.router.navigateByUrl(result.route);
-    this.close();
   }
 }

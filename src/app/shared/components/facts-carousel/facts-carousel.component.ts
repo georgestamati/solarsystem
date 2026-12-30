@@ -7,10 +7,11 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-facts-carousel',
-  standalone: true,
+  imports: [IconComponent],
   templateUrl: './facts-carousel.component.html',
   styleUrl: './facts-carousel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -39,5 +39,6 @@ $uranusRingsBackground: radial-gradient(
   rgba(78, 73, 75, 1) 66%
 );
 
-// Breakpoints
+// Breakpoints: header and planet page stack below $bp-lg, details tighten below $bp-md
+$bp-lg: 1100px;
 $bp-md: 768px;

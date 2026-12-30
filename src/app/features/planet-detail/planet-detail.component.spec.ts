@@ -1,302 +1,184 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Router } from '@angular/router';
-import { signal } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { type Moon, type Planet } from '../../core/services/planet-data.service';
+import { providePlanets } from '../../core/services/testing';
+import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { PlanetDetailComponent } from './planet-detail.component';
-import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
-import { VoiceService, type VoiceCommand } from '../../core/services/voice.service';
 
-const EARTH: Planet = {
-  name: 'earth',
-  diameterKm: 12756,
-  description: { Type: 'Terrestrial', 'Distance from Sun': '149.6M km' },
-  facts: ['Earth is the only known planet with life'],
-  moons: [{ name: 'moon', description: {}, pos: { top: '0', left: '0', scale: '1' } }],
-  contents: {
-    profile: { title: 'Profile' },
-    introduction: { title: 'Introduction', content: ['Earth intro text'] },
-    description: { title: 'Description', content: ['Earth description text'] },
-  },
-};
-const PLANETS = [EARTH, { name: 'mars', diameterKm: 6779 }];
-
-const makeStubs = () => ({
-  data: {
-    planets: signal(PLANETS),
-    getPlanet: jest.fn((n: string) => PLANETS.find((p) => p.name === n)),
-  },
-  voice: { commands$: new Subject<VoiceCommand>(), start: jest.fn(), stop: jest.fn() },
+const moon = (name: string, left = '0'): Moon => ({
+  name,
+  description: { diameter: `${name} km` },
+  pos: { top: '10', left, scale: '0.5' },
 });
+
+const PLANETS: Planet[] = [
+  { name: 'sun', diameterKm: 1_392_700, moons: [moon('mars')] },
+  {
+    name: 'saturn',
+    diameterKm: 120_536,
+    rings: '.rings',
+    description: { diameter: '120 536 km' },
+    facts: ['It has rings'],
+    moons: [moon('mimas'), moon('titan', '550')],
+    contents: {
+      profile: { title: 'Profile' },
+      introduction: { title: 'About Saturn', content: ['Line one.', 'Line two.'] },
+      description: { title: 'Structure', content: ['Mostly gas.'] },
+    },
+  },
+  { name: 'mars', diameterKm: 6_792 },
+  { name: 'earth', diameterKm: 12_756 },
+];
 
 describe('PlanetDetailComponent', () => {
   let fixture: ComponentFixture<PlanetDetailComponent>;
-  let comp: PlanetDetailComponent;
-  let router: Router;
-  let stubs: ReturnType<typeof makeStubs>;
+  let host: HTMLElement;
+  let navigate: jest.SpyInstance;
+  let voice: { commands$: Subject<VoiceCommand>; start: jest.Mock; stop: jest.Mock };
+  const speech = { speak: jest.fn(), cancel: jest.fn() };
 
-  beforeEach(async () => {
-    stubs = makeStubs();
-
-    Object.defineProperty(window, 'speechSynthesis', {
-      writable: true,
-      value: { speak: jest.fn(), cancel: jest.fn() },
+  beforeEach(() => {
+    speech.speak.mockClear();
+    speech.cancel.mockClear();
+    Object.assign(window, {
+      speechSynthesis: speech,
+      SpeechSynthesisUtterance: jest.fn((text: string) => ({ text })),
     });
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
-      writable: true,
-      value: jest.fn().mockImplementation((t: string) => ({ text: t })),
-    });
-
-    await TestBed.configureTestingModule({
-      imports: [PlanetDetailComponent],
-      providers: [
-        provideRouter([]),
-        { provide: PlanetDataService, useValue: stubs.data },
-        { provide: VoiceService, useValue: stubs.voice },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(PlanetDetailComponent);
-    comp = fixture.componentInstance;
-    router = TestBed.inject(Router);
-    fixture.componentRef.setInput('planetName', 'earth');
-    fixture.detectChanges();
-  });
-
-  it('should create', () => expect(comp).toBeTruthy());
-  it('starts voice recognition', () => expect(stubs.voice.start).toHaveBeenCalled());
-
-  it('planet() resolves from data service', () => {
-    expect(comp.planet()?.name).toBe('earth');
-  });
-
-  it('planet() returns null when param is empty', () => {
-    fixture.componentRef.setInput('planetName', '');
-    expect(comp.planet()).toBeNull();
-  });
-
-  it('activeTab defaults to null', () => expect(comp.activeTab()).toBeNull());
-
-  it('toggleTab() sets the active tab', () => {
-    comp.toggleTab('profile');
-    expect(comp.activeTab()).toBe('profile');
-  });
-
-  it('toggleTab() on same tab closes it', () => {
-    comp.toggleTab('intro');
-    comp.toggleTab('intro');
-    expect(comp.activeTab()).toBeNull();
-  });
-
-  it('hoveredMoon defaults to null', () => expect(comp.hoveredMoon()).toBeNull());
-
-  it('hoverMoon() sets and clears hoveredMoon', () => {
-    const moon = EARTH.moons![0];
-    comp.hoverMoon(moon);
-    expect(comp.hoveredMoon()).toBe(moon);
-    comp.hoverMoon(null);
-    expect(comp.hoveredMoon()).toBeNull();
-  });
-
-  it('moonImageUrl() returns the map of the moon', () => {
-    expect(comp.moonImageUrl('mars', 'phobos')).toBe('url("img/moons/mars/phobos.jpg")');
-  });
-
-  it('moonImageUrl() uses the planet maps on the Sun page', () => {
-    expect(comp.moonImageUrl('sun', 'mars')).toBe('url("img/planets/mars.jpg")');
-  });
-
-  it('openGallery() sets galleryImages and opens modal', () => {
-    comp.openGallery();
-    expect(comp.galleryImages()).toEqual(['img/planets/earth-hd.jpg']);
-    expect(comp.modalOpen()).toBe(true);
-  });
-
-  it('openGallery() does nothing when no planet', () => {
-    fixture.componentRef.setInput('planetName', '');
-    fixture.detectChanges();
-    comp.openGallery();
-    expect(comp.modalOpen()).toBe(false);
-  });
-
-  it('closeModal() closes the modal', () => {
-    comp.openGallery();
-    comp.closeModal();
-    expect(comp.modalOpen()).toBe(false);
-  });
-
-  it('nextSlide() advances index', () => {
-    comp.galleryImages.set(['a', 'b', 'c']);
-    comp.nextSlide();
-    expect(comp.modalIndex()).toBe(1);
-  });
-
-  it('nextSlide() wraps around', () => {
-    comp.galleryImages.set(['a', 'b', 'c']);
-    comp.modalIndex.set(2);
-    comp.nextSlide();
-    expect(comp.modalIndex()).toBe(0);
-  });
-
-  it('prevSlide() wraps to last', () => {
-    comp.galleryImages.set(['a', 'b', 'c']);
-    comp.prevSlide();
-    expect(comp.modalIndex()).toBe(2);
-  });
-
-  it('onModalKeydown Escape closes modal', () => {
-    comp.openGallery();
-    comp.onModalKeydown({ key: 'Escape' } as KeyboardEvent);
-    expect(comp.modalOpen()).toBe(false);
-  });
-
-  it('onModalKeydown ArrowLeft calls prevSlide', () => {
-    comp.galleryImages.set(['a', 'b', 'c']);
-    comp.modalIndex.set(2);
-    comp.onModalKeydown({ key: 'ArrowLeft' } as KeyboardEvent);
-    expect(comp.modalIndex()).toBe(1);
-  });
-
-  it('onModalKeydown ArrowRight calls nextSlide', () => {
-    comp.galleryImages.set(['a', 'b', 'c']);
-    comp.onModalKeydown({ key: 'ArrowRight' } as KeyboardEvent);
-    expect(comp.modalIndex()).toBe(1);
-  });
-
-  it('descriptionEntries() returns key/value pairs', () => {
-    expect(comp.descriptionEntries()).toContainEqual({ key: 'Type', value: 'Terrestrial' });
-  });
-
-  it('descriptionEntries() returns [] for planet without description', () => {
-    fixture.componentRef.setInput('planetName', 'mars');
-    fixture.detectChanges();
-    expect(comp.descriptionEntries()).toEqual([]);
-  });
-
-  it('navigatePlanet() navigates by url', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    comp.navigatePlanet('mars');
-    expect(spy).toHaveBeenCalledWith('/mars');
-  });
-
-  it('readActiveText() speaks intro content', () => {
-    comp.toggleTab('intro');
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).toHaveBeenCalled();
-  });
-
-  it('readActiveText() speaks description content', () => {
-    comp.toggleTab('description');
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).toHaveBeenCalled();
-  });
-
-  it('readActiveText() does nothing when no tab active', () => {
-    (window.speechSynthesis.speak as jest.Mock).mockClear();
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-  });
-
-  it('readActiveText() does nothing when no planet', () => {
-    fixture.componentRef.setInput('planetName', '');
-    fixture.detectChanges();
-    comp.toggleTab('intro');
-    (window.speechSynthesis.speak as jest.Mock).mockClear();
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-  });
-
-  it('readActiveText() with profile tab produces no speech (empty content)', () => {
-    comp.toggleTab('profile');
-    (window.speechSynthesis.speak as jest.Mock).mockClear();
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-  });
-
-  it('readActiveText() does not speak when intro content is undefined', () => {
-    const noContentPlanet: Planet = { name: 'venus', diameterKm: 12104 };
-    stubs.data.getPlanet.mockReturnValue(noContentPlanet);
-    stubs.data.planets.set([noContentPlanet]);
-    fixture.componentRef.setInput('planetName', 'venus');
-    fixture.detectChanges();
-    comp.toggleTab('intro');
-    (window.speechSynthesis.speak as jest.Mock).mockClear();
-    comp.readActiveText();
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-  });
-
-  it('voice sidebar command opens tab', () => {
-    stubs.voice.commands$.next({ type: 'sidebar', payload: 'profile' });
-    expect(comp.activeTab()).toBe('profile');
-  });
-
-  it('voice sidebar command without payload does not toggle tab', () => {
-    stubs.voice.commands$.next({ type: 'sidebar' }); // no payload
-    expect(comp.activeTab()).toBeNull();
-  });
-
-  it('voice gallery command opens gallery', () => {
-    stubs.voice.commands$.next({ type: 'gallery' });
-    expect(comp.modalOpen()).toBe(true);
-  });
-
-  it('voice home command navigates to galaxy', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    stubs.voice.commands$.next({ type: 'home' });
-    expect(spy).toHaveBeenCalledWith('/galaxy');
-  });
-
-  it('voice navigate command navigates to planet', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    stubs.voice.commands$.next({ type: 'navigate', payload: 'mars' });
-    expect(spy).toHaveBeenCalledWith('/mars');
-  });
-
-  it('effect redirects to galaxy for unknown planet', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    fixture.componentRef.setInput('planetName', 'pluto');
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalledWith('/galaxy');
-  });
-
-  it('effect does NOT redirect when planet param is empty string', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    spy.mockClear();
-    fixture.componentRef.setInput('planetName', '');
-    fixture.detectChanges();
-    // empty name -> guard if (missing) is false -> no redirect
-    expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('effect does NOT redirect when planet list is still empty (loading)', () => {
-    const emptyDataStub = {
-      planets: signal([] as Planet[]),
-      getPlanet: jest.fn(() => undefined),
-    };
-    TestBed.resetTestingModule();
+    voice = { commands$: new Subject(), start: jest.fn(), stop: jest.fn() };
     TestBed.configureTestingModule({
-      imports: [PlanetDetailComponent],
       providers: [
         provideRouter([]),
-        { provide: PlanetDataService, useValue: emptyDataStub },
-        { provide: VoiceService, useValue: stubs.voice },
+        providePlanets(PLANETS),
+        { provide: VoiceService, useValue: voice },
       ],
     });
-    const f = TestBed.createComponent(PlanetDetailComponent);
-    f.componentRef.setInput('planetName', 'earth');
-    const spy = jest.spyOn(TestBed.inject(Router), 'navigateByUrl');
-    f.detectChanges();
-    // planets().length === 0 -> loaded = false -> no redirect
-    expect(spy).not.toHaveBeenCalled();
+    navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture = TestBed.createComponent(PlanetDetailComponent);
+    host = fixture.nativeElement as HTMLElement;
+    open('saturn');
   });
 
-  it('stops voice recognition on destroy', () => {
-    fixture.destroy();
-    expect(stubs.voice.stop).toHaveBeenCalled();
+  const open = (name: string) => {
+    fixture.componentRef.setInput('planetName', name);
+    fixture.detectChanges();
+  };
+  const click = (label: string) => {
+    [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === label)!.click();
+    fixture.detectChanges();
+  };
+  const command = (cmd: VoiceCommand) => {
+    voice.commands$.next(cmd);
+    fixture.detectChanges();
+  };
+  const heading = () => host.querySelector('h1')?.textContent;
+  const panel = () => host.querySelector('[role="tabpanel"]')!.textContent;
+  const selectedTab = () => host.querySelector('[aria-selected="true"]')?.textContent.trim();
+
+  it('shows the planet with its profile first', () => {
+    expect(heading()).toBe('Saturn');
+    expect(selectedTab()).toBe('Profile');
+    expect(panel()).toContain('120 536 km');
   });
 
-  it('cancels speech synthesis on destroy', () => {
+  it('draws rings only around the planets that have them', () => {
+    expect(host.querySelector('.planet__rings')).not.toBeNull();
+    open('mars');
+    expect(host.querySelector('.planet__rings')).toBeNull();
+  });
+
+  it('switches tabs, and starts over on another planet', () => {
+    click('Introduction');
+    expect(panel()).toContain('Line one.');
+    click('Description');
+    expect(panel()).toContain('Mostly gas.');
+    open('mars');
+    expect(selectedTab()).toBe('Profile');
+  });
+
+  it('moves between tabs with the arrow keys, without leaving the planet', () => {
+    const outside = jest.fn();
+    host.addEventListener('keydown', outside);
+    const press = (key: string) => {
+      host
+        .querySelector('[aria-selected="true"]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    press('ArrowRight');
+    expect(selectedTab()).toBe('Introduction');
+    press('ArrowLeft');
+    press('ArrowLeft');
+    expect(selectedTab()).toBe('Description');
+    expect(outside).not.toHaveBeenCalled();
+
+    press('Home');
+    expect(outside).toHaveBeenCalledTimes(1);
+  });
+
+  it('describes each moon and opens its card towards the free side', () => {
+    const [mimas, titan] = host.querySelectorAll('.moon');
+    expect(mimas!.querySelector('button')!.getAttribute('aria-describedby')).toBe('moon-mimas');
+    expect(mimas!.querySelector('#moon-mimas')!.textContent).toContain('mimas km');
+    expect(mimas!.classList).not.toContain('moon--flip');
+    expect(titan!.classList).toContain('moon--flip');
+  });
+
+  it("links the Sun's companions to their own pages", () => {
+    open('sun');
+    const link = host.querySelector<HTMLElement>('.moon a')!;
+    expect(link.getAttribute('href')).toBe('/mars');
+    expect(link.style.backgroundImage).toContain('img/planets/mars.jpg');
+  });
+
+  it('compares the size with Earth, except for Earth itself', () => {
+    expect(host.querySelector('app-size-comparison')).not.toBeNull();
+    open('earth');
+    expect(host.querySelector('app-size-comparison')).toBeNull();
+  });
+
+  it('shows the planet and its moons in the gallery', () => {
+    click('View images');
+    expect(host.querySelector('img')?.getAttribute('src')).toBe('img/planets/saturn-hd.jpg');
+    expect(fixture.componentInstance.galleryImages().map((image) => image.caption)).toEqual([
+      'Saturn',
+      'Mimas',
+      'Titan',
+    ]);
+    open('sun');
+    expect(fixture.componentInstance.galleryOpen()).toBe(false);
+    expect(fixture.componentInstance.galleryImages()[1]?.src).toBe('img/planets/mars-hd.jpg');
+  });
+
+  it('reads the active text aloud', () => {
+    click('Introduction');
+    click('Read aloud');
+    expect(speech.speak).toHaveBeenCalledWith({ text: 'Line one. Line two.' });
+  });
+
+  it('goes to the galaxy when the planet does not exist', () => {
+    expect(navigate).not.toHaveBeenCalled();
+    open('pluto');
+    expect(heading()).toBeUndefined();
+    expect(fixture.componentInstance.galleryImages()).toEqual([]);
+    expect(navigate).toHaveBeenCalledWith('/galaxy');
+  });
+
+  it('follows voice commands', () => {
+    command({ type: 'sidebar', payload: 'intro' });
+    expect(selectedTab()).toBe('Introduction');
+    command({ type: 'gallery' });
+    expect(host.querySelector('dialog')!.open).toBe(true);
+    command({ type: 'home' });
+    expect(navigate).toHaveBeenLastCalledWith('/galaxy');
+    command({ type: 'navigate', payload: 'mars' });
+    expect(navigate).toHaveBeenLastCalledWith('/mars');
+  });
+
+  it('stops listening and speaking when it is destroyed', () => {
     fixture.destroy();
-    expect(window.speechSynthesis.cancel).toHaveBeenCalled();
+    expect(voice.stop).toHaveBeenCalled();
+    expect(speech.cancel).toHaveBeenCalled();
   });
 });

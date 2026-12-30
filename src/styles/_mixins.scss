@@ -1,42 +1,24 @@
-@mixin elementPosition($width, $height, $marginTop, $marginLeft) {
-  width: $width;
-  height: $height;
-  margin-top: $marginTop;
-  margin-left: $marginLeft;
-}
+// A round, shaded body whose surface map scrolls sideways, as if it were spinning.
+// Expects the map in --texture. The map is twice as wide as the disc, and two copies
+// of it let the movement loop without a seam.
+@mixin sphere($spin, $shadow) {
+  overflow: hidden;
+  border-radius: 50%;
 
-@mixin scaleElement($opacity, $transform) {
-  opacity: $opacity;
-  transform: $transform;
-}
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 400%;
+    background: var(--texture) 0 0 / 50% 100% repeat-x;
+    animation: spin $spin linear infinite;
+  }
 
-@mixin animationMixin($name, $duration, $delay) {
-  animation: $name $duration $delay;
-  animation-fill-mode: forwards;
-}
-
-// Replaces: @extend .error__message
-// Used for sidebar panel titles and error page headings.
-@mixin section-title() {
-  font-family: var(--font-body);
-  text-decoration: none;
-  font-size: 24px;
-  line-height: 1.5;
-  letter-spacing: 2px;
-}
-
-// Replaces: @extend .loader__wrapper--input
-// Used for CTA buttons (Enter, tab controls, read-text, gallery links).
-@mixin action-button() {
-  position: relative;
-  padding: 10px 30px;
-  margin: 0.5em 0 1em;
-  font-size: 1em;
-  font-family: var(--font-body);
-  color: var(--color-accent);
-  line-height: 1;
-  background: transparent;
-  border: 1px solid var(--color-accent);
-  box-sizing: border-box;
-  cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: $shadow;
+  }
 }

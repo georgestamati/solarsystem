@@ -1,61 +1,24 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { KeyboardHelpComponent } from './keyboard-help.component';
-import { KeyboardService } from '../../../core/services/keyboard.service';
 import { signal } from '@angular/core';
-
-const makeKbStub = () => ({
-  helpOpen: signal(false),
-  searchOpen: signal(false),
-});
+import { TestBed } from '@angular/core/testing';
+import { KeyboardService } from '../../../core/services/keyboard.service';
+import { KeyboardHelpComponent } from './keyboard-help.component';
 
 describe('KeyboardHelpComponent', () => {
-  let fixture: ComponentFixture<KeyboardHelpComponent>;
-  let comp: KeyboardHelpComponent;
-  let kbStub: ReturnType<typeof makeKbStub>;
-
-  beforeEach(async () => {
-    kbStub = makeKbStub();
-    await TestBed.configureTestingModule({
-      imports: [KeyboardHelpComponent],
-      providers: [{ provide: KeyboardService, useValue: kbStub }],
-    }).compileComponents();
-    fixture = TestBed.createComponent(KeyboardHelpComponent);
-    comp = fixture.componentInstance;
+  it('lists the shortcuts and closes from its button', () => {
+    const helpOpen = signal(true);
+    TestBed.configureTestingModule({
+      providers: [{ provide: KeyboardService, useValue: { helpOpen } }],
+    });
+    const fixture = TestBed.createComponent(KeyboardHelpComponent);
     fixture.detectChanges();
-  });
+    const host = fixture.nativeElement as HTMLElement;
 
-  it('should create', () => expect(comp).toBeTruthy());
+    expect(host.querySelector('dialog')?.open).toBe(true);
+    expect(host.querySelectorAll('tr')).toHaveLength(5);
 
-  it('isOpen should reflect KeyboardService.helpOpen', () => {
-    expect(comp.isOpen()).toBe(false);
-    kbStub.helpOpen.set(true);
-    expect(comp.isOpen()).toBe(true);
-  });
-
-  it('should expose the SHORTCUTS array', () => {
-    expect(comp.shortcuts.length).toBeGreaterThan(0);
-  });
-
-  it('close() should set helpOpen to false', () => {
-    kbStub.helpOpen.set(true);
-    comp.close();
-    expect(kbStub.helpOpen()).toBe(false);
-  });
-
-  it('onBackdrop() should close when target has help-backdrop class', () => {
-    kbStub.helpOpen.set(true);
-    const div = document.createElement('div');
-    div.classList.add('help-backdrop');
-    const event = { target: div } as unknown as MouseEvent;
-    comp.onBackdrop(event);
-    expect(kbStub.helpOpen()).toBe(false);
-  });
-
-  it('onBackdrop() should NOT close when target lacks help-backdrop class', () => {
-    kbStub.helpOpen.set(true);
-    const div = document.createElement('div');
-    const event = { target: div } as unknown as MouseEvent;
-    comp.onBackdrop(event);
-    expect(kbStub.helpOpen()).toBe(true);
+    host.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
+    fixture.detectChanges();
+    expect(helpOpen()).toBe(false);
+    expect(host.querySelector('dialog')?.open).toBe(false);
   });
 });

@@ -1,42 +1,74 @@
-// CSS custom properties — defined on :root, consumed across all component styles.
+// Design tokens: the only place for raw colours, sizes, durations and z-indexes.
 
 :root {
-  --font-body: 'Saira', system-ui, sans-serif;
+  color-scheme: dark;
 
-  // ── Colour palette ──────────────────────────────────────────────────────────
-  --color-accent: aqua;
+  // Colour
   --color-bg: #000;
   --color-text: #fff;
-  --color-overlay: rgba(0, 0, 0, 0.9);
-  --color-surface: rgba(255, 255, 255, 0.05);
-  --color-border: rgba(255, 255, 255, 0.15);
-  --color-text-muted: rgba(255, 255, 255, 0.4);
+  --color-text-muted: #b4bcc8;
+  --color-accent: #0ff;
+  --color-on-accent: #000;
+  --color-surface: rgba(14, 18, 28, 0.88);
+  --color-hover: rgba(255, 255, 255, 0.1);
+  --color-border: rgba(255, 255, 255, 0.28);
+  --color-backdrop: rgba(0, 0, 0, 0.7);
 
-  // ── Z-index scale ───────────────────────────────────────────────────────────
-  --z-loader: 1;
-  --z-info-controls: 1;
-  --z-info-contents: 9;
-  --z-moons-wrapper: 2;
-  --z-moon-hover: 99;
-  --z-menu-button: 99;
-  --z-menu-overlay: 98;
-  --z-modal-buttons: 99;
-  --z-modal: 9999;
-  --z-close-button: 1;
+  // Scene
+  --color-orbit: rgba(255, 255, 255, 0.35);
+  --color-belt: rgba(200, 190, 170, 0.18);
+  --color-sun-glow: orange;
+  --color-shade: #000;
+  --image-stars: url('/img/stars.png');
+  --image-star-mask: url('/img/clip-stars.png');
 
-  // ── Shared shadows ──────────────────────────────────────────────────────────
-  --shadow-planet-inset: inset -9px -2px 39px 15px #000;
-  --shadow-sun: 0 0 30px 12px orange, 0 0 100px 20px orange inset;
+  // Type
+  --font-body: 'Saira', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 2rem;
+  --text-display: clamp(2rem, 8vw, 4rem);
+
+  // Space
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  // Shape
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --control-size: 40px;
+
+  // Motion
+  --duration-fast: 0.2s;
+  --duration-slow: 0.4s;
+
+  // Layers. Dialogs use the browser's top layer and need no z-index.
+  --z-raised: 1;
+  --z-header: 10;
+  --z-banner: 20;
 }
 
-// Feature 9: Light theme overrides
 [data-theme='light'] {
-  --color-accent: #0066cc;
-  --color-bg: #f0f0f0;
-  --color-text: #111;
-  --color-overlay: rgba(240, 240, 240, 0.95);
-  --color-surface: rgba(0, 0, 0, 0.04);
-  --color-border: rgba(0, 0, 0, 0.12);
-  --color-text-muted: rgba(0, 0, 0, 0.4);
-  --shadow-planet-inset: inset -9px -2px 39px 15px rgba(0, 0, 0, 0.5);
+  color-scheme: light;
+
+  --color-bg: #e9eff7;
+  --color-text: #14202e;
+  --color-text-muted: #45566a;
+  --color-accent: #0055ab;
+  --color-on-accent: #fff;
+  --color-surface: rgba(255, 255, 255, 0.92);
+  --color-hover: rgba(20, 32, 46, 0.08);
+  --color-border: rgba(20, 32, 46, 0.3);
+  --color-backdrop: rgba(20, 32, 46, 0.5);
+
+  --color-orbit: rgba(20, 32, 46, 0.35);
+  --color-belt: rgba(90, 75, 50, 0.18);
+  --image-stars: none;
+  --image-star-mask: none;
 }

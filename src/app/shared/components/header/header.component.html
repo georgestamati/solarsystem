@@ -1,0 +1,62 @@
+<header class="header">
+  <nav class="header__nav" aria-label="Pages">
+    <a class="header__link" routerLink="/galaxy" routerLinkActive="header__link--active" ariaCurrentWhenActive="page"
+      >Galaxy</a
+    >
+    @for (planet of planets(); track planet.name) {
+      <a
+        class="header__link"
+        [routerLink]="['/', planet.name]"
+        routerLinkActive="header__link--active"
+        ariaCurrentWhenActive="page"
+        >{{ planet.name | titlecase }}</a
+      >
+    }
+    <a class="header__link" routerLink="/compare" routerLinkActive="header__link--active" ariaCurrentWhenActive="page"
+      ><app-icon name="compare" /> Compare</a
+    >
+  </nav>
+
+  <div class="header__actions">
+    <button
+      class="btn btn--icon"
+      type="button"
+      aria-label="Search"
+      title="Search (Ctrl+K)"
+      (click)="keyboard.searchOpen.set(true)">
+      <app-icon name="search" />
+    </button>
+    <button
+      class="btn btn--icon"
+      type="button"
+      [attr.aria-label]="themeLabel()"
+      [title]="themeLabel()"
+      (click)="theme.toggle()">
+      <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
+    <button
+      class="btn btn--icon"
+      type="button"
+      [attr.aria-label]="soundLabel()"
+      [title]="soundLabel()"
+      (click)="audio.toggleMute()">
+      <app-icon [name]="audio.isMuted() ? 'volume-off' : 'volume-on'" />
+    </button>
+    <button
+      class="btn btn--icon"
+      type="button"
+      [attr.aria-label]="fullscreenLabel()"
+      [title]="fullscreenLabel() + ' (F)'"
+      (click)="fullscreen.toggle()">
+      <app-icon [name]="fullscreen.isFullscreen() ? 'shrink' : 'expand'" />
+    </button>
+    <button
+      class="btn btn--icon"
+      type="button"
+      aria-label="Keyboard shortcuts"
+      title="Keyboard shortcuts (?)"
+      (click)="keyboard.helpOpen.set(true)">
+      <app-icon name="help" />
+    </button>
+  </div>
+</header>
