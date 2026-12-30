@@ -1,12 +1,35 @@
 .gallery {
   margin: 0;
 
+  &__frame {
+    display: grid;
+    align-items: center;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &__state {
+    text-align: center;
+    pointer-events: none;
+  }
+
+  &__loading {
+    // Fast connections never get to see it.
+    animation: appear 0s 0.5s both;
+  }
+
   &__image {
     display: block;
     width: 100%;
     max-height: 75dvh;
     aspect-ratio: 2;
     object-fit: contain;
+
+    &--missing {
+      visibility: hidden;
+    }
   }
 
   &__bar {
@@ -19,5 +42,11 @@
     flex: 1;
     font-size: var(--text-sm);
     text-align: center;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
   }
 }

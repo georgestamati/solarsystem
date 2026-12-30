@@ -1,7 +1,9 @@
 import { SwUpdate } from '@angular/service-worker';
 import { EMPTY } from 'rxjs';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
+import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { App } from './app';
 import { KeyboardService } from './core/services/keyboard.service';
@@ -34,7 +36,7 @@ describe('App', () => {
           provide: PlanetDataService,
           useValue: { planets: signal([]), error: signal(undefined), isLoading: signal(false) },
         },
-        { provide: VoiceService, useValue: {} },
+        { provide: VoiceService, useValue: { failure: signal(undefined) } },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
     }).compileComponents();
@@ -48,6 +50,31 @@ describe('App', () => {
     main.scrollTop = 300;
     await TestBed.inject(Router).navigateByUrl('/next');
     expect(main.scrollTop).toBe(0);
+  });
+
+  it('returns to where the user was with the back button', async () => {
+    const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
+    const router = TestBed.inject(Router);
+    const arrived = () =>
+      firstValueFrom(router.events.pipe(filter((e) => e instanceof NavigationEnd)));
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl('/next');
+    main.scrollTop = 300;
+    await router.navigateByUrl('/next?again');
+    expect(main.scrollTop).toBe(0);
+    main.scrollTop = 200;
+
+    const back = arrived();
+    TestBed.inject(Location).back();
+    await back;
+    await fixture.whenStable();
+    expect(main.scrollTop).toBe(300);
+
+    const forward = arrived();
+    TestBed.inject(Location).forward();
+    await forward;
+    await fixture.whenStable();
+    expect(main.scrollTop).toBe(200);
   });
 
   it('moves the focus to a new page, but not on the first load', async () => {

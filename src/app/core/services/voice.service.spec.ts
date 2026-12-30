@@ -106,6 +106,19 @@ describe('VoiceService', () => {
     expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['not-allowed', 'Allow it'],
+    ['audio-capture', 'none was found'],
+    ['network', 'internet'],
+    ['aborted', 'have stopped'],
+  ])('says why it switched off on "%s", until the next try', (error, reason) => {
+    const service = listen();
+    recognition.onerror!({ error });
+    expect(service.failure()).toContain(reason);
+    service.toggle();
+    expect(service.failure()).toBeUndefined();
+  });
+
   it('notices another tab taking over, also after an abort that had nothing to end', () => {
     const service = listen();
     service.toggle();

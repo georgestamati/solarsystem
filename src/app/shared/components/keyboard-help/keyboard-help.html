@@ -20,6 +20,11 @@
         }
       </tbody>
     </table>
+    @if (voiceIsSupported) {
+      <p class="help__voice">
+        With voice commands on, say a planet, “profile”, “introduction”, “description”, “gallery” or “back”.
+      </p>
+    }
     <label class="help__setting">
       <input type="checkbox" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()" />
       Single-character shortcuts ({{ singleKeys }})

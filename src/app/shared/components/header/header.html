@@ -1,34 +1,19 @@
 <header class="header">
   <nav class="header__nav" aria-label="Pages">
-    <a
-      #link
-      class="header__link"
-      (isActiveChange)="$event && reveal(link)"
-      routerLink="/galaxy"
-      routerLinkActive="header__link--active"
-      ariaCurrentWhenActive="page"
-      >Galaxy</a
-    >
-    @for (planet of planets; track planet) {
+    @for (page of pages; track page) {
       <a
         #link
         class="header__link"
         (isActiveChange)="$event && reveal(link)"
-        [routerLink]="['/', planet]"
+        [routerLink]="['/', page]"
         routerLinkActive="header__link--active"
-        ariaCurrentWhenActive="page"
-        >{{ planet | titlecase }}</a
+        ariaCurrentWhenActive="page">
+        @if (page === 'compare') {
+          <app-icon name="compare" />
+        }
+        {{ page | titlecase }}</a
       >
     }
-    <a
-      #link
-      class="header__link"
-      (isActiveChange)="$event && reveal(link)"
-      routerLink="/compare"
-      routerLinkActive="header__link--active"
-      ariaCurrentWhenActive="page"
-      ><app-icon name="compare" /> Compare</a
-    >
   </nav>
 
   <div class="header__actions">

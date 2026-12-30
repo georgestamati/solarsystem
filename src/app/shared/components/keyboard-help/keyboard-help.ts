@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
+import { VoiceService } from '../../../core/services/voice.service';
 import { Dialog } from '../dialog/dialog';
 import { Icon } from '../icon/icon';
 
@@ -23,6 +24,7 @@ const SHORTCUTS: Shortcut[] = [
 })
 export class KeyboardHelp {
   protected readonly keyboard = inject(KeyboardService);
+  protected readonly voiceIsSupported = inject(VoiceService).isSupported;
   protected readonly isOpen = this.keyboard.helpOpen;
   protected readonly shortcuts = computed(() => [
     ...SHORTCUTS,

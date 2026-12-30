@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
+import { VoiceService } from '../../../core/services/voice.service';
 import { KeyboardHelp } from './keyboard-help';
 
 describe('KeyboardHelp', () => {
@@ -15,6 +16,7 @@ describe('KeyboardHelp', () => {
       providers: [
         { provide: KeyboardService, useValue: keyboard },
         { provide: FullscreenService, useValue: { isSupported } },
+        { provide: VoiceService, useValue: { isSupported } },
       ],
     });
     const fixture = TestBed.createComponent(KeyboardHelp);
@@ -30,9 +32,14 @@ describe('KeyboardHelp', () => {
     expect(setup().keys).toEqual(['Ctrl+K', '←+→', 'Esc', '?', 'F']);
   });
 
-  it('leaves out fullscreen where the browser does not support it', () => {
+  it('lists what to say', () => {
+    expect(setup().host.textContent).toContain('“gallery”');
+  });
+
+  it('leaves out fullscreen and voice commands where the browser does not support them', () => {
     const { host, keys } = setup(false);
     expect(keys).not.toContain('F');
+    expect(host.textContent).not.toContain('voice');
     expect(host.querySelector('label')?.textContent).toContain('(?)');
   });
 

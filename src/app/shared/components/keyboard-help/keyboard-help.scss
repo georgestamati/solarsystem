@@ -12,6 +12,14 @@
     font-size: var(--text-lg);
   }
 
+  &__voice {
+    max-width: 40ch;
+    margin-top: var(--space-4);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
   &__setting {
     display: flex;
     align-items: center;

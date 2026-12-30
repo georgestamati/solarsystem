@@ -5,6 +5,7 @@ import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@an
 import { SwUpdate } from '@angular/service-worker';
 import { Subject } from 'rxjs';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
+import { VoiceService } from '../../../core/services/voice.service';
 import { AppStatus } from './app-status';
 
 describe('AppStatus', () => {
@@ -12,7 +13,8 @@ describe('AppStatus', () => {
   let host: HTMLElement;
   let data: ReturnType<typeof makeData>;
   let events: Subject<unknown>;
-  let updates: { versionUpdates: Subject<{ type: string }>; unrecoverable: Subject<unknown> };
+  let updates: ReturnType<typeof makeUpdates>;
+  const voice = { failure: signal<string | undefined>(undefined) };
   const go = vi.fn();
   let main: HTMLElement;
 
@@ -22,18 +24,27 @@ describe('AppStatus', () => {
     reload: vi.fn(),
   });
 
+  const makeUpdates = () => ({
+    versionUpdates: new Subject<{ type: string }>(),
+    unrecoverable: new Subject<unknown>(),
+    isEnabled: true,
+    checkForUpdate: vi.fn().mockRejectedValue(new Error('offline')),
+  });
+
   beforeEach(() => {
+    voice.failure.set(undefined);
     main = document.body.appendChild(document.createElement('main'));
     main.id = 'main';
     main.tabIndex = -1;
     data = makeData();
     events = new Subject();
-    updates = { versionUpdates: new Subject(), unrecoverable: new Subject() };
+    updates = makeUpdates();
     TestBed.configureTestingModule({
       providers: [
         { provide: PlanetDataService, useValue: data },
         { provide: Router, useValue: { events } },
         { provide: SwUpdate, useValue: updates },
+        { provide: VoiceService, useValue: voice },
         { provide: Location, useValue: { go } },
       ],
     });
@@ -65,7 +76,33 @@ describe('AppStatus', () => {
     expect(document.activeElement).toBe(main);
   });
 
+  it('says why voice commands have stopped', () => {
+    voice.failure.set('No microphone');
+    fixture.detectChanges();
+    expect(alert()?.textContent).toContain('No microphone');
+    host.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(alert()).toBeNull();
+    expect(document.activeElement).toBe(main);
+  });
+
   describe('when there is a new version', () => {
+    it('looks for one whenever the user comes back to the app', () => {
+      const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      const comeOrGo = () => document.dispatchEvent(new Event('visibilitychange'));
+      comeOrGo();
+      expect(updates.checkForUpdate).not.toHaveBeenCalled();
+
+      visibility.mockReturnValue('visible');
+      comeOrGo();
+      expect(updates.checkForUpdate).toHaveBeenCalledTimes(1);
+
+      updates.isEnabled = false;
+      comeOrGo();
+      expect(updates.checkForUpdate).toHaveBeenCalledTimes(1);
+      visibility.mockRestore();
+    });
+
     const later = () =>
       [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Later')!;
 

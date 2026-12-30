@@ -25,6 +25,12 @@ export class ImageGallery {
   });
   protected readonly current = computed(() => this.images()[this.index()]);
 
+  /** Starts over with each image. */
+  protected readonly state = linkedSignal<unknown, 'loading' | 'loaded' | 'failed'>({
+    source: () => ({ image: this.current(), open: this.open() }),
+    computation: () => 'loading',
+  });
+
   protected step(offset: 1 | -1): void {
     const count = this.images().length;
     this.index.update((index) => (index + offset + count) % count);

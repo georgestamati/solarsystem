@@ -36,6 +36,14 @@ const COMMANDS: Array<[string, VoiceCommand]> = [
   ['gallery', { type: 'gallery' }],
 ];
 
+/** Why listening ended, by the error codes of the Web Speech API. */
+const FAILURES: Record<string, string> = {
+  'not-allowed': 'Voice commands need the microphone. Allow it in the settings of your browser.',
+  'service-not-allowed': 'This browser does not allow voice commands.',
+  'audio-capture': 'Voice commands need a microphone, and none was found.',
+  network: 'Voice commands need an internet connection.',
+};
+
 /** Turns speech into commands, but only after the user has switched it on. */
 @Service()
 export class VoiceService {
@@ -51,6 +59,8 @@ export class VoiceService {
   readonly commands$ = this.commands.asObservable();
   readonly isSupported = this.recognition !== null || isPrerendering();
   readonly isListening = this.listening.asReadonly();
+  /** Why listening ended by itself, until the user dismisses it or tries again. */
+  readonly failure = signal<string | undefined>(undefined);
 
   constructor() {
     const { recognition } = this;
@@ -71,6 +81,7 @@ export class VoiceService {
 
   toggle(): void {
     if (this.isSupported) {
+      this.failure.set(undefined);
       this.listening.update((listening) => !listening);
     }
   }
@@ -105,6 +116,7 @@ export class VoiceService {
       // or another tab took over ("aborted", unless this service did it).
       if (error !== 'no-speech' && !(error === 'aborted' && this.aborting)) {
         this.listening.set(false);
+        this.failure.set(FAILURES[error] ?? 'Voice commands have stopped.');
       }
     };
     recognition.onend = () => {

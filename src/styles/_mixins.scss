@@ -1,5 +1,5 @@
 // A round, shaded body whose surface map scrolls sideways, as if it were spinning.
-// Expects the map in --texture. The map is twice as wide as the disc, and two copies
+// Expects the map in --texture, or several, the best one first. The map is twice as wide as the disc, and two copies
 // of it let the movement loop without a seam.
 @mixin sphere($spin, $shadow) {
   overflow: hidden;
@@ -10,7 +10,10 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: 400%;
-    background: var(--texture) 0 0 / 50% 100% repeat-x;
+    // Longhands, because --texture may be a list of images
+    background-image: var(--texture);
+    background-repeat: repeat-x;
+    background-size: 50% 100%;
     animation: spin $spin linear infinite var(--endless);
   }
 
