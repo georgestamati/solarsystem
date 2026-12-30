@@ -18,15 +18,17 @@ test('keeps the active search result in view', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Open Saturn details' })).toBeAttached();
   await page.keyboard.press('Control+K');
   await page.getByRole('combobox').fill('a');
-  // The pointer rests on the list, which moves below it.
+  // The pointer selects a result, and then rests on the list, which moves below it.
   await page.getByRole('option').nth(3).hover();
-  await page.keyboard.press('ArrowUp');
-  for (let i = 0; i < 5; i++) {
+  await page.mouse.move(640, 400);
+  await page.getByRole('option').nth(3).hover();
+  const active = page.getByRole('option', { selected: true });
+  await expect(active).toHaveId('result-3');
+  for (let i = 0; i < 6; i++) {
     await page.keyboard.press('ArrowUp'); // past the first result to the last ones
   }
-  const active = page.getByRole('option', { selected: true });
+  await expect(active).toHaveId('result-12');
   await expect(active).toBeInViewport();
-  await expect(active).toHaveId(/result-1\d/);
 });
 
 test('pauses everything that moves without end, also on the next visit', async ({ page }) => {
