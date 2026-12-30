@@ -31,7 +31,7 @@ describe('profile', () => {
       { label: 'Distance from the Sun', value: '108,200,000 km' },
       { label: 'Orbit period', value: '224.7 days' },
       { label: 'Known moons', value: '0' },
-      { label: 'Axis inclination', value: '177.4°' },
+      { label: 'Axial tilt', value: '177.4°' },
       { label: 'Orbit inclination', value: '3.4°' },
     ]);
   });
