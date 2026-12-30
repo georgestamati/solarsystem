@@ -34,6 +34,22 @@
       (click)="theme.toggle()">
       <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
     </button>
+    @if (voice.isSupported) {
+      <button
+        class="btn btn--icon"
+        type="button"
+        aria-label="Voice commands"
+        [class.btn--active]="voice.isListening()"
+        [attr.aria-pressed]="voice.isListening()"
+        [title]="
+          voice.isListening()
+            ? 'Listening. Say a planet, “profile”, “gallery” or “back”.'
+            : 'Turn on voice commands (uses the microphone)'
+        "
+        (click)="voice.toggle()">
+        <app-icon name="mic" />
+      </button>
+    }
     <button
       class="btn btn--icon"
       type="button"

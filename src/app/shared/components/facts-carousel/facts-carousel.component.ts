@@ -5,6 +5,7 @@ import {
   DestroyRef,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
@@ -19,7 +20,8 @@ import { IconComponent } from '../icon/icon.component';
 export class FactsCarouselComponent {
   readonly facts = input<string[]>([]);
 
-  readonly currentIndex = signal(0);
+  /** Starts over with the facts of another planet. */
+  readonly currentIndex = linkedSignal({ source: this.facts, computation: () => 0 });
   readonly isPaused = signal(false);
 
   readonly currentFact = computed(() => {

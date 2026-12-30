@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   type ElementRef,
   inject,
@@ -15,6 +14,7 @@ import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { PlanetDataService, type PlanetDescription } from '../../core/services/planet-data.service';
+import { SpeechService } from '../../core/services/speech.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { FactsCarouselComponent } from '../../shared/components/facts-carousel/facts-carousel.component';
@@ -52,7 +52,7 @@ const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.
 export class PlanetDetailComponent {
   private readonly router = inject(Router);
   private readonly data = inject(PlanetDataService);
-  private readonly voice = inject(VoiceService);
+  protected readonly speech = inject(SpeechService);
 
   /** Route param `:planetName`, bound by the router via withComponentInputBinding(). */
   readonly planetName = input('');
@@ -117,26 +117,22 @@ export class PlanetDetailComponent {
       }
     });
 
-    this.voice.start();
-    inject(DestroyRef).onDestroy(() => {
-      this.voice.stop();
-      speechSynthesis.cancel();
+    // Reading stops when its text goes away.
+    effect((onCleanup) => {
+      if (this.activeText()) {
+        onCleanup(() => this.speech.stop());
+      }
     });
 
-    this.voice.commands$.pipe(takeUntilDestroyed()).subscribe((cmd) => {
-      if (cmd.type === 'sidebar' && cmd.payload) {
-        this.activeTab.set(cmd.payload as InfoTab);
-      }
-      if (cmd.type === 'gallery') {
-        this.galleryOpen.set(true);
-      }
-      if (cmd.type === 'home') {
-        void this.router.navigateByUrl('/galaxy');
-      }
-      if (cmd.type === 'navigate' && cmd.payload) {
-        void this.router.navigateByUrl(`/${cmd.payload}`);
-      }
-    });
+    inject(VoiceService)
+      .commands$.pipe(takeUntilDestroyed())
+      .subscribe((command) => {
+        if (command.type === 'tab') {
+          this.activeTab.set(command.tab);
+        } else if (command.type === 'gallery') {
+          this.galleryOpen.set(true);
+        }
+      });
   }
 
   protected entries(description: PlanetDescription | undefined): Array<[string, string]> {
@@ -164,10 +160,11 @@ export class PlanetDetailComponent {
       ?.focus();
   }
 
-  protected readActiveText(): void {
-    const content = this.activeText()?.content.join(' ');
-    if (content) {
-      speechSynthesis.speak(new SpeechSynthesisUtterance(content));
+  protected toggleReading(content: string[]): void {
+    if (this.speech.isSpeaking()) {
+      this.speech.stop();
+    } else {
+      this.speech.speak(content.join(' '));
     }
   }
 }

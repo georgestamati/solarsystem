@@ -1,178 +1,151 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { VoiceService, type VoiceCommand } from './voice.service';
+import { SpeechService } from './speech.service';
+import { providePlanets } from './testing';
+import { type VoiceCommand, VoiceService } from './voice.service';
 
-/** Build a minimal SpeechRecognition stub */
-const buildSR = () => {
-  const instance = {
-    continuous: false,
-    lang: '',
-    onresult: null as any,
-    start: jest.fn(),
-    stop: jest.fn(),
-  };
-  return { ctor: jest.fn(() => instance), instance };
-};
+class FakeRecognition {
+  start = jest.fn();
+  abort = jest.fn();
+  onresult?: (event: unknown) => void;
+  onerror?: (event: { error: string }) => void;
+  onend?: () => void;
+}
 
 describe('VoiceService', () => {
-  let service: VoiceService;
+  let recognition: FakeRecognition;
+  let commands: VoiceCommand[];
+  const isSpeaking = signal(false);
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(VoiceService);
-  });
-
-  afterEach(() => {
-    delete (window as any).SpeechRecognition;
-    delete (window as any).webkitSpeechRecognition;
-    jest.restoreAllMocks();
-  });
-
-  it('should be created', () => expect(service).toBeTruthy());
-
-  it('should expose a commands$ Subject', () => {
-    expect(service.commands$).toBeDefined();
-  });
-
-  // --- start / stop without SR ---
-
-  it('should not throw when SpeechRecognition is unavailable (start)', () => {
-    expect(() => service.start()).not.toThrow();
-  });
-
-  it('should not throw when SpeechRecognition is unavailable (stop)', () => {
-    expect(() => service.stop()).not.toThrow();
-  });
-
-  // --- start / stop with SR ---
-
-  it('should start recognition when SR is available', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    expect(instance.start).toHaveBeenCalled();
-  });
-
-  it('should not start twice if already running', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    service.start();
-    expect(instance.start).toHaveBeenCalledTimes(1);
-  });
-
-  it('should stop recognition', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    service.stop();
-    expect(instance.stop).toHaveBeenCalled();
-  });
-
-  it('should not stop if not running', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.stop();
-    expect(instance.stop).not.toHaveBeenCalled();
-  });
-
-  it('should survive start() throwing (already-started guard)', () => {
-    const { ctor, instance } = buildSR();
-    instance.start.mockImplementationOnce(() => {
-      throw new Error('already started');
+  const setup = (supported = true) => {
+    recognition = new FakeRecognition();
+    Object.assign(window, {
+      webkitSpeechRecognition: supported ? jest.fn(() => recognition) : undefined,
     });
-    (window as any).SpeechRecognition = ctor;
-    expect(() => service.start()).not.toThrow();
-  });
-
-  it('should survive stop() throwing', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    instance.stop.mockImplementationOnce(() => {
-      throw new Error('already stopped');
+    TestBed.configureTestingModule({
+      providers: [
+        providePlanets([{ name: 'sun' }, { name: 'mars' }]),
+        { provide: SpeechService, useValue: { isSpeaking } },
+      ],
     });
-    expect(() => service.stop()).not.toThrow();
-  });
-
-  // --- handleTranscript routing ---
-
-  const fire = (transcript: string): VoiceCommand[] => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    const emitted: VoiceCommand[] = [];
-    service.commands$.subscribe((c) => emitted.push(c));
-    const fakeEvent = {
-      results: [[{ transcript }]],
-    };
-    instance.onresult(fakeEvent);
-    return emitted;
+    const service = TestBed.inject(VoiceService);
+    commands = [];
+    service.commands$.subscribe((command) => commands.push(command));
+    return service;
+  };
+  const say = (transcript: string) => {
+    recognition.onresult!({ results: [[{ transcript }]] });
   };
 
-  it('should emit sidebar:profile on "profile"', () => {
-    const cmds = fire('open profile');
-    expect(cmds[0]).toEqual({ type: 'sidebar', payload: 'profile' });
+  /** Lets effects run and the restart delay pass. */
+  const settle = () => {
+    TestBed.tick();
+    jest.runAllTimers();
+  };
+  const listen = () => {
+    const service = setup();
+    service.toggle();
+    settle();
+    return service;
+  };
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    isSpeaking.set(false);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('does not use the microphone until it is switched on', () => {
+    const service = setup();
+    settle();
+    expect(recognition.start).not.toHaveBeenCalled();
+    expect(recognition.abort).not.toHaveBeenCalled();
+
+    service.toggle();
+    settle();
+    expect(recognition.start).toHaveBeenCalledTimes(1);
+    expect(service.isListening()).toBe(true);
   });
 
-  it('should emit sidebar:intro on "introduction"', () => {
-    const cmds = fire('show introduction');
-    expect(cmds[0]).toEqual({ type: 'sidebar', payload: 'intro' });
+  it('drops what it still hears once it is switched off', () => {
+    const service = listen();
+    service.toggle();
+    say('mars');
+    settle();
+    expect(recognition.abort).toHaveBeenCalledTimes(1);
+    expect(commands).toEqual([]);
+
+    recognition.onerror!({ error: 'aborted' });
+    recognition.onend!();
+    settle();
+    expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
-  it('should emit sidebar:description on "description"', () => {
-    const cmds = fire('read description');
-    expect(cmds[0]).toEqual({ type: 'sidebar', payload: 'description' });
+  it('keeps listening after a pause', () => {
+    const service = listen();
+    recognition.onerror!({ error: 'no-speech' });
+    recognition.onend!();
+    settle();
+    expect(service.isListening()).toBe(true);
+    expect(recognition.start).toHaveBeenCalledTimes(2);
   });
 
-  it('should emit gallery on "gallery"', () => {
-    const cmds = fire('go to gallery');
-    expect(cmds[0]).toEqual({ type: 'gallery' });
+  it.each(['not-allowed', 'aborted'])('switches off on the error "%s"', (error) => {
+    const service = listen();
+    recognition.onerror!({ error });
+    recognition.onend!();
+    settle();
+    expect(service.isListening()).toBe(false);
+    expect(recognition.start).toHaveBeenCalledTimes(1);
   });
 
-  it('should emit home on "home"', () => {
-    const cmds = fire('go home');
-    expect(cmds[0]).toEqual({ type: 'home' });
+  it('pauses while the app reads a text aloud, or it would obey its own voice', () => {
+    const service = listen();
+    isSpeaking.set(true);
+    say('mars');
+    settle();
+    expect(recognition.abort).toHaveBeenCalledTimes(1);
+    expect(commands).toEqual([]);
+
+    // Reading ends before the browser has finished aborting.
+    recognition.start.mockImplementationOnce(() => {
+      throw new Error('already started');
+    });
+    isSpeaking.set(false);
+    settle();
+    recognition.onerror!({ error: 'aborted' });
+    recognition.onend!();
+    settle();
+    expect(service.isListening()).toBe(true);
+    expect(recognition.start).toHaveBeenCalledTimes(3);
   });
 
-  it('should emit home on "back"', () => {
-    const cmds = fire('go back');
-    expect(cmds[0]).toEqual({ type: 'home' });
+  it.each<[string, VoiceCommand]>([
+    ['Show the Profile', { type: 'tab', tab: 'profile' }],
+    ['introduction', { type: 'tab', tab: 'intro' }],
+    ['description', { type: 'tab', tab: 'description' }],
+    ['open gallery', { type: 'gallery' }],
+    ['go back', { type: 'home' }],
+    ['go to Mars', { type: 'navigate', planet: 'mars' }],
+    ['sun', { type: 'navigate', planet: 'sun' }],
+  ])('understands "%s"', (transcript, command) => {
+    listen();
+    say(transcript);
+    expect(commands).toEqual([command]);
   });
 
-  it.each(['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'])(
-    'should emit navigate:%s',
-    (planet) => {
-      const cmds = fire(`navigate to ${planet}`);
-      expect(cmds[0]).toEqual({ type: 'navigate', payload: planet });
-    },
-  );
-
-  it('should emit nothing for an unrecognised transcript', () => {
-    const cmds = fire('play music');
-    expect(cmds).toHaveLength(0);
+  it('ignores anything else, including names inside other words', () => {
+    listen();
+    say('hello there');
+    say('see you on sunday');
+    expect(commands).toEqual([]);
   });
 
-  it('should use webkitSpeechRecognition as fallback', () => {
-    const { ctor } = buildSR();
-    (window as any).webkitSpeechRecognition = ctor;
-    service.start();
-    expect(ctor).toHaveBeenCalled();
-  });
-
-  it('should reuse the same recognition instance after stop/restart', () => {
-    const { ctor } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    service.start();
-    service.stop();
-    service.start();
-    expect(ctor).toHaveBeenCalledTimes(1);
-  });
-
-  it('stop() does nothing when recognition exists but is not running', () => {
-    const { ctor, instance } = buildSR();
-    (window as any).SpeechRecognition = ctor;
-    // Don't start — running stays false
-    service.stop();
-    expect(instance.stop).not.toHaveBeenCalled();
+  it('is unavailable where the browser does not support it', () => {
+    const service = setup(false);
+    expect(service.isSupported).toBe(false);
+    service.toggle();
+    settle();
+    expect(service.isListening()).toBe(false);
   });
 });

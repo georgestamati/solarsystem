@@ -1,8 +1,10 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { type Moon, type Planet } from '../../core/services/planet-data.service';
 import { providePlanets } from '../../core/services/testing';
+import { SpeechService } from '../../core/services/speech.service';
 import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { PlanetDetailComponent } from './planet-detail.component';
 
@@ -35,22 +37,24 @@ describe('PlanetDetailComponent', () => {
   let fixture: ComponentFixture<PlanetDetailComponent>;
   let host: HTMLElement;
   let navigate: jest.SpyInstance;
-  let voice: { commands$: Subject<VoiceCommand>; start: jest.Mock; stop: jest.Mock };
-  const speech = { speak: jest.fn(), cancel: jest.fn() };
+  let commands$: Subject<VoiceCommand>;
+  const speech = {
+    isSupported: true,
+    isSpeaking: signal(false),
+    speak: jest.fn(),
+    stop: jest.fn(),
+  };
 
   beforeEach(() => {
-    speech.speak.mockClear();
-    speech.cancel.mockClear();
-    Object.assign(window, {
-      speechSynthesis: speech,
-      SpeechSynthesisUtterance: jest.fn((text: string) => ({ text })),
-    });
-    voice = { commands$: new Subject(), start: jest.fn(), stop: jest.fn() };
+    jest.clearAllMocks();
+    speech.isSpeaking.set(false);
+    commands$ = new Subject();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         providePlanets(PLANETS),
-        { provide: VoiceService, useValue: voice },
+        { provide: VoiceService, useValue: { commands$ } },
+        { provide: SpeechService, useValue: speech },
       ],
     });
     navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -68,7 +72,7 @@ describe('PlanetDetailComponent', () => {
     fixture.detectChanges();
   };
   const command = (cmd: VoiceCommand) => {
-    voice.commands$.next(cmd);
+    commands$.next(cmd);
     fixture.detectChanges();
   };
   const heading = () => host.querySelector('h1')?.textContent;
@@ -151,10 +155,27 @@ describe('PlanetDetailComponent', () => {
     expect(fixture.componentInstance.galleryImages()[1]?.src).toBe('img/planets/mars-hd.jpg');
   });
 
-  it('reads the active text aloud', () => {
+  it('reads the active text aloud, and stops on demand', () => {
     click('Introduction');
     click('Read aloud');
-    expect(speech.speak).toHaveBeenCalledWith({ text: 'Line one. Line two.' });
+    expect(speech.speak).toHaveBeenCalledWith('Line one. Line two.');
+
+    speech.isSpeaking.set(true);
+    fixture.detectChanges();
+    click('Stop reading');
+    expect(speech.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops reading when the text goes away', () => {
+    click('Introduction');
+    click('Description');
+    expect(speech.stop).toHaveBeenCalledTimes(1);
+    open('mars');
+    expect(speech.stop).toHaveBeenCalledTimes(2);
+    open('saturn');
+    click('Introduction');
+    fixture.destroy();
+    expect(speech.stop).toHaveBeenCalledTimes(3);
   });
 
   it('goes to the galaxy when the planet does not exist', () => {
@@ -166,19 +187,9 @@ describe('PlanetDetailComponent', () => {
   });
 
   it('follows voice commands', () => {
-    command({ type: 'sidebar', payload: 'intro' });
+    command({ type: 'tab', tab: 'intro' });
     expect(selectedTab()).toBe('Introduction');
     command({ type: 'gallery' });
     expect(host.querySelector('dialog')!.open).toBe(true);
-    command({ type: 'home' });
-    expect(navigate).toHaveBeenLastCalledWith('/galaxy');
-    command({ type: 'navigate', payload: 'mars' });
-    expect(navigate).toHaveBeenLastCalledWith('/mars');
-  });
-
-  it('stops listening and speaking when it is destroyed', () => {
-    fixture.destroy();
-    expect(voice.stop).toHaveBeenCalled();
-    expect(speech.cancel).toHaveBeenCalled();
   });
 });

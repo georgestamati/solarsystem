@@ -26,6 +26,13 @@ describe('FactsCarouselComponent (no timers)', () => {
     expect(comp.currentFact()).toBe('Fact A');
   });
 
+  it('starts over with the facts of another planet', () => {
+    fixture.componentRef.setInput('facts', ['a', 'b', 'c']);
+    comp.next();
+    fixture.componentRef.setInput('facts', ['d', 'e', 'f']);
+    expect(comp.currentFact()).toBe('d');
+  });
+
   it('next() advances index', () => {
     fixture.componentRef.setInput('facts', FACTS);
     fixture.detectChanges();

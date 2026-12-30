@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { ThemeService } from './core/services/theme.service';
+import { VoiceService } from './core/services/voice.service';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { KeyboardHelpComponent } from './shared/components/keyboard-help/keyboard-help.component';
 import { LoadErrorComponent } from './shared/components/load-error/load-error.component';
@@ -34,9 +35,21 @@ export class App {
     // Applies the saved theme from the first render on.
     inject(ThemeService);
 
+    const router = inject(Router);
+
+    inject(VoiceService)
+      .commands$.pipe(takeUntilDestroyed())
+      .subscribe((command) => {
+        if (command.type === 'home') {
+          void router.navigateByUrl('/galaxy');
+        } else if (command.type === 'navigate') {
+          void router.navigateByUrl(`/${command.planet}`);
+        }
+      });
+
     // All pages scroll in <main>, which the router does not reset.
-    inject(Router)
-      .events.pipe(
+    router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
