@@ -1,5 +1,3 @@
-export const EARTH_DIAMETER_KM = 12_756;
-
 /** Discs below this size are hard to see and get a mark. */
 export const TINY_PX = 5;
 

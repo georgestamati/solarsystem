@@ -9,15 +9,15 @@
       ariaCurrentWhenActive="page"
       >Galaxy</a
     >
-    @for (planet of planets(); track planet.name) {
+    @for (planet of planets; track planet) {
       <a
         #link
         class="header__link"
         (isActiveChange)="$event && reveal(link)"
-        [routerLink]="['/', planet.name]"
+        [routerLink]="['/', planet]"
         routerLinkActive="header__link--active"
         ariaCurrentWhenActive="page"
-        >{{ planet.name | titlecase }}</a
+        >{{ planet | titlecase }}</a
       >
     }
     <a

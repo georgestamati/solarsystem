@@ -3,14 +3,16 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { MotionService } from '../../core/services/motion.service';
-import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
+import { PlanetDataService } from '../../core/services/planet-data.service';
+import { aBody } from '../../../testing/planets';
 import { Galaxy } from './galaxy';
 
-const PLANETS: Planet[] = [
-  { name: 'sun' },
-  { name: 'earth' },
-  { name: 'mars' },
-  { name: 'saturn', hasRings: true },
+const PLANETS = [
+  aBody({ name: 'sun', companions: [] }),
+  aBody({ name: 'earth', orbitDays: 365.25, axialTiltDeg: 23.44 }),
+  aBody({ name: 'mars', orbitDays: 730.5, axialTiltDeg: 25.19 }),
+  aBody({ name: 'saturn', hasRings: true }),
+  aBody({ name: 'uranus', orbitDays: 3652.5, axialTiltDeg: 100 }),
 ];
 
 const ORBIT_MS = 40_000;
@@ -69,6 +71,7 @@ describe('Galaxy', () => {
       '/earth',
       '/mars',
       '/saturn',
+      '/uranus',
     ]);
     expect(links[1]?.getAttribute('aria-label')).toBe('Open Earth details');
   });
@@ -144,9 +147,24 @@ describe('Galaxy', () => {
     fixture.detectChanges();
     updatePlaybackRate.mockReset();
 
-    stubs.data.planets.set([...PLANETS, { name: 'venus' }]);
+    stubs.data.planets.set([...PLANETS, aBody({ name: 'venus' })]);
     fixture.detectChanges();
     expect(updatePlaybackRate).toHaveBeenCalledWith(3);
+  });
+
+  it('turns and tilts each body as the data says', () => {
+    const styles = ['sun', 'earth', 'mars', 'uranus'].map((name) => {
+      const { style } = host.querySelector<HTMLElement>(`.orbit--${name}`)!;
+      return [style.getPropertyValue('--period'), style.getPropertyValue('--axis')];
+    });
+    expect(styles).toEqual([
+      ['0s', '0deg'],
+      ['10s', '23.44deg'],
+      ['20s', '25.19deg'],
+      ['100s', '-80deg'],
+    ]);
+    expect(host.querySelectorAll('.orbit--saturn [class*=ring]').length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('.orbit--mars [class*=ring]')).toHaveLength(0);
   });
 
   it('has no speed control while motion is reduced', () => {

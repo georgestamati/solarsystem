@@ -2,23 +2,14 @@ import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { KeyboardService } from '../../../core/services/keyboard.service';
-import {
-  type Moon,
-  type Planet,
-  PlanetDataService,
-} from '../../../core/services/planet-data.service';
-import { providePlanets } from '../../../../testing/planets';
+import { PlanetDataService } from '../../../core/services/planet-data.service';
+import { type aBody, type BodyFixture, providePlanets } from '../../../../testing/planets';
 import { SearchDialog } from './search-dialog';
 
-const moon = (name: string): Moon => ({
-  name,
-  pos: { top: 0, left: 0, scale: 1 },
-});
-
-const PLANETS: Planet[] = [
-  { name: 'sun', companions: [moon('mars'), moon('jupiter')] },
-  { name: 'mars', moons: [moon('phobos'), moon('deimos')] },
-  { name: 'jupiter', moons: [moon('io')] },
+const PLANETS: BodyFixture[] = [
+  { name: 'sun', companions: [] },
+  { name: 'mars', moons: [{ name: 'phobos' }, { name: 'deimos' }] },
+  { name: 'jupiter', moons: [{ name: 'io' }] },
 ];
 
 describe('SearchDialog', () => {
@@ -106,7 +97,7 @@ describe('SearchDialog', () => {
 
   it('does not claim that there are no results before the planets have loaded', () => {
     const data = TestBed.inject(PlanetDataService) as unknown as {
-      planets: WritableSignal<Planet[]>;
+      planets: WritableSignal<Array<ReturnType<typeof aBody>>>;
       isLoading: WritableSignal<boolean>;
       error: WritableSignal<Error | undefined>;
     };

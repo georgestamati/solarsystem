@@ -22,7 +22,7 @@ The app runs at <http://localhost:4200>.
 | `npm test`              | Runs the unit tests                                    |
 | `npm run test:watch`    | Repeats the unit tests on every change                 |
 | `npm run test:coverage` | Runs the unit tests and checks the coverage thresholds |
-| `npm run e2e`           | Runs the browser tests; starts the app if necessary    |
+| `npm run e2e`           | Builds the app and runs the browser tests on it        |
 | `npm run lint`          | Checks TypeScript and templates                        |
 | `npm run typecheck`     | Checks the types of the tests and configuration files  |
 | `npm run format`        | Formats all files                                      |
@@ -59,8 +59,8 @@ src/
 
 - **Colours, type sizes and spacing** are custom properties in `src/styles/_tokens.scss`, with a dark and a light theme.
 - **Figures** are stored as plain numbers in `src/assets/data/solar-system.json`. `src/app/core/utils/profile.ts` adds the units.
-- **A new planet** needs an entry in `solar-system.json`, its name in `planet-names.ts`, two textures and an orbit in `src/app/features/galaxy/_scene.scss`. The unit tests report missing data and textures.
+- **A new planet** needs an entry in `solar-system.json`, a place among the `companions` of the Sun there, its name in `planet-names.ts`, two textures and an orbit in `src/app/features/galaxy/_scene.scss`. The unit tests report whatever is missing.
 
 ## Hosting
 
-The app uses real paths such as `/mars`, so the server has to answer unknown paths with `index.html`. The production build includes a service worker: after the first visit the app also works offline. The large images on the planet pages are stored as they are viewed. A new version is downloaded in the background and used from the next visit on.
+The app uses real paths such as `/mars`, so the server has to answer unknown paths with `index.html`. The production build includes a service worker: after the first visit the app also works offline. The large images on the planet pages are stored as they are viewed. A new version is downloaded in the background; the app then offers to load it. A Content Security Policy in `index.html` allows only files from the same server.

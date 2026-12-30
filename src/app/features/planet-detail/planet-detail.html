@@ -2,15 +2,15 @@
   <div class="page">
     <section class="stage" [attr.aria-label]="(p.name | titlecase) + ' and its surroundings'">
       <div class="stage__sky">
-        <div class="planet" [class]="'planet--' + p.name">
-          @if (p.hasRings) {
+        <div class="planet" [class]="'planet--' + p.name" [style.--axis]="ringTilt()">
+          @if (ringTilt()) {
             <div class="planet__rings planet__rings--back"></div>
           }
           <div
             class="planet__surface"
             [style.--texture]="p.name | texture: 'hd'"
             [style.viewTransitionName]="'planet-' + p.name"></div>
-          @if (p.hasRings) {
+          @if (ringTilt() !== undefined) {
             <div class="planet__rings planet__rings--front"></div>
           }
         </div>
@@ -122,11 +122,9 @@
       </div>
 
       <div class="info__extras">
-        <app-facts-carousel [facts]="p.facts ?? []" />
-        @if (p.diameterKm; as diameterKm) {
-          @if (p.name !== 'earth') {
-            <app-size-comparison [planetName]="p.name" [diameterKm]="diameterKm" />
-          }
+        <app-facts-carousel [facts]="p.facts" />
+        @if (p.name !== 'earth') {
+          <app-size-comparison [planetName]="p.name" [diameterKm]="p.diameterKm" />
         }
       </div>
     </section>

@@ -4,10 +4,16 @@ import {
   isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import {
+  provideRouter,
+  TitleStrategy,
+  withComponentInputBinding,
+  withViewTransitions,
+} from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { PageMetaStrategy } from './core/services/page-meta-strategy';
 import { PageTransitionService } from './core/services/page-transition.service';
 import { retryInterceptor } from './core/interceptors/retry-interceptor';
 
@@ -23,6 +29,7 @@ export const appConfig: ApplicationConfig = {
           inject(PageTransitionService).start(transition),
       }),
     ),
+    { provide: TitleStrategy, useExisting: PageMetaStrategy },
     provideHttpClient(withInterceptors([retryInterceptor])),
     // The options class is abstract and only describes this object, so there is nothing to instantiate.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment

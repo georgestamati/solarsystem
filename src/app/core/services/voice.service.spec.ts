@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SpeechService } from './speech.service';
-import { providePlanets } from '../../../testing/planets';
 import { type VoiceCommand, VoiceService } from './voice.service';
 
 class FakeRecognition {
@@ -31,7 +30,6 @@ describe('VoiceService', () => {
     });
     TestBed.configureTestingModule({
       providers: [
-        providePlanets([{ name: 'sun' }, { name: 'mars' }]),
         { provide: Router, useValue: router },
         { provide: SpeechService, useValue: { isSpeaking } },
       ],

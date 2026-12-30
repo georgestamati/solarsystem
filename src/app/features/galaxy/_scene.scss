@@ -3,80 +3,62 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/mixins' as *;
 
-// One entry per body: orbit radius, body size, axial tilt, orbital period (seconds,
-// Earth = 10) and starting point on the orbit. Sizes are stylised, not to scale. All orbits
-// share one plane: the real inclinations are barely visible, and browsers cut intersecting
-// 3D planes into pieces.
+// One entry per body: orbit radius, body size and starting point on the orbit. Sizes are
+// stylised, not to scale. The tilt of the axis and the orbital period come from the data, as
+// --axis and --period. All orbits share one plane: the real inclinations are barely visible,
+// and browsers cut intersecting 3D planes into pieces.
 $bodies: (
   sun: (
     orbit: 2em,
     size: 12em,
-    axis: 0deg,
-    period: 0s,
     top: 50%,
     left: 50%,
   ),
   mercury: (
     orbit: 2.7em,
     size: 0.8em,
-    axis: 0deg,
-    period: 2.408s,
     top: 50%,
     left: 0,
   ),
   venus: (
     orbit: 3.2em,
     size: 1.4em,
-    axis: 3deg,
-    period: 6.152s,
     top: 50%,
     left: 100%,
   ),
   earth: (
     orbit: 4em,
     size: 1.3em,
-    axis: 23.45deg,
-    period: 10s,
     top: 100%,
     left: 50%,
   ),
   mars: (
     orbit: 5em,
     size: 0.7em,
-    axis: 23.98deg,
-    period: 18.8085s,
     top: 50%,
     left: 100%,
   ),
   jupiter: (
     orbit: 7em,
     size: 2em,
-    axis: 3.12deg,
-    period: 118.6s,
     top: 50%,
     left: 0,
   ),
   saturn: (
     orbit: 9em,
     size: 1.2em,
-    axis: 26.73deg,
-    period: 294.6s,
     top: 0,
     left: 50%,
   ),
   uranus: (
     orbit: 11em,
     size: 0.6em,
-    axis: 97.86deg,
-    period: 840.1s,
     top: 50%,
     left: 100%,
   ),
   neptune: (
     orbit: 13em,
     size: 0.5em,
-    axis: 29.31deg,
-    period: 1650s,
     top: 100%,
     left: 50%,
   ),
@@ -203,9 +185,6 @@ $bodies: (
 
 @each $name, $body in $bodies {
   .orbit--#{$name} {
-    --axis: #{map.get($body, axis)};
-    --period: #{map.get($body, period)};
-
     font-size: map.get($body, orbit);
 
     > .planet-wrap {

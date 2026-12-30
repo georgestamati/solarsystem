@@ -2,13 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Angular adds the styles of components as <style> elements. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <title>Solar System</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#e9eff7" media="(prefers-color-scheme: light)" />
     <script src="theme.js"></script>
-    <meta name="description" content="Explore the planets and moons of our solar system in an interactive 3D model" />
+    <meta name="description" content="Explore the planets and moons of our solar system in an interactive 3D model." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Solar System" />
+    <meta property="og:title" content="Solar System" />
+    <meta
+      property="og:description"
+      content="Explore the planets and moons of our solar system in an interactive 3D model." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

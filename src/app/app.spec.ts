@@ -1,3 +1,5 @@
+import { SwUpdate } from '@angular/service-worker';
+import { EMPTY } from 'rxjs';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
@@ -25,6 +27,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
+        { provide: SwUpdate, useValue: { versionUpdates: EMPTY, unrecoverable: EMPTY } },
         provideRouter([{ path: 'next', children: [] }]),
         { provide: KeyboardService, useValue: makeKbStub() },
         {

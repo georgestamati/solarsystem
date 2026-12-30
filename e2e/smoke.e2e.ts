@@ -1,12 +1,13 @@
 import { expect, test } from './fixtures';
 
 test('leads from the welcome page to a planet', async ({ page }) => {
+  // The planets have to hold still for the click.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await page.getByRole('link', { name: 'Explore' }).click();
   await expect(page).toHaveTitle('Galaxy – Solar System');
 
-  // The planets never stop moving, so the click cannot wait for them to hold still.
-  await page.getByRole('link', { name: 'Open Mars details' }).dispatchEvent('click');
+  await page.getByRole('link', { name: 'Open Mars details' }).click();
   await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
   await expect(page.getByRole('tabpanel')).toContainText('6,792 km');
 

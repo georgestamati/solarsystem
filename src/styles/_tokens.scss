@@ -110,3 +110,13 @@
     --image-star-mask: none;
   }
 }
+
+// Dark ink on white paper
+@media print {
+  :root:root {
+    @include light-theme;
+
+    --color-bg: #fff;
+    --color-surface: #fff;
+  }
+}

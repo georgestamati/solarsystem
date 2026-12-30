@@ -10,7 +10,12 @@ import { TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { MotionService } from '../../core/services/motion.service';
-import { PlanetDataService } from '../../core/services/planet-data.service';
+import {
+  isStar,
+  type Planet,
+  PlanetDataService,
+  type Star,
+} from '../../core/services/planet-data.service';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { Parallax } from '../../shared/directives/parallax';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
@@ -19,6 +24,10 @@ export type SpeedMode = 'real' | 'uniform' | 'custom';
 
 /** In "uniform" mode every body takes this long per orbit. */
 const UNIFORM_ORBIT_MS = 10_000;
+
+/** The Earth's orbit takes this long, and the others in proportion. */
+const SECONDS_PER_YEAR = 10;
+const DAYS_PER_YEAR = 365.25;
 
 /** Half the size that is recommended for touch targets. */
 const TOUCH_RADIUS_PX = 22;
@@ -47,6 +56,23 @@ export class Galaxy {
       this.planets(); // re-apply once the orbits have been rendered
       this.applySpeed(this.speedMode(), this.customSpeed());
     });
+  }
+
+  /** Upside down, the axis of a planet looks the same, but its shadow would change sides. */
+  protected axis(body: Star | Planet): string {
+    if (isStar(body)) {
+      return '0deg';
+    }
+    const tilt = body.axialTiltDeg;
+    return `${tilt > 90 ? tilt - 180 : tilt}deg`;
+  }
+
+  protected period(body: Star | Planet): string {
+    return isStar(body) ? '0s' : `${(body.orbitDays / DAYS_PER_YEAR) * SECONDS_PER_YEAR}s`;
+  }
+
+  protected hasRings(body: Star | Planet): boolean {
+    return !isStar(body) && body.hasRings === true;
   }
 
   setSpeedMode(mode: SpeedMode): void {
@@ -81,7 +107,7 @@ export class Galaxy {
   }
 
   /**
-   * The stylesheet owns each body's real orbital period; this only changes the playback rate.
+   * The animations run at each body's real orbital period; this only changes the playback rate.
    * Unlike changing `animation-duration`, that keeps every planet where it currently is.
    */
   private applySpeed(mode: SpeedMode, customSpeed: number): void {

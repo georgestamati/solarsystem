@@ -11,13 +11,18 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     // CI uses the Chrome that comes with the runner, so there is nothing to download.
     ...(isCI && { channel: 'chrome' }),
-    baseURL: 'http://localhost:4200',
+    baseURL: 'http://localhost:4300',
+    // It would answer the requests that some tests hold back or change.
+    serviceWorkers: 'block',
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm start',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !isCI,
+    // The app as it is published, never an older build.
+    command: 'npm run build && sirv dist/browser --single --port 4300 --quiet',
+    // sirv prefers a PORT from outside to the option.
+    env: { PORT: '4300' },
+    url: 'http://localhost:4300',
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

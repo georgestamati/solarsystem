@@ -4,19 +4,18 @@ import { provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { KeyboardService } from '../../core/services/keyboard.service';
 import { MotionService } from '../../core/services/motion.service';
-import { type Moon, type Planet } from '../../core/services/planet-data.service';
-import { providePlanets } from '../../../testing/planets';
+import { type BodyFixture, providePlanets } from '../../../testing/planets';
 import { SpeechService } from '../../core/services/speech.service';
 import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { PlanetDetail } from './planet-detail';
 
-const moon = (name: string, left = 0): Moon => ({
+const moon = (name: string, left = 0) => ({
   name,
   diameterKm: 397,
   pos: { top: 10, left, scale: 0.5 },
 });
 
-const PLANETS: Planet[] = [
+const PLANETS: BodyFixture[] = [
   {
     name: 'sun',
     diameterKm: 1_392_700,
@@ -26,6 +25,7 @@ const PLANETS: Planet[] = [
     name: 'saturn',
     diameterKm: 120_536,
     hasRings: true,
+    axialTiltDeg: 26.73,
     facts: ['It has rings'],
     moons: [moon('mimas'), moon('titan', 550)],
     introduction: ['Line one.', 'Line two.'],

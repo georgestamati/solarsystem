@@ -10,7 +10,7 @@ import {
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { KeyboardService } from '../../../core/services/keyboard.service';
-import { PlanetDataService } from '../../../core/services/planet-data.service';
+import { isStar, PlanetDataService } from '../../../core/services/planet-data.service';
 import { Dialog } from '../dialog/dialog';
 
 interface SearchResult {
@@ -49,11 +49,11 @@ export class SearchDialog {
       return planets;
     }
 
-    const moons: SearchResult[] = this.planets().flatMap(({ name, moons = [] }) =>
-      moons.map((moon) => ({
+    const moons: SearchResult[] = this.planets().flatMap((planet) =>
+      (isStar(planet) ? [] : (planet.moons ?? [])).map((moon) => ({
         label: moon.name,
-        sublabel: name,
-        route: `/${name}`,
+        sublabel: planet.name,
+        route: `/${planet.name}`,
         queryParams: { moon: moon.name },
       })),
     );

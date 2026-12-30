@@ -1,4 +1,4 @@
-import { EARTH_DIAMETER_KM, toScale } from './scale';
+import { toScale } from './scale';
 
 describe('toScale', () => {
   it('draws the largest body at the full size and the others in proportion', () => {
@@ -7,6 +7,6 @@ describe('toScale', () => {
   });
 
   it('keeps tiny bodies visible', () => {
-    expect(toScale(EARTH_DIAMETER_KM, 1_392_700, 120)).toBe(2);
+    expect(toScale(12_756, 1_392_700, 120)).toBe(2);
   });
 });
