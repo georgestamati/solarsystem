@@ -48,9 +48,20 @@ describe('DialogComponent', () => {
 
   it('closes on a click on the backdrop, but not on the content', () => {
     open(true);
-    dialog.querySelector('p')!.click();
+    const press = (element: Element) =>
+      element.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const content = dialog.querySelector('p')!;
+
+    press(content);
+    content.click();
     expect(fixture.componentInstance.open()).toBe(true);
 
+    // Dragging from the content to the backdrop ends in a click on the dialog.
+    press(content);
+    dialog.click();
+    expect(fixture.componentInstance.open()).toBe(true);
+
+    press(dialog);
     dialog.click();
     expect(fixture.componentInstance.open()).toBe(false);
   });

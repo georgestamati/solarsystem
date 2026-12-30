@@ -24,8 +24,7 @@
         <div class="compare__size">
           <div
             class="compare__disc"
-            [style.width.px]="relativeSize(planet)"
-            [style.height.px]="relativeSize(planet)"
+            [style.--size]="relativeSize(planet)"
             [style.backgroundImage]="planet.name | texture"></div>
           {{ planet.name | titlecase }}
         </div>

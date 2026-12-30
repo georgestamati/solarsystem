@@ -2,6 +2,7 @@ import { inject, Injectable, signal, DOCUMENT } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FullscreenService } from './fullscreen.service';
 
 const PLANET_ORDER = [
   'sun',
@@ -19,6 +20,7 @@ const PLANET_ORDER = [
 export class KeyboardService {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
+  private readonly fullscreen = inject(FullscreenService);
 
   /** Whether the search dialog is open. */
   readonly searchOpen = signal(false);
@@ -83,7 +85,9 @@ export class KeyboardService {
 
       case 'f':
       case 'F':
-        // Fullscreen: handled by FullscreenService directly in the template
+        if (!e.ctrlKey && !e.metaKey) {
+          this.fullscreen.toggle();
+        }
         break;
     }
   }

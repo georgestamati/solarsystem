@@ -51,10 +51,12 @@ describe('PlanetCompareComponent', () => {
   it('draws the planets to scale', () => {
     pick('Earth', 'Mars');
     const widths = () =>
-      [...host.querySelectorAll<HTMLElement>('.compare__disc')].map((disc) => disc.style.width);
-    expect(widths()).toEqual(['96px', '48px']);
+      [...host.querySelectorAll<HTMLElement>('.compare__disc')].map((disc) =>
+        disc.style.getPropertyValue('--size'),
+      );
+    expect(widths()).toEqual(['96', '48']);
     pick('Sun');
-    expect(widths()).toEqual(['24px', '12px', '96px']);
+    expect(widths()).toEqual(['24', '12', '96']);
   });
 
   it('allows three planets at most, and dropping one again', () => {

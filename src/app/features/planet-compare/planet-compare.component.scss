@@ -47,12 +47,12 @@
   }
 
   &__disc {
-    max-width: 26vw;
+    // One unit is a pixel, or less where three planets would not fit side by side
+    width: calc(var(--size) * min(1px, 0.25vw));
+    aspect-ratio: 1;
     background-size: cover;
     border-radius: 50%;
-    transition:
-      width var(--duration-slow) ease,
-      height var(--duration-slow) ease;
+    transition: width var(--duration-slow) ease;
   }
 
   &__facts {

@@ -22,6 +22,7 @@ import {
       class="dialog"
       [class.dialog--wide]="wide()"
       [attr.aria-label]="label()"
+      (pointerdown)="pressedBackdrop = isBackdrop($event)"
       (click)="onClick($event)"
       (close)="open.set(false)"
     >
@@ -50,10 +51,17 @@ export class DialogComponent {
     });
   }
 
+  /** A click also counts as one on the dialog when text is dragged out of it. */
+  protected pressedBackdrop = false;
+
   protected onClick(event: MouseEvent): void {
-    // The body covers the whole dialog, so only the backdrop targets the element itself.
-    if (event.target === this.dialog().nativeElement) {
+    if (this.pressedBackdrop && this.isBackdrop(event)) {
       this.open.set(false);
     }
+  }
+
+  /** The body covers the whole dialog, so only the backdrop targets the element itself. */
+  protected isBackdrop(event: Event): boolean {
+    return event.target === this.dialog().nativeElement;
   }
 }

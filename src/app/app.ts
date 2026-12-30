@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { ThemeService } from './core/services/theme.service';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { KeyboardHelpComponent } from './shared/components/keyboard-help/keyboard-help.component';
@@ -20,8 +28,18 @@ import { SearchDialogComponent } from './shared/components/search-dialog/search-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
   constructor() {
     // Applies the saved theme from the first render on.
     inject(ThemeService);
+
+    // All pages scroll in <main>, which the router does not reset.
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => (this.main().nativeElement.scrollTop = 0));
   }
 }

@@ -2,12 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router, NavigationEnd } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
 import { Subject } from 'rxjs';
+import { FullscreenService } from './fullscreen.service';
 import { KeyboardService } from './keyboard.service';
 
 describe('KeyboardService', () => {
   let service: KeyboardService;
   let router: { events: Subject<any>; navigateByUrl: jest.Mock };
   let keyHandler: (e: KeyboardEvent) => void;
+  let fullscreen: { toggle: jest.Mock };
   let mockDoc: Record<string, jest.Mock>;
   /** What the service finds when it looks for an open dialog. */
   let openDialog: Element | null;
@@ -18,6 +20,7 @@ describe('KeyboardService', () => {
       navigateByUrl: jest.fn().mockResolvedValue(true),
     };
 
+    fullscreen = { toggle: jest.fn() };
     openDialog = null;
     mockDoc = {
       querySelector: jest.fn(() => openDialog),
@@ -30,6 +33,7 @@ describe('KeyboardService', () => {
       providers: [
         { provide: Router, useValue: router },
         { provide: DOCUMENT, useValue: mockDoc },
+        { provide: FullscreenService, useValue: fullscreen },
       ],
     });
 
@@ -198,11 +202,11 @@ describe('KeyboardService', () => {
 
   // --- f/F key: no-op (handled in template) ---
 
-  it('should not throw on f key', () => {
-    expect(() => {
-      key('f');
-      key('F');
-    }).not.toThrow();
+  it('toggles fullscreen on F, but leaves Ctrl+F to the browser', () => {
+    key('f');
+    key('F');
+    key('f', { ctrlKey: true });
+    expect(fullscreen.toggle).toHaveBeenCalledTimes(2);
   });
 
   it('Meta+? should NOT toggle helpOpen', () => {

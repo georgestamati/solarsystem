@@ -14,8 +14,8 @@
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 0 0 -1000px -1000px;
-    margin-top: -1000px;
+    // The movement ends 1000px further left and down, and must not uncover the page.
+    inset: -1000px -1000px 0 0;
     background: var(--image-star-mask);
     pointer-events: none;
     animation: drift 50s linear infinite;

@@ -30,12 +30,16 @@
   height: calc(800 * var(--u));
 
   &__sky {
+    // Wider than the stage, so that rings may reach behind the text without causing a scrollbar
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100cqw;
+    height: 100cqh;
+    overflow: hidden;
 
-    // Stacked layout: keep the rings off the text below.
     @container (max-width: #{$bp-lg}) {
-      overflow: hidden;
+      height: 100%;
     }
   }
 }
@@ -90,10 +94,13 @@
 .moon {
   --size: max(24px, 150 * var(--scale) * var(--u));
 
+  // The centre. Positions in the data refer to the corner of a 150 unit box.
+  --x: calc((205 + var(--left)) * var(--u));
+  --y: calc((205 + var(--top)) * var(--u));
+
   position: absolute;
-  // Positions refer to a 150 unit box, in the middle of which the moon is drawn.
-  top: calc((205 + var(--top)) * var(--u) - var(--size) / 2);
-  left: calc((205 + var(--left)) * var(--u) - var(--size) / 2);
+  top: calc(var(--y) - var(--size) / 2);
+  left: calc(var(--x) - var(--size) / 2);
 
   &:hover,
   &:focus-within {
@@ -109,7 +116,8 @@
     background-size: cover;
     border: 0;
     border-radius: 50%;
-    box-shadow: inset -0.1em 0 1em 0.3em var(--color-shade);
+    box-shadow: inset calc(var(--size) * -0.02) 0 calc(var(--size) * 0.12) calc(var(--size) * 0.03)
+      var(--color-shade);
     cursor: help;
     transition: transform var(--duration-slow) ease;
 
@@ -124,10 +132,16 @@
   }
 
   &__card {
+    --width: 330px;
+    --half-height: 165px;
+
+    // Next to the moon, but always inside the page
     position: absolute;
-    top: 50%;
+    top: calc(
+      var(--size) / 2 - var(--y) + clamp(var(--half-height), var(--y), 100cqh - var(--half-height))
+    );
     left: calc(100% + var(--space-3));
-    width: max-content;
+    width: var(--width);
     padding: var(--space-3);
     background: var(--color-bg);
     visibility: hidden;
@@ -139,8 +153,7 @@
   }
 
   &--flip &__card {
-    right: calc(100% + var(--space-3));
-    left: auto;
+    left: max(var(--space-2) + var(--size) / 2 - var(--x), -1 * var(--width) - var(--space-3));
   }
 
   &:hover &__card,
@@ -156,7 +169,7 @@
     font-weight: normal;
   }
 
-  @container (max-width: #{$bp-md}) {
+  @container (max-width: #{$bp-lg}) {
     &__card {
       position: fixed;
       inset: auto var(--space-4) var(--space-4);

@@ -1,12 +1,15 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  type ElementRef,
   inject,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -94,7 +97,19 @@ export class PlanetDetailComponent {
     ];
   });
 
+  private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
+
   constructor() {
+    // The panel element is reused, so new content would keep the old scroll position.
+    afterRenderEffect(() => {
+      this.planet();
+      this.activeTab();
+      const panel = this.infoPanel()?.nativeElement;
+      if (panel) {
+        panel.scrollTop = 0;
+      }
+    });
+
     // Once the data is there, an unknown name leads back to the galaxy.
     effect(() => {
       if (this.data.planets().length > 0 && !this.planet()) {

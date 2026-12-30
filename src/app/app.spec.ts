@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { App } from './app';
 import { KeyboardService } from './core/services/keyboard.service';
@@ -26,7 +26,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'next', children: [] }]),
         { provide: KeyboardService, useValue: makeKbStub() },
         { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
         { provide: ThemeService, useValue: makeThemeStub() },
@@ -44,5 +44,12 @@ describe('App', () => {
   it('should contain a router-outlet', () => {
     const outlet = fixture.nativeElement.querySelector('router-outlet');
     expect(outlet).not.toBeNull();
+  });
+
+  it('shows each new page from the top', async () => {
+    const main = (fixture.nativeElement as HTMLElement).querySelector('main')!;
+    main.scrollTop = 300;
+    await TestBed.inject(Router).navigateByUrl('/next');
+    expect(main.scrollTop).toBe(0);
   });
 });
