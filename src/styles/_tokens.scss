@@ -87,7 +87,7 @@
   @include light-theme;
 }
 
-// Until the app has started, unless theme.js has found a saved choice
+// Until the app has started, unless preferences.js has found a saved choice
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     @include light-theme;

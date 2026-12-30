@@ -10,6 +10,7 @@ import {
   withComponentInputBinding,
   withViewTransitions,
 } from '@angular/router';
+import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
@@ -20,6 +21,8 @@ import { retryInterceptor } from './core/interceptors/retry-interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Without the incremental kind, which needs an inline script that the CSP would block.
+    provideClientHydration(withNoIncrementalHydration()),
     provideRouter(
       routes,
       withComponentInputBinding(),

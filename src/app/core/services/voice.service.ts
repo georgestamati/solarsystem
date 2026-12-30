@@ -20,7 +20,7 @@ interface SpeechRecognitionLike {
   abort(): void;
 }
 
-type SpeechWindow = Window & {
+type SpeechGlobal = typeof globalThis & {
   SpeechRecognition?: new () => SpeechRecognitionLike;
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
@@ -84,7 +84,7 @@ export class VoiceService {
   }
 
   private createRecognition(): SpeechRecognitionLike | null {
-    const { SpeechRecognition, webkitSpeechRecognition } = window as SpeechWindow;
+    const { SpeechRecognition, webkitSpeechRecognition } = globalThis as SpeechGlobal;
     const Recognition = SpeechRecognition ?? webkitSpeechRecognition;
     if (!Recognition) {
       return null;
