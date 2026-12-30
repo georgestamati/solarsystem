@@ -53,6 +53,14 @@
     color: var(--color-text-muted);
   }
 
+  &__error {
+    font-size: var(--text-sm);
+
+    &:empty {
+      display: none;
+    }
+  }
+
   &__row {
     display: flex;
     gap: var(--space-1);

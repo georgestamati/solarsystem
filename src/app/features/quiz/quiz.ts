@@ -29,7 +29,9 @@ export class Quiz {
   /** Whatever the user has to read next: a question or the result. */
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
-  protected readonly isReady = computed(() => this.data.planets().length > 0);
+  /** The prerendered button cannot do anything yet. */
+  private readonly hasStarted = signal(false);
+  protected readonly isReady = computed(() => this.hasStarted() && this.data.planets().length > 0);
   protected readonly questions = signal<Question[]>([]);
   protected readonly index = signal(0);
   /** What the user has picked for the current question. */
@@ -40,6 +42,10 @@ export class Quiz {
   protected readonly question = computed(() => this.questions()[this.index()]);
   protected readonly isFinished = computed(() => this.questions().length > 0 && !this.question());
   protected readonly isLast = computed(() => this.index() === this.questions().length - 1);
+
+  constructor() {
+    afterNextRender(() => this.hasStarted.set(true));
+  }
 
   protected start(): void {
     const planets = this.data.planets().filter((body): body is Planet => !isStar(body));
@@ -61,6 +67,9 @@ export class Quiz {
   }
 
   protected next(): void {
+    if (this.picked() === undefined) {
+      return; // The second half of a double click
+    }
     this.picked.set(undefined);
     this.index.update((index) => index + 1);
     if (this.isFinished()) {

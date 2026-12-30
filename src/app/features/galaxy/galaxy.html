@@ -1,19 +1,25 @@
 <h1 class="visually-hidden">The solar system</h1>
 
 <div class="controls panel">
-  <div class="controls__group" role="group" aria-labelledby="date-label">
-    <label id="date-label" class="controls__label" for="date">See the planets on a date</label>
+  <div class="controls__group">
+    <label class="controls__label" for="date">See the planets on a date</label>
     <div class="controls__row">
       <input
+        #dateField
         id="date"
         class="field"
         type="date"
         [min]="minDate"
         [max]="maxDate"
-        [value]="shownDate() ?? ''"
-        (change)="onDateChange($event)" />
+        [attr.aria-invalid]="isDateInvalid()"
+        [attr.aria-describedby]="isDateInvalid() ? 'date-error' : null"
+        (change)="onDateChange($event)"
+        (blur)="checkDate()" />
       <button type="button" class="btn btn--quiet" (click)="showToday()">Today</button>
     </div>
+    <p id="date-error" class="controls__error" role="status">
+      {{ isDateInvalid() ? 'Pick a day from 1800 to 2050.' : '' }}
+    </p>
   </div>
   @if (!isMotionReduced()) {
     <div class="controls__group controls__group--speed" role="group" aria-labelledby="speed-label">

@@ -49,15 +49,82 @@ test('shows where the planets are on a date', async ({ page }) => {
     const [[x = 0, y = 0], [sunX = 0, sunY = 0]] = [centre(planet), centre(sun)];
     return Math.atan2(y - sunY, x - sunX);
   };
-  // Mars and Earth on the same side of the Sun, once the scene has come in
+  // Mars and Earth both at 76° against the clock, and Neptune at 353°. The scene is tilted, so
+  // they appear lower than that. Once the scene has come in:
   await expect(async () => {
-    expect(Math.abs((await direction('Mars')) - (await direction('Earth')))).toBeLessThan(0.1);
+    const [mars, earth, neptune] = [
+      await direction('Mars'),
+      await direction('Earth'),
+      await direction('Neptune'),
+    ];
+    expect(Math.abs(mars - earth)).toBeLessThan(0.1);
+    expect(earth).toBeGreaterThan(-1.3);
+    expect(earth).toBeLessThan(-0.6);
+    expect(Math.abs(neptune)).toBeLessThan(0.1);
   }).toPass();
 
   await page.getByRole('button', { name: 'Today' }).click();
   await expect(page).toHaveURL(/date=\d{4}-\d\d-\d\d$/);
   await page.getByRole('button', { name: 'Real' }).click();
   await expect(page).toHaveURL('/galaxy');
+});
+
+test('stops the planets exactly in their places, however fast they are', async ({ page }) => {
+  await page.goto('/galaxy');
+  const field = page.getByLabel('See the planets on a date');
+  for (const date of ['2022-12-08', '1969-07-20', '2050-12-31', '1800-01-01']) {
+    await page.getByRole('slider').fill('200');
+    await field.fill(date);
+    await expect(page).toHaveURL(`/galaxy?date=${date}`);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('.orbit, .planet-wrap')]
+            .flatMap((element) => element.getAnimations())
+            .filter(({ currentTime, playbackRate }) => currentTime !== 0 || playbackRate !== 0),
+        ),
+      )
+      .toEqual([]);
+  }
+});
+
+test('lets the date be typed part by part', async ({ page }) => {
+  await page.goto('/galaxy?date=2022-12-31');
+  const field = page.getByRole('textbox', { name: 'See the planets on a date' });
+  await field.focus();
+  await page.keyboard.type('1105'); // On the way there is a 31 November.
+  await expect(field).toHaveValue('2022-11-05');
+  await expect(page).toHaveURL('/galaxy?date=2022-11-05');
+
+  await page.keyboard.type('1066');
+  await expect(page.getByText('Pick a day from 1800 to 2050.')).toBeHidden();
+  await page.keyboard.press('Shift+Tab');
+  await page.getByRole('button', { name: 'Real' }).focus();
+  await expect(page.getByText('Pick a day from 1800 to 2050.')).toBeVisible();
+  await page.getByRole('button', { name: 'Real' }).click();
+  await expect(field).toHaveValue('');
+  await expect(page.getByText('Pick a day from 1800 to 2050.')).toBeHidden();
+});
+
+test('starts over with a link to the page that is open', async ({ page }) => {
+  await page.goto('/galaxy');
+  const field = page.getByLabel('See the planets on a date');
+  await field.fill('1969-07-20');
+  await expect(page).toHaveURL('/galaxy?date=1969-07-20');
+  await page.getByRole('link', { name: 'Galaxy' }).click();
+  await expect(page).toHaveURL('/galaxy');
+  await expect(field).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Real' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('link', { name: 'Compare' }).click();
+  await page.getByRole('button', { name: 'Jupiter' }).click();
+  await expect(page).toHaveURL('/compare?planets=earth,mars,jupiter');
+  await page.getByRole('link', { name: 'Compare' }).click();
+  await expect(page).toHaveURL('/compare');
+  await expect(page.getByRole('button', { name: 'Jupiter' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
 });
 
 test('compares planets', async ({ page }) => {
@@ -84,6 +151,15 @@ test('tells the weight and the age on other planets', async ({ page }) => {
   const jupiter = page.getByRole('listitem').filter({ hasText: 'Jupiter' });
   await expect(jupiter).toContainText('235.7 kg');
   await expect(jupiter).toContainText(/\d\.\d years/);
+});
+
+test('lets the birthday be typed part by part', async ({ page }) => {
+  await page.goto('/you');
+  const field = page.getByRole('textbox', { name: 'Date of birth' });
+  await field.fill('1990-05-31');
+  await field.focus();
+  await page.keyboard.type('0215'); // On the way there is a 31 February.
+  await expect(field).toHaveValue('1990-02-15');
 });
 
 test('plays a round of the quiz with the keyboard', async ({ page }) => {

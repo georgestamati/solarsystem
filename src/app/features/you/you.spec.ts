@@ -60,12 +60,29 @@ describe('You', () => {
     expect(figures()[0]?.slice(2)).toEqual([age, birthday]);
   });
 
-  it.each(['', '0', '-5', '501'])('explains why it cannot use the weight "%s"', (weight) => {
+  it.each(['', '0', '0.5', '-5', '501'])('explains why it cannot use the weight "%s"', (weight) => {
     enter('number', weight);
     expect(figures()[1]).toEqual(['Mars', '—', '10.0 years', '1 Jan 2022']);
     const field = host.querySelector('input[type=number]')!;
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(host.querySelector(`#${field.getAttribute('aria-describedby')!}`)).not.toBeNull();
+  });
+
+  it('uses what was entered before the app started', () => {
+    // Prerendered fields already have the user's values when the component takes over.
+    const other = TestBed.createComponent(You);
+    const element = other.nativeElement as HTMLElement;
+    element.querySelector<HTMLInputElement>('input[type=number]')!.value = '100';
+    other.detectChanges();
+    expect(element.querySelector('li dd')!.textContent).toBe('100 kg');
+  });
+
+  it('knows that a new day has come', () => {
+    vi.setSystemTime(new Date('2020-01-02T12:00:00Z'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    fixture.detectChanges();
+    enter('date', '2020-01-02');
+    expect(figures()[0]?.slice(2)).toEqual(['0.0 years', '2 Jan 2021']);
   });
 
   it.each(['', '2020-01-02', '1850-01-01'])('does the same for the birthday "%s"', (date) => {

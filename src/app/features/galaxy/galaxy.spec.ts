@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { MotionService } from '../../core/services/motion.service';
 import { PlanetDataService } from '../../core/services/planet-data.service';
@@ -32,7 +32,7 @@ describe('Galaxy', () => {
   let host: HTMLElement;
   let stubs: ReturnType<typeof makeStubs>;
   const updatePlaybackRate = vi.fn();
-  const animation = { currentTime: 0 };
+  const animation = { currentTime: 0, playbackRate: 1 };
 
   beforeEach(() => {
     updatePlaybackRate.mockReset();
@@ -40,6 +40,7 @@ describe('Galaxy', () => {
     vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
       Object.assign(animation, {
         currentTime: 5000,
+        playbackRate: 1,
         effect: { getTiming: () => ({ duration: ORBIT_MS }) },
         updatePlaybackRate,
       }) as unknown as Animation,
@@ -205,7 +206,7 @@ describe('Galaxy', () => {
       const [earth = 0, mars = 1] = phases();
       expect(Math.abs(earth - mars)).toBeLessThan(0.005);
       expect(animation.currentTime).toBe(0);
-      expect(updatePlaybackRate).toHaveBeenLastCalledWith(0);
+      expect(animation.playbackRate).toBe(0);
       expect(buttonLabelled('Real').getAttribute('aria-pressed')).toBe('false');
       expect(location.path()).toBe('/galaxy?date=2022-12-08');
 
@@ -221,7 +222,7 @@ describe('Galaxy', () => {
       buttonLabelled('Today').click();
       fixture.detectChanges();
       expect(dateField().value).toBe(toDateValue(new Date()));
-      expect(updatePlaybackRate).toHaveBeenLastCalledWith(0);
+      expect(animation.playbackRate).toBe(0);
     });
 
     it('takes the date from the address', () => {
@@ -240,9 +241,33 @@ describe('Galaxy', () => {
       expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
     });
 
+    it('goes back to the state of the address when its own link is used', async () => {
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/galaxy');
+      pick('2022-12-08');
+      await router.navigateByUrl('/galaxy', { onSameUrlNavigation: 'reload' });
+      fixture.detectChanges();
+      expect(dateField().value).toBe('');
+      expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
+    });
+
+    it('explains which days it can show, once the user has left the field', () => {
+      pick('1066-10-14');
+      expect(dateField().getAttribute('aria-invalid')).toBe('false');
+      dateField().dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+      expect(dateField().getAttribute('aria-invalid')).toBe('true');
+      expect(host.querySelector('#date-error')!.textContent).toContain('from 1800 to 2050');
+
+      buttonLabelled('Real').click();
+      fixture.detectChanges();
+      expect(dateField().value).toBe('');
+      expect(dateField().getAttribute('aria-invalid')).toBe('false');
+    });
+
     it('ignores days it cannot calculate', () => {
       pick('1066-10-14');
-      expect(updatePlaybackRate).not.toHaveBeenCalledWith(0);
+      expect(animation.playbackRate).toBe(1);
     });
   });
 });

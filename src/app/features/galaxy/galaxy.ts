@@ -1,11 +1,14 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
+  computed,
   type ElementRef,
   inject,
   input,
   linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Location, TitleCasePipe } from '@angular/common';
@@ -21,6 +24,7 @@ import {
 import { parseDateValue, toDateValue } from '../../core/utils/dates';
 import { heliocentricLongitude } from '../../core/utils/orbits';
 import { DAYS_PER_YEAR } from '../../core/utils/profile';
+import { onRevisit } from '../../core/utils/revisit';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { Parallax } from '../../shared/directives/parallax';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
@@ -69,21 +73,52 @@ export class Galaxy {
   /** Query param `?date=1969-07-20`, so that a sky has an address. */
   readonly date = input<string>();
 
-  /** The day whose sky is shown. Undefined once the planets move on. */
-  protected readonly shownDate = linkedSignal(() =>
+  private readonly requestedDate = computed(() =>
     parseDateValue(this.date(), MIN_DATE, MAX_DATE) ? this.date() : undefined,
   );
 
+  /** The day whose sky is shown. Undefined once the planets move on. */
+  protected readonly shownDate = linkedSignal(() => this.requestedDate());
+
+  /** Whether the user has left a day in the field that cannot be shown. */
+  protected readonly isDateInvalid = signal(false);
+
   /** Where the orbits start: today, or on the day picked last. */
   private readonly start = linkedSignal(
-    () => parseDateValue(this.date(), MIN_DATE, MAX_DATE) ?? new Date(),
+    () => parseDateValue(this.requestedDate(), MIN_DATE, MAX_DATE) ?? new Date(),
   );
 
   protected readonly moonTexture = cssUrl(moonTexture('earth', 'moon'));
 
   private readonly galaxyRef = viewChild.required<ElementRef<HTMLElement>>('galaxyRef');
 
+  private readonly dateField = viewChild.required<ElementRef<HTMLInputElement>>('dateField');
+
   constructor() {
+    // The prerendered field can be used before the app has started.
+    afterNextRender({
+      earlyRead: () => {
+        const { value } = this.dateField().nativeElement;
+        if (value && !this.requestedDate()) {
+          this.showDate(value);
+        }
+      },
+    });
+    afterRenderEffect({
+      write: () => {
+        // Not when the date changes because of the field, as the user may have typed on by now.
+        this.requestedDate();
+        untracked(() => this.resetField());
+      },
+    });
+    onRevisit(() => {
+      const date = this.requestedDate();
+      if (this.shownDate() !== date) {
+        this.shownDate.set(date);
+        this.start.set(parseDateValue(date, MIN_DATE, MAX_DATE) ?? new Date());
+        this.resetField();
+      }
+    });
     afterRenderEffect({
       mixedReadWrite: () => {
         this.planets(); // re-apply once the orbits have been rendered
@@ -142,16 +177,25 @@ export class Galaxy {
   }
 
   protected onDateChange(event: Event): void {
-    const { value } = event.target as HTMLInputElement;
+    const { value, validity } = event.target as HTMLInputElement;
     if (value) {
       this.showDate(value);
-    } else {
-      this.moveOn();
+    } else if (!validity.badInput) {
+      this.moveOn(); // The field has been cleared, and not only one part of the date.
     }
+  }
+
+  /** Not before the user has left the field: on the way to 1969, the year is 1, 19 and 196. */
+  protected checkDate(): void {
+    const { value, validity } = this.dateField().nativeElement;
+    this.isDateInvalid.set(
+      validity.badInput || (value !== '' && !parseDateValue(value, MIN_DATE, MAX_DATE)),
+    );
   }
 
   protected showToday(): void {
     this.showDate(toDateValue(new Date()));
+    this.resetField();
   }
 
   /** Puts the planets where they are on that day, and holds them there. */
@@ -160,6 +204,7 @@ export class Galaxy {
     if (date) {
       this.start.set(date);
       this.shownDate.set(value);
+      this.isDateInvalid.set(false);
       this.updateAddress(`date=${value}`);
     }
   }
@@ -169,6 +214,17 @@ export class Galaxy {
       this.shownDate.set(undefined);
       this.updateAddress('');
     }
+    this.resetField();
+  }
+
+  /** Not a binding, which would leave a day that could not be shown. */
+  private resetField(): void {
+    const field = this.dateField().nativeElement;
+    const date = this.shownDate() ?? '';
+    if (field.value !== date || field.validity.badInput) {
+      field.value = date;
+    }
+    this.isDateInvalid.set(false);
   }
 
   /** Not by the router, for which this would be a new page. */
@@ -201,10 +257,14 @@ export class Galaxy {
    */
   private applySpeed(mode: SpeedMode | 'still', customSpeed: number): void {
     for (const animation of this.orbitAnimations()) {
+      if (mode === 'still') {
+        // At once: updatePlaybackRate() would let the planets go on for another frame.
+        animation.playbackRate = 0;
+        continue;
+      }
       const period = Number(animation.effect?.getTiming().duration);
       const uniformRate = period > 0 ? period / UNIFORM_ORBIT_MS : 1;
-      const rates: Record<typeof mode, number> = {
-        still: 0,
+      const rates: Record<SpeedMode, number> = {
         real: 1,
         uniform: uniformRate,
         custom: customSpeed,

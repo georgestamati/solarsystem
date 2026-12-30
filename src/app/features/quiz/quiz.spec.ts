@@ -25,6 +25,8 @@ describe('Quiz', () => {
     });
     fixture = TestBed.createComponent(Quiz);
     fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
     document.body.appendChild(host);
   });
@@ -83,6 +85,17 @@ describe('Quiz', () => {
     fixture.detectChanges();
     expect(text()).toContain('Score 0');
     expect(host.querySelector('[role=status]')?.textContent).toContain('Not quite');
+  });
+
+  it('goes on by one question, even on a double click', () => {
+    click('Start');
+    options()[0]!.click();
+    fixture.detectChanges();
+    const next = [...host.querySelectorAll('button')].at(-1)!;
+    next.click();
+    next.click();
+    fixture.detectChanges();
+    expect(text()).toContain('Question 2 of 10');
   });
 
   it('shows the result, remembers the best one and starts over', () => {

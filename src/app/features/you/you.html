@@ -6,32 +6,34 @@
     <label class="you__field">
       Weight on Earth (kg)
       <input
+        #weightField
         class="field"
         type="number"
         inputmode="decimal"
-        min="1"
+        [min]="minWeight"
         step="any"
         [max]="maxWeight"
-        [value]="weightText()"
+        [attr.value]="example.weight"
         [attr.aria-invalid]="!weight()"
         [attr.aria-describedby]="weight() ? null : 'weight-error'"
-        (input)="weightText.set(valueOf($event))" />
+        (input)="readFields()" />
       @if (!weight()) {
-        <span id="weight-error" class="you__error">Enter a weight up to {{ maxWeight }} kg.</span>
+        <span id="weight-error" class="you__error">Enter a weight from {{ minWeight }} to {{ maxWeight }} kg.</span>
       }
     </label>
     <label class="you__field">
       Date of birth
       <input
+        #birthDateField
         class="field"
         type="date"
         autocomplete="bday"
         [min]="minBirthDate"
-        [max]="maxBirthDate"
-        [value]="birthDateText()"
+        [max]="maxBirthDate()"
+        [attr.value]="example.birthDate"
         [attr.aria-invalid]="!birthDate()"
         [attr.aria-describedby]="birthDate() ? null : 'birth-date-error'"
-        (input)="birthDateText.set(valueOf($event))" />
+        (input)="readFields()" />
       @if (!birthDate()) {
         <span id="birth-date-error" class="you__error">Enter a day from 1900 until today.</span>
       }
