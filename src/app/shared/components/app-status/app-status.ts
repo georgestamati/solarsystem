@@ -2,9 +2,13 @@ import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
 
-/** Says when the planet data is still on its way, and when it or a page could not be loaded. */
+/**
+ * Says when the planet data is still on its way, when it or a page could not be loaded, and
+ * when there is a new version of the app.
+ */
 @Component({
   selector: 'app-status',
   template: `
@@ -20,6 +24,17 @@ import { PlanetDataService } from '../../../core/services/planet-data.service';
       <div class="status status--error panel" role="alert">
         <p>The planet data could not be loaded.</p>
         <button type="button" class="btn" (click)="reloadData()">Try again</button>
+      </div>
+    }
+    @if (update(); as message) {
+      <div class="status status--update panel" role="alert">
+        <p>{{ message }}</p>
+        <div class="status__actions">
+          <button type="button" class="btn" (click)="reload()">Reload</button>
+          <button type="button" class="btn btn--quiet" (click)="update.set(undefined); focusPage()">
+            Later
+          </button>
+        </div>
       </div>
     }
     <!-- Always there, because screen readers only announce changes. -->
@@ -39,7 +54,21 @@ export class AppStatus {
   /** Where the last navigation was going, if it failed. */
   protected readonly failedUrl = signal<string | undefined>(undefined);
 
+  /** Why the app should be loaded again. */
+  protected readonly update = signal<string | undefined>(undefined);
+
   constructor() {
+    const updates = inject(SwUpdate);
+    updates.versionUpdates.pipe(takeUntilDestroyed()).subscribe(({ type }) => {
+      if (type === 'VERSION_READY') {
+        this.update.set('A new version is available.');
+      }
+    });
+    // The files of this version are gone, from the cache and from the server.
+    updates.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.update.set('This version is out of date and may stop working.');
+    });
+
     inject(Router)
       .events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
@@ -57,6 +86,10 @@ export class AppStatus {
    */
   protected open(url: string): void {
     this.location.go(url);
+    this.reload();
+  }
+
+  protected reload(): void {
     this.doc.location.reload();
   }
 
@@ -71,7 +104,7 @@ export class AppStatus {
   }
 
   /** The focused button disappears, and the focus would be lost with it. */
-  private focusPage(): void {
+  protected focusPage(): void {
     this.doc.getElementById('main')?.focus();
   }
 }

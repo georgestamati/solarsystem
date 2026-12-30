@@ -5,7 +5,6 @@ import { MotionService } from '../../core/services/motion.service';
 import { Parallax } from './parallax';
 
 @Component({
-  standalone: true,
   imports: [Parallax],
   template: `<div appParallax></div>`,
 })
@@ -42,12 +41,8 @@ describe('Parallax', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('should attach the directive to the host element', () => {
-    expect(divEl).toBeTruthy();
-  });
-
-  it('should register a mousemove listener on window', () => {
-    expect(window.addEventListener).toHaveBeenCalledWith('mousemove', expect.any(Function), {
+  it('listens without holding up scrolling', () => {
+    expect(window.addEventListener).toHaveBeenCalledWith('mousemove', mouseMoveListener, {
       passive: true,
     });
   });
@@ -72,8 +67,8 @@ describe('Parallax', () => {
     expect(divEl.style.getPropertyValue('--parallax-x')).toBe('');
   });
 
-  it('should remove the mousemove listener on destroy', () => {
+  it('stops listening once it is gone', () => {
     fixture.destroy();
-    expect(window.removeEventListener).toHaveBeenCalledWith('mousemove', expect.any(Function));
+    expect(window.removeEventListener).toHaveBeenCalledWith('mousemove', mouseMoveListener);
   });
 });

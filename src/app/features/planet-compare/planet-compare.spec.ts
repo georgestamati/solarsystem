@@ -1,10 +1,9 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { type Planet } from '../../core/services/planet-data.service';
-import { providePlanets } from '../../../testing/planets';
+import { type BodyFixture, providePlanets } from '../../../testing/planets';
 import { PlanetCompare } from './planet-compare';
 
-const PLANETS: Planet[] = [
-  { name: 'sun', diameterKm: 1000, surfaceTemperatureC: 5500 },
+const PLANETS: BodyFixture[] = [
+  { name: 'sun', diameterKm: 1000, surfaceTemperatureC: 5500, companions: [] },
   { name: 'earth', diameterKm: 250, orbitDays: 365 },
   { name: 'mars', diameterKm: 125 },
   { name: 'venus' },
@@ -44,8 +43,17 @@ describe('PlanetCompare', () => {
 
   it('has a row for every property that any of the planets has', () => {
     pick('Earth', 'Sun');
-    expect(cells('tbody th')).toEqual(['Diameter', 'Orbit period', 'Surface temperature']);
-    expect(cells('tbody tr:last-child td')).toEqual(['—', '5,500 °C']);
+    const rows = Object.fromEntries(
+      [...host.querySelectorAll('tbody tr')].map((row) => [
+        row.querySelector('th')?.textContent.trim(),
+        [...row.querySelectorAll('td')].map((cell) => cell.textContent.trim()),
+      ]),
+    );
+    expect(rows).toMatchObject({
+      Diameter: ['250 km', '1,000 km'],
+      'Orbit period': ['365 days', '—'],
+      'Surface temperature': ['—', '5,500 °C'],
+    });
   });
 
   it('draws the planets to scale', () => {
@@ -65,10 +73,5 @@ describe('PlanetCompare', () => {
     pick('Sun');
     expect(button('Venus').disabled).toBe(false);
     expect(cells('thead th')).toEqual(['Property', 'Earth', 'Mars']);
-  });
-
-  it('copes with a planet without data', () => {
-    pick('Venus');
-    expect(cells('thead th')).toEqual(['Property', 'Venus']);
   });
 });

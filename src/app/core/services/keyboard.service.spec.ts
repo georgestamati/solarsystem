@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
 import { KeyboardService } from './keyboard.service';
-import { providePlanets } from '../../../testing/planets';
 
 describe('KeyboardService', () => {
   let service: KeyboardService;
@@ -17,7 +16,6 @@ describe('KeyboardService', () => {
     fullscreen = { toggle: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
-        providePlanets([{ name: 'sun' }, { name: 'earth' }, { name: 'mars' }]),
         { provide: Router, useValue: router },
         { provide: FullscreenService, useValue: fullscreen },
       ],
@@ -85,12 +83,12 @@ describe('KeyboardService', () => {
   });
 
   it.each([
-    ['ArrowLeft', '/earth', '/sun'],
+    ['ArrowLeft', '/earth', '/venus'],
     ['ArrowRight', '/earth', '/mars'],
-    ['ArrowLeft', '/sun', '/mars'],
-    ['ArrowRight', '/mars', '/sun'],
+    ['ArrowLeft', '/sun', '/neptune'],
+    ['ArrowRight', '/neptune', '/sun'],
     ['ArrowRight', '/earth?from=mail', '/mars'],
-    ['ArrowLeft', '/earth#top', '/sun'],
+    ['ArrowLeft', '/earth#top', '/venus'],
   ])('%s on %s goes to %s', (key, url, target) => {
     router.url = url;
     press(key);

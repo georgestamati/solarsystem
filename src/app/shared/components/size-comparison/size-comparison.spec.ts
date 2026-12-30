@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { providePlanets } from '../../../../testing/planets';
 import { SizeComparison } from './size-comparison';
 
 const render = (planetName: string, diameterKm: number) => {
@@ -16,6 +17,12 @@ const render = (planetName: string, diameterKm: number) => {
 };
 
 describe('SizeComparison', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [providePlanets([{ name: 'earth', diameterKm: 12_756 }])],
+    });
+  });
+
   it('draws a larger planet at full size and Earth in proportion', () => {
     const { sizes, text } = render('jupiter', 142_984);
     expect(sizes).toEqual(['9', '96']);

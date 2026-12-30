@@ -25,9 +25,23 @@
   &__main {
     overflow: auto;
 
+    @media print {
+      overflow: visible;
+    }
+
     // Receives focus from code only, to move screen readers along
     &:focus {
       outline: 0;
+    }
+  }
+
+  @media print {
+    display: block;
+    height: auto;
+    overflow: visible;
+
+    &::before {
+      content: none;
     }
   }
 }

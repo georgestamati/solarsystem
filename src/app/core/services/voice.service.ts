@@ -1,8 +1,8 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { PLANET_NAMES } from '../utils/planet-names';
 import { urlPath } from '../utils/url';
-import { PlanetDataService } from './planet-data.service';
 import { SpeechService } from './speech.service';
 
 /** What a planet's page can be told to do. */
@@ -39,7 +39,6 @@ const COMMANDS: Array<[string, VoiceCommand]> = [
 @Service()
 export class VoiceService {
   private readonly router = inject(Router);
-  private readonly planets = inject(PlanetDataService).planets;
   private readonly speech = inject(SpeechService);
   private readonly recognition = this.createRecognition();
   private readonly commands = new Subject<VoiceCommand>();
@@ -120,7 +119,7 @@ export class VoiceService {
 
   private async handleTranscript(text: string): Promise<void> {
     const words = new Set(text.split(/\W+/));
-    const planet = this.planets().find(({ name }) => words.has(name))?.name;
+    const planet = PLANET_NAMES.find((name) => words.has(name));
     const command = COMMANDS.find(([keyword]) => words.has(keyword))?.[1];
 
     if (!command) {

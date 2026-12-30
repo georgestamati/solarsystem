@@ -1,4 +1,4 @@
-import { type Moon, type Planet } from '../services/planet-data.service';
+import { isStar, type Moon, type Planet, type Star } from '../services/planet-data.service';
 
 export interface ProfileEntry {
   label: string;
@@ -26,29 +26,30 @@ const km = (value: number): string => `${format(value)} km`;
 const degrees = (value: number): string => `${format(value)}°`;
 const celsius = (value: number): string => `${format(value)} °C`;
 
-const entry = (
-  label: string,
-  value: number | undefined,
-  toText: (value: number) => string,
-): ProfileEntry[] => (value === undefined ? [] : [{ label, value: toText(value) }]);
+const orbitPeriod = (days: number): string => formatDuration(days * HOURS_PER_DAY);
 
 /** What is known about a body, as rows for a table. */
-export const planetProfile = (planet: Planet): ProfileEntry[] => [
-  ...entry('Diameter', planet.diameterKm, km),
-  ...entry('Rotation period', planet.rotationHours, formatDuration),
-  ...entry('Core temperature', planet.coreTemperatureC, celsius),
-  ...entry('Surface temperature', planet.surfaceTemperatureC, celsius),
-  ...entry('Distance from the Sun', planet.distanceKm, km),
-  ...entry('Orbit period', planet.orbitDays, (days) => formatDuration(days * HOURS_PER_DAY)),
-  ...entry('Known moons', planet.moonCount, format),
-  ...entry('Axis inclination', planet.axialTiltDeg, degrees),
-  ...entry('Orbit inclination', planet.inclinationDeg, degrees),
+export const planetProfile = (body: Star | Planet): ProfileEntry[] => [
+  { label: 'Diameter', value: km(body.diameterKm) },
+  { label: 'Rotation period', value: formatDuration(body.rotationHours) },
+  ...(isStar(body)
+    ? [
+        { label: 'Core temperature', value: celsius(body.coreTemperatureC) },
+        { label: 'Surface temperature', value: celsius(body.surfaceTemperatureC) },
+      ]
+    : [
+        { label: 'Distance from the Sun', value: km(body.distanceKm) },
+        { label: 'Orbit period', value: orbitPeriod(body.orbitDays) },
+        { label: 'Known moons', value: format(body.moonCount) },
+        { label: 'Axis inclination', value: degrees(body.axialTiltDeg) },
+        { label: 'Orbit inclination', value: degrees(body.inclinationDeg) },
+      ]),
 ];
 
 export const moonProfile = (moon: Moon): ProfileEntry[] => [
-  ...entry('Diameter', moon.diameterKm, km),
-  ...entry('Rotation period', moon.rotationHours, formatDuration),
-  ...entry('Distance from planet', moon.distanceKm, km),
-  ...entry('Orbit period', moon.orbitDays, (days) => formatDuration(days * HOURS_PER_DAY)),
-  ...entry('Orbit inclination', moon.inclinationDeg, degrees),
+  { label: 'Diameter', value: km(moon.diameterKm) },
+  { label: 'Rotation period', value: formatDuration(moon.rotationHours) },
+  { label: 'Distance from planet', value: km(moon.distanceKm) },
+  { label: 'Orbit period', value: orbitPeriod(moon.orbitDays) },
+  { label: 'Orbit inclination', value: degrees(moon.inclinationDeg) },
 ];

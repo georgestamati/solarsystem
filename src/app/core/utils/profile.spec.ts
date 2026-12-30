@@ -1,3 +1,4 @@
+import { aBody } from '../../../testing/planets';
 import { formatDuration, moonProfile, planetProfile } from './profile';
 
 describe('profile', () => {
@@ -13,15 +14,41 @@ describe('profile', () => {
     expect(formatDuration(hours)).toBe(text);
   });
 
-  it('lists what is known about a planet, zero included', () => {
-    expect(
-      planetProfile({ name: 'venus', diameterKm: 12_104, moonCount: 0, axialTiltDeg: 177.4 }),
-    ).toEqual([
+  it('describes a planet, also where a figure is zero', () => {
+    const venus = aBody({
+      name: 'venus',
+      diameterKm: 12_104,
+      rotationHours: 5832.5,
+      distanceKm: 108_200_000,
+      orbitDays: 224.7,
+      moonCount: 0,
+      axialTiltDeg: 177.4,
+      inclinationDeg: 3.4,
+    });
+    expect(planetProfile(venus)).toEqual([
       { label: 'Diameter', value: '12,104 km' },
+      { label: 'Rotation period', value: '243.02 days' },
+      { label: 'Distance from the Sun', value: '108,200,000 km' },
+      { label: 'Orbit period', value: '224.7 days' },
       { label: 'Known moons', value: '0' },
       { label: 'Axis inclination', value: '177.4°' },
+      { label: 'Orbit inclination', value: '3.4°' },
     ]);
-    expect(planetProfile({ name: 'sun', surfaceTemperatureC: 5500 })).toEqual([
+  });
+
+  it('describes a star, which has temperatures and no orbit', () => {
+    const sun = aBody({
+      name: 'sun',
+      diameterKm: 1_391_400,
+      rotationHours: 609.12,
+      coreTemperatureC: 15_000_000,
+      surfaceTemperatureC: 5500,
+      companions: [],
+    });
+    expect(planetProfile(sun)).toEqual([
+      { label: 'Diameter', value: '1,391,400 km' },
+      { label: 'Rotation period', value: '25.38 days' },
+      { label: 'Core temperature', value: '15,000,000 °C' },
       { label: 'Surface temperature', value: '5,500 °C' },
     ]);
   });

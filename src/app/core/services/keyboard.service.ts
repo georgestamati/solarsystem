@@ -1,9 +1,9 @@
 import { inject, Service, signal, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
+import { PLANET_NAMES } from '../utils/planet-names';
 import { readPreference, writePreference } from '../utils/storage';
 import { urlPath } from '../utils/url';
-import { PlanetDataService } from './planet-data.service';
 
 const STORAGE_KEY = 'single-key-shortcuts';
 
@@ -12,7 +12,6 @@ export class KeyboardService {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly fullscreen = inject(FullscreenService);
-  private readonly planets = inject(PlanetDataService).planets;
 
   /** Whether the search dialog is open. */
   readonly searchOpen = signal(false);
@@ -90,10 +89,10 @@ export class KeyboardService {
 
   /** On a planet's page, goes to the previous or next planet, wrapping around. */
   private openNeighbour(offset: 1 | -1): void {
-    const names = this.planets().map(({ name }) => name);
-    const index = names.indexOf(urlPath(this.router.url));
+    const index = PLANET_NAMES.indexOf(urlPath(this.router.url));
     if (index !== -1) {
-      void this.router.navigateByUrl(`/${names.at((index + offset) % names.length)}`);
+      const name = PLANET_NAMES.at((index + offset) % PLANET_NAMES.length);
+      void this.router.navigateByUrl(`/${name}`);
     }
   }
 }

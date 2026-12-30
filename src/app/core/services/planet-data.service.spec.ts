@@ -2,13 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { aBody } from '../../../testing/planets';
 import { PlanetDataService, type SolarSystem } from './planet-data.service';
 
 const SYSTEM: SolarSystem = {
-  planets: [
-    { name: 'earth', diameterKm: 12756 },
-    { name: 'mars', diameterKm: 6792 },
-  ],
+  planets: [aBody({ name: 'earth', diameterKm: 12756 }), aBody({ name: 'mars', diameterKm: 6792 })],
 };
 
 describe('PlanetDataService', () => {

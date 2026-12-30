@@ -15,7 +15,11 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { KeyboardService } from '../../core/services/keyboard.service';
-import { PlanetDataService, type StagePosition } from '../../core/services/planet-data.service';
+import {
+  isStar,
+  PlanetDataService,
+  type StagePosition,
+} from '../../core/services/planet-data.service';
 import { SpeechService } from '../../core/services/speech.service';
 import { VoiceService } from '../../core/services/voice.service';
 import { titleCase } from '../../core/utils/planet-names';
@@ -97,25 +101,39 @@ export class PlanetDetail {
 
   /** What is drawn around the planet: its moons, or the planets in the case of the Sun. */
   protected readonly satellites = computed<Satellite[]>(() => {
-    const { name: planetName, moons = [], companions = [] } = this.planet() ?? { name: '' };
-    return [
-      ...moons.map((moon) => ({
-        name: moon.name,
-        pos: moon.pos,
-        texture: moonTexture(planetName, moon.name),
-        hdTexture: moonTexture(planetName, moon.name),
-        profile: moonProfile(moon),
-        hasPage: false,
-      })),
-      ...companions.map(({ name, pos }) => ({
-        name,
-        pos,
-        texture: planetTexture(name),
-        hdTexture: planetTexture(name, 'hd'),
-        profile: planetProfile(this.data.getPlanet(name) ?? { name }),
-        hasPage: true,
-      })),
-    ];
+    const planet = this.planet();
+    if (!planet) {
+      return [];
+    }
+    if (isStar(planet)) {
+      return planet.companions.flatMap(({ name, pos }) => {
+        const companion = this.data.getPlanet(name);
+        return companion
+          ? {
+              name,
+              pos,
+              texture: planetTexture(name),
+              hdTexture: planetTexture(name, 'hd'),
+              profile: planetProfile(companion),
+              hasPage: true,
+            }
+          : [];
+      });
+    }
+    return (planet.moons ?? []).map((moon) => ({
+      name: moon.name,
+      pos: moon.pos,
+      texture: moonTexture(planet.name, moon.name),
+      hdTexture: moonTexture(planet.name, moon.name),
+      profile: moonProfile(moon),
+      hasPage: false,
+    }));
+  });
+
+  /** For the rings, which lie in the plane of the equator. */
+  protected readonly ringTilt = computed(() => {
+    const planet = this.planet();
+    return planet && !isStar(planet) && planet.hasRings ? `${planet.axialTiltDeg}deg` : undefined;
   });
 
   /** The planet's own map, followed by those of its satellites. */

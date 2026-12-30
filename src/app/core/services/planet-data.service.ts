@@ -10,35 +10,48 @@ export interface StagePosition {
 
 interface Body {
   name: string;
-  diameterKm?: number;
-  rotationHours?: number;
-  /** From the body it orbits. */
-  distanceKm?: number;
-  orbitDays?: number;
-  inclinationDeg?: number;
+  diameterKm: number;
+  rotationHours: number;
 }
 
-export interface Moon extends Body {
+interface OrbitingBody extends Body {
+  /** From the body it orbits. */
+  distanceKm: number;
+  orbitDays: number;
+  inclinationDeg: number;
+}
+
+/** A body with a page of its own. */
+interface Texts {
+  introduction: string[];
+  description: string[];
+  facts: string[];
+}
+
+export interface Moon extends OrbitingBody {
   pos: StagePosition;
 }
 
-export interface Planet extends Body {
+export interface Planet extends OrbitingBody, Texts {
   /** All known moons, not only the ones listed in `moons`. */
-  moonCount?: number;
-  axialTiltDeg?: number;
-  coreTemperatureC?: number;
-  surfaceTemperatureC?: number;
+  moonCount: number;
+  axialTiltDeg: number;
   hasRings?: boolean;
   moons?: Moon[];
-  /** The planets drawn around the Sun. */
-  companions?: Array<{ name: string; pos: StagePosition }>;
-  introduction?: string[];
-  description?: string[];
-  facts?: string[];
 }
 
+export interface Star extends Body, Texts {
+  coreTemperatureC: number;
+  surfaceTemperatureC: number;
+  /** The planets that are drawn around it. */
+  companions: Array<{ name: string; pos: StagePosition }>;
+}
+
+export const isStar = (body: Star | Planet): body is Star => 'companions' in body;
+
 export interface SolarSystem {
-  planets: Planet[];
+  /** Outwards, starting with the Sun. */
+  planets: Array<Star | Planet>;
 }
 
 const DATA_URL = 'data/solar-system.json';
@@ -48,7 +61,7 @@ export class PlanetDataService {
   private readonly solarSystem = httpResource<SolarSystem>(() => DATA_URL);
 
   /** All bodies, or an empty list while loading or after a failed request. */
-  readonly planets = computed<Planet[]>(() =>
+  readonly planets = computed<Array<Star | Planet>>(() =>
     // value() throws while the resource is in an error state, so guard with hasValue().
     this.solarSystem.hasValue() ? this.solarSystem.value().planets : [],
   );
@@ -56,7 +69,7 @@ export class PlanetDataService {
   readonly isLoading = this.solarSystem.isLoading;
   readonly error = this.solarSystem.error;
 
-  getPlanet(name: string): Planet | undefined {
+  getPlanet(name: string): Star | Planet | undefined {
     return this.planets().find((p) => p.name === name);
   }
 

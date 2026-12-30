@@ -73,6 +73,10 @@
     flex-shrink: 0;
   }
 
+  @media print {
+    display: none;
+  }
+
   // A phone on its side has no height to spare for two rows.
   @media (max-width: $bp-lg) and ((min-height: $bp-short) or (max-width: $bp-sm)) {
     flex-direction: column-reverse;

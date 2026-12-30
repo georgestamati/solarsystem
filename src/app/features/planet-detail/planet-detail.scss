@@ -97,13 +97,13 @@ $sideways: '(max-height: #{$short - 0.02px}) and (min-width: #{$bp-sm + 0.02px})
   &--saturn .planet__rings {
     inset: -60%;
     background: $saturnRingsBackground;
-    transform: rotateZ(26.73deg) rotateX(75deg);
+    transform: rotateZ(var(--axis)) rotateX(75deg);
   }
 
   &--uranus .planet__rings {
     inset: -40%;
     background: $uranusRingsBackground;
-    transform: rotateZ(97.86deg) rotateX(75deg);
+    transform: rotateZ(var(--axis)) rotateX(75deg);
   }
 }
 
@@ -285,4 +285,29 @@ $sideways: '(max-height: #{$short - 0.02px}) and (min-width: #{$bp-sm + 0.02px})
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+// The text on its own, all of it
+@media print {
+  :host {
+    height: auto;
+    container-type: normal;
+  }
+
+  .page {
+    display: block;
+    height: auto;
+  }
+
+  .stage,
+  .tabs,
+  .info__actions,
+  .info__extras {
+    display: none;
+  }
+
+  .info__panel {
+    overflow: visible;
+    border: 0;
+  }
 }

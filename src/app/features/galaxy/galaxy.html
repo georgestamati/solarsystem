@@ -51,7 +51,7 @@
     <div class="orbit-lines"></div>
     <div class="galaxy" #galaxyRef>
       @for (planet of planets(); track planet.name) {
-        <div class="orbit orbit--{{ planet.name }}">
+        <div class="orbit orbit--{{ planet.name }}" [style.--axis]="axis(planet)" [style.--period]="period(planet)">
           <div class="planet-wrap">
             <a
               class="planet"
@@ -62,7 +62,7 @@
                 class="planet__surface"
                 [style.--texture]="planet.name | texture"
                 [style.viewTransitionName]="'planet-' + planet.name"></span>
-              @if (planet.hasRings) {
+              @if (hasRings(planet)) {
                 <span class="planet__rings"></span>
               }
               @if (planet.name === 'earth') {

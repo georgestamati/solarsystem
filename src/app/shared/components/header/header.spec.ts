@@ -5,7 +5,7 @@ import { AudioService } from '../../../core/services/audio.service';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { MotionService } from '../../../core/services/motion.service';
-import { providePlanets } from '../../../../testing/planets';
+import { PLANET_NAMES } from '../../../core/utils/planet-names';
 import { ThemeService } from '../../../core/services/theme.service';
 import { VoiceService } from '../../../core/services/voice.service';
 import { Header } from './header';
@@ -32,7 +32,6 @@ describe('Header', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '**', children: [] }]),
-        providePlanets([{ name: 'earth' }, { name: 'mars' }]),
         { provide: KeyboardService, useValue: keyboard },
         { provide: ThemeService, useValue: theme },
         { provide: MotionService, useValue: motion },
@@ -49,9 +48,9 @@ describe('Header', () => {
   const button = (label: string) =>
     host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
 
-  it('links to every page', () => {
+  it('links to every page, without waiting for the data', () => {
     const links = [...host.querySelectorAll('nav a')].map((link) => link.getAttribute('href'));
-    expect(links).toEqual(['/galaxy', '/earth', '/mars', '/compare']);
+    expect(links).toEqual(['/galaxy', ...PLANET_NAMES.map((name) => `/${name}`), '/compare']);
   });
 
   it('marks the current page', async () => {

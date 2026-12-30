@@ -6,27 +6,38 @@ const isPlanet: CanMatchFn = (_route, [segment]) => PLANET_NAMES.includes(segmen
 const planetTitle: ResolveFn<string> = (route) =>
   `${titleCase(route.paramMap.get('planetName') ?? '')} – Solar System`;
 
+const planetDescription: ResolveFn<string> = (route) =>
+  `${titleCase(route.paramMap.get('planetName') ?? '')} in 3D: figures, facts and images.`;
+
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: 'Solar System',
+    data: {
+      description: 'Explore the planets and moons of our solar system in an interactive 3D model.',
+    },
     loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
   },
   {
     path: 'galaxy',
     title: 'Galaxy – Solar System',
+    data: { description: 'Watch the planets orbit the Sun in 3D, at their real relative speeds.' },
     loadComponent: () => import('./features/galaxy/galaxy').then((m) => m.Galaxy),
   },
   {
     path: 'compare',
     title: 'Compare planets – Solar System',
+    data: {
+      description: 'Compare the size, orbit and rotation of up to three planets side by side.',
+    },
     loadComponent: () =>
       import('./features/planet-compare/planet-compare').then((m) => m.PlanetCompare),
   },
   {
     path: ':planetName',
     title: planetTitle,
+    resolve: { description: planetDescription },
     canMatch: [isPlanet],
     loadComponent: () =>
       import('./features/planet-detail/planet-detail').then((m) => m.PlanetDetail),
@@ -34,6 +45,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Page not found – Solar System',
+    data: { description: 'This page does not exist.' },
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
   },
 ];

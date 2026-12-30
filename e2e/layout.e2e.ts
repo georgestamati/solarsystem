@@ -64,3 +64,15 @@ test('shows a saved theme before the app has started', async ({ page }) => {
     '#e9eff7',
   );
 });
+
+test('prints the figures and nothing that does not belong on paper', async ({ page }) => {
+  await page.goto('/mars');
+  await expect(page.getByRole('tabpanel')).toContainText('6,792 km');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
+  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tab').first()).toBeHidden();
+  await expect(page.locator('header')).toBeHidden();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.getByRole('tabpanel')).toHaveCSS('color', /rgb\((\d|[1-4]\d), /);
+});
