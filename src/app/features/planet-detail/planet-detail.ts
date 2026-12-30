@@ -14,7 +14,6 @@ import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
 import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 import { filter } from 'rxjs';
 import { KeyboardService } from '../../core/services/keyboard.service';
@@ -62,7 +61,6 @@ interface Satellite {
     FactsCarousel,
     ImageGallery,
     MatButton,
-    MatIcon,
     MatTabLink,
     MatTabNav,
     MatTabNavPanel,

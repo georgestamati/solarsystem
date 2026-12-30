@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { MatIcon } from '@angular/material/icon';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { isStar, PlanetDataService } from '../../../core/services/planet-data.service';
 import { Dialog } from '../dialog/dialog';
@@ -25,7 +24,7 @@ interface SearchResult {
 
 @Component({
   selector: 'app-search-dialog',
-  imports: [Dialog, MatIcon, TitleCasePipe],
+  imports: [Dialog, TitleCasePipe],
   templateUrl: './search-dialog.html',
   styleUrl: './search-dialog.scss',
 })

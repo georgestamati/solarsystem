@@ -19,21 +19,21 @@ import { VoiceService } from '../../../core/services/voice.service';
       <div class="status status--error panel" role="alert">
         <p>This page could not be loaded.</p>
         <div class="status__actions">
-          <button type="button" matButton="filled" (click)="open(url)">Try again</button>
+          <button type="button" matButton="outlined" (click)="open(url)">Try again</button>
           <button type="button" matButton (click)="close()">Close</button>
         </div>
       </div>
     } @else if (data.error()) {
       <div class="status status--error panel" role="alert">
         <p>The planet data could not be loaded.</p>
-        <button type="button" matButton="filled" (click)="reloadData()">Try again</button>
+        <button type="button" matButton="outlined" (click)="reloadData()">Try again</button>
       </div>
     }
     @if (update(); as message) {
       <div class="status status--update panel" role="alert">
         <p>{{ message }}</p>
         <div class="status__actions">
-          <button type="button" matButton="filled" (click)="reload()">Reload</button>
+          <button type="button" matButton="outlined" (click)="reload()">Reload</button>
           <button type="button" matButton (click)="update.set(undefined); focusPage()">
             Later
           </button>

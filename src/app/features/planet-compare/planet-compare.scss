@@ -3,6 +3,12 @@
     margin-bottom: var(--space-4);
   }
 
+  // Columns of the same width
+  &__selector ::ng-deep .mdc-evolution-chip-set__chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
+  }
+
   &__thumb {
     background-size: cover;
   }

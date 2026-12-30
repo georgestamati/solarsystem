@@ -21,8 +21,7 @@
   }
 
   &__cta {
-    --mat-button-filled-container-height: 3.5rem;
-    --mat-button-filled-horizontal-padding: var(--space-8);
-    --mat-button-filled-label-text-size: var(--text-md);
+    --mat-button-outlined-horizontal-padding: var(--space-8);
+    --mat-button-outlined-label-text-size: var(--text-md);
   }
 }

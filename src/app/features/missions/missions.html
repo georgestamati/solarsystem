@@ -2,7 +2,7 @@
   <h1 class="page-title">Space missions</h1>
   <p class="page-intro">A selection of the spacecraft that went to the Sun, the planets and their moons.</p>
 
-  <mat-chip-listbox class="missions__filter" aria-label="Destination">
+  <mat-chip-listbox class="missions__filter" hideSingleSelectionIndicator aria-label="Destination">
     @for (body of [undefined, ...bodies]; track body) {
       <mat-chip-option [selected]="selected() === body" (selectionChange)="onChipChange($event, body)">
         {{ body ? (nameOf(body) | titlecase) : 'All' }}

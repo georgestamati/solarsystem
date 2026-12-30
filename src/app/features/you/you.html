@@ -3,35 +3,41 @@
   <p class="page-intro">Your weight and your age on the other planets. What you enter stays on this page.</p>
 
   <form class="you__form" (submit)="$event.preventDefault()">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="you__field">
-      <mat-label>Weight on Earth (kg)</mat-label>
-      <input
-        #weightField
-        matInput
-        type="number"
-        inputmode="decimal"
-        [min]="minWeight"
-        step="any"
-        [max]="maxWeight"
-        [attr.value]="example.weight"
-        [appInvalid]="!weight()"
-        (input)="readFields()" />
-      <mat-error>Enter a weight from {{ minWeight }} to {{ maxWeight }} kg.</mat-error>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="you__field">
-      <mat-label>Date of birth</mat-label>
-      <input
-        #birthDateField
-        matInput
-        type="date"
-        autocomplete="bday"
-        [min]="minBirthDate"
-        [max]="maxBirthDate()"
-        [attr.value]="example.birthDate"
-        [appInvalid]="!birthDate()"
-        (input)="readFields()" />
-      <mat-error>Enter a day from 1900 until today.</mat-error>
-    </mat-form-field>
+    <div class="you__field">
+      <label for="weight">Weight on Earth (kg)</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          id="weight"
+          #weightField
+          matInput
+          type="number"
+          inputmode="decimal"
+          [min]="minWeight"
+          step="any"
+          [max]="maxWeight"
+          [attr.value]="example.weight"
+          [appInvalid]="!weight()"
+          (input)="readFields()" />
+        <mat-error>Enter a weight from {{ minWeight }} to {{ maxWeight }} kg.</mat-error>
+      </mat-form-field>
+    </div>
+    <div class="you__field">
+      <label for="birth-date">Date of birth</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          id="birth-date"
+          #birthDateField
+          matInput
+          type="date"
+          autocomplete="bday"
+          [min]="minBirthDate"
+          [max]="maxBirthDate()"
+          [attr.value]="example.birthDate"
+          [appInvalid]="!birthDate()"
+          (input)="readFields()" />
+        <mat-error>Enter a day from 1900 until today.</mat-error>
+      </mat-form-field>
+    </div>
   </form>
 
   <ul class="you__planets">
