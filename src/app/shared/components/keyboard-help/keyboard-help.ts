@@ -1,9 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { MatIcon } from '@angular/material/icon';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { VoiceService } from '../../../core/services/voice.service';
 import { Dialog } from '../dialog/dialog';
-import { Icon } from '../icon/icon';
 
 interface Shortcut {
   keys: string[];
@@ -18,7 +20,7 @@ const SHORTCUTS: Shortcut[] = [
 
 @Component({
   selector: 'app-keyboard-help',
-  imports: [Dialog, Icon],
+  imports: [Dialog, MatCheckbox, MatIcon, MatIconButton],
   templateUrl: './keyboard-help.html',
   styleUrl: './keyboard-help.scss',
 })

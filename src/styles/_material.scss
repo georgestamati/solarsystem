@@ -1,0 +1,101 @@
+// Angular Material in the colours, type and sizes of this app.
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: (
+        plain-family: var(--font-body),
+        // The only weight there is
+        medium-weight: 400,
+        bold-weight: 400,
+      ),
+      density: 0,
+    ),
+    (
+      primary: var(--color-accent),
+      on-primary: var(--color-on-accent),
+      surface: var(--color-bg),
+      on-surface: var(--color-text),
+      on-surface-variant: var(--color-text-muted),
+      secondary-container: var(--color-selected),
+      on-secondary-container: var(--color-on-selected),
+      outline: var(--color-outline),
+      outline-variant: var(--color-border),
+      error: var(--color-error),
+      corner-medium: var(--radius-md),
+    )
+  );
+
+  // Heights grow along with the text on very large screens.
+  @include mat.button-overrides(
+    (
+      filled-container-height: var(--control-size),
+      outlined-container-height: var(--control-size),
+      text-container-height: var(--control-size),
+      tonal-container-height: var(--control-size),
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      icon-size: 1.5rem,
+      state-layer-size: var(--control-size),
+      icon-color: var(--color-text),
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      height: var(--control-size),
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-height: var(--control-size),
+      container-shape-radius: var(--radius-md),
+      with-avatar-avatar-size: 1.5rem,
+      with-avatar-avatar-shape-radius: 50%,
+      label-text-color: var(--color-text),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-color: var(--color-surface),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-lg),
+    )
+  );
+}
+
+.mat-icon {
+  flex-shrink: 0;
+
+  // In buttons with a text they are smaller.
+  &:not(.mat-mdc-button-base:not(.mat-mdc-icon-button) > .mat-icon) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  // Or the line of text around it would push it up
+  > svg {
+    display: block;
+  }
+}
+
+// Material hides it, because it has a calendar of its own.
+.mdc-text-field__input.mat-mdc-input-element::-webkit-calendar-picker-indicator {
+  display: block;
+  cursor: pointer;
+}
+
+.mat-mdc-dialog-surface {
+  border: 1px solid var(--color-border);
+}
+
+.cdk-overlay-backdrop.dialog-backdrop {
+  background: var(--color-backdrop);
+  backdrop-filter: blur(4px);
+}

@@ -120,7 +120,7 @@ describe('KeyboardService', () => {
   });
 
   it('leaves the keyboard to an open dialog', () => {
-    target.appendChild(document.createElement('dialog')).open = true;
+    target.appendChild(document.createElement('mat-dialog-container'));
     expect(service.isDialogOpen()).toBe(true);
     press('Escape');
     press('ArrowRight');

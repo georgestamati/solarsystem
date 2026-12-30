@@ -21,7 +21,8 @@
   }
 
   &__cta {
-    padding-inline: var(--space-8);
-    font-size: var(--text-md);
+    --mat-button-filled-container-height: 3.5rem;
+    --mat-button-filled-horizontal-padding: var(--space-8);
+    --mat-button-filled-label-text-size: var(--text-md);
   }
 }

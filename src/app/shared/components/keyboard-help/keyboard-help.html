@@ -2,8 +2,8 @@
   <div class="help">
     <div class="help__header">
       <h2 class="help__title">Keyboard shortcuts</h2>
-      <button class="btn btn--icon" type="button" aria-label="Close" (click)="isOpen.set(false)">
-        <app-icon name="close" />
+      <button matIconButton type="button" aria-label="Close" (click)="isOpen.set(false)">
+        <mat-icon svgIcon="close" />
       </button>
     </div>
     <table class="data-table">
@@ -25,9 +25,8 @@
         With voice commands on, say a planet, “profile”, “introduction”, “description”, “gallery” or “back”.
       </p>
     }
-    <label class="help__setting">
-      <input type="checkbox" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()" />
+    <mat-checkbox class="help__setting" [checked]="keyboard.singleKeysEnabled()" (change)="keyboard.toggleSingleKeys()">
       Single-character shortcuts ({{ singleKeys }})
-    </label>
+    </mat-checkbox>
   </div>
 </app-dialog>

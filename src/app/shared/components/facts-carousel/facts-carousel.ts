@@ -1,12 +1,14 @@
 import { Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
 import { MotionService } from '../../../core/services/motion.service';
-import { Icon } from '../icon/icon';
 
 const INTERVAL_MS = 5000;
 
 @Component({
   selector: 'app-facts-carousel',
-  imports: [Icon],
+  imports: [MatCard, MatIcon, MatIconButton],
   templateUrl: './facts-carousel.html',
   styleUrl: './facts-carousel.scss',
 })

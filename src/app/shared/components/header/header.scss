@@ -73,6 +73,17 @@
     flex-shrink: 0;
   }
 
+  &__voice--on {
+    --mat-icon-button-icon-color: var(--color-on-accent);
+    background: var(--color-accent);
+
+    @media (forced-colors: active) {
+      --mat-icon-button-icon-color: HighlightText;
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+
   // The template leaves it out as well, but only once the app has started.
   &__motion {
     @media (prefers-reduced-motion: reduce) {

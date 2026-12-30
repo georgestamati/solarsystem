@@ -1,13 +1,19 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Location, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatCard } from '@angular/material/card';
+import {
+  MatChipListbox,
+  MatChipOption,
+  type MatChipSelectionChange,
+} from '@angular/material/chips';
 import { PLANET_NAMES } from '../../core/utils/planet-names';
 import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { MISSIONS } from './mission-list';
 
 @Component({
   selector: 'app-missions',
-  imports: [RouterLink, TitleCasePipe],
+  imports: [MatCard, MatChipListbox, MatChipOption, RouterLink, TitleCasePipe],
   templateUrl: './missions.html',
   styleUrl: './missions.scss',
 })
@@ -29,7 +35,20 @@ export class Missions {
     );
   });
 
-  protected select(body: string | undefined): void {
+  protected onChipChange(
+    { isUserInput, selected, source }: MatChipSelectionChange,
+    body: string | undefined,
+  ): void {
+    if (isUserInput) {
+      if (selected) {
+        this.select(body);
+      } else {
+        source.select(); // One of them always is
+      }
+    }
+  }
+
+  private select(body: string | undefined): void {
     this.selected.set(body);
     // Not by the router, for which this would be a new page: it would scroll up and move the focus.
     this.location.replaceState('/missions', body ? `body=${body}` : '', this.location.getState());

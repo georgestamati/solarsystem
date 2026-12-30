@@ -51,7 +51,7 @@ describe('Galaxy', () => {
 
   const buttonLabelled = (label: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('.controls button')].find((button) =>
-      button.textContent.includes(label),
+      (button.ariaLabel ?? button.textContent).includes(label),
     )!;
 
   const dateField = () => host.querySelector<HTMLInputElement>('input[type=date]')!;
@@ -147,7 +147,7 @@ describe('Galaxy', () => {
     vi.advanceTimersByTime(ms);
     fixture.detectChanges();
   };
-  const isPressed = (label: string) => buttonLabelled(label).getAttribute('aria-pressed');
+  const isPressed = (label: string) => buttonLabelled(label).getAttribute('aria-checked');
   const path = () => TestBed.inject(Location).path();
   const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
 
@@ -276,7 +276,7 @@ describe('Galaxy', () => {
     dateField().dispatchEvent(new Event('blur'));
     fixture.detectChanges();
     expect(dateField().getAttribute('aria-invalid')).toBe('true');
-    expect(host.querySelector('#date-error')!.textContent).toContain('from 1600 to 3000');
+    expect(host.querySelector('mat-error')!.textContent).toContain('from 1600 to 3000');
     wait(100);
     expect(dateField().value).toBe('1066-10-14');
 
@@ -286,12 +286,13 @@ describe('Galaxy', () => {
   });
 
   it('stands still while motion is reduced, but still shows any day', () => {
+    expect(host.querySelector('mat-button-toggle-group')).not.toBeNull();
     stubs.isReduced.set(true);
     fixture.detectChanges();
     const day = dateField().value;
     wait(1000);
     expect(dateField().value).toBe(day);
-    expect(host.querySelectorAll('.controls button')).toHaveLength(1);
+    expect(host.querySelector('mat-button-toggle-group')).toBeNull();
     pick('2022-12-08');
     const [earth = 0, mars = 9] = angles();
     expect(Math.abs(earth - mars)).toBeLessThan(0.5);

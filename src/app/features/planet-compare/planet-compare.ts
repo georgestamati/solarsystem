@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Location, TitleCasePipe } from '@angular/common';
+import { MatChipAvatar, MatChipListbox, MatChipOption } from '@angular/material/chips';
 import { type Planet, type Star, PlanetDataService } from '../../core/services/planet-data.service';
 import { planetProfile } from '../../core/utils/profile';
 import { TINY_PX, toScale } from '../../core/utils/scale';
@@ -10,7 +11,7 @@ const EXAMPLE = 'earth,mars';
 
 @Component({
   selector: 'app-planet-compare',
-  imports: [TexturePipe, TitleCasePipe],
+  imports: [MatChipAvatar, MatChipListbox, MatChipOption, TexturePipe, TitleCasePipe],
   templateUrl: './planet-compare.html',
   styleUrl: './planet-compare.scss',
 })

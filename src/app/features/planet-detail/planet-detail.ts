@@ -3,7 +3,7 @@ import {
   Component,
   computed,
   effect,
-  type ElementRef,
+  ElementRef,
   inject,
   input,
   linkedSignal,
@@ -13,6 +13,9 @@ import {
 import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 import { filter } from 'rxjs';
 import { KeyboardService } from '../../core/services/keyboard.service';
 import {
@@ -55,7 +58,19 @@ interface Satellite {
 
 @Component({
   selector: 'app-planet-detail',
-  imports: [FactsCarousel, ImageGallery, RouterLink, SizeComparison, TexturePipe, TitleCasePipe],
+  imports: [
+    FactsCarousel,
+    ImageGallery,
+    MatButton,
+    MatIcon,
+    MatTabLink,
+    MatTabNav,
+    MatTabNavPanel,
+    RouterLink,
+    SizeComparison,
+    TexturePipe,
+    TitleCasePipe,
+  ],
   templateUrl: './planet-detail.html',
   styleUrl: './planet-detail.scss',
   host: { '(document:keydown.escape)': 'closeCard($event)' },
@@ -169,7 +184,9 @@ export class PlanetDetail {
   /** The moon whose card is open. */
   protected readonly openMoon = computed(() => this.moonsInUse().at(-1));
 
-  private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
+  private readonly infoPanel = viewChild<unknown, ElementRef<HTMLElement>>('tabPanel', {
+    read: ElementRef,
+  });
 
   private readonly moonDiscs = viewChildren<ElementRef<HTMLElement>>('moonDisc');
 
@@ -228,28 +245,10 @@ export class PlanetDetail {
   /** Escape closes the card of a moon, wherever the focus is, instead of leaving the page. */
   protected closeCard(event: Event): void {
     // An open dialog closes on Escape too, and is above the card.
-    if (this.openMoon() && !this.keyboard.isDialogOpen()) {
+    if (this.openMoon() && !event.defaultPrevented && !this.keyboard.isDialogOpen()) {
       event.preventDefault();
       this.moonsInUse.set([]);
     }
-  }
-
-  protected onTabKeydown(event: KeyboardEvent, index: number): void {
-    // Alt+Left, for example, is the browser's way back.
-    if (event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-    const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];
-    const tab = target === undefined ? undefined : this.tabs.at(target % this.tabs.length);
-    if (!tab) {
-      return;
-    }
-    // Keeps the arrow keys from also switching to another planet.
-    event.preventDefault();
-    this.activeTab.set(tab.id);
-    (event.currentTarget as HTMLElement).parentElement
-      ?.querySelector<HTMLElement>(`#tab-${tab.id}`)
-      ?.focus();
   }
 
   protected toggleReading(content: string[]): void {

@@ -70,31 +70,15 @@
     <section class="info" aria-labelledby="planet-name">
       <h1 id="planet-name" class="info__name">{{ p.name | titlecase }}</h1>
 
-      <div class="tabs" role="tablist" aria-label="Information">
+      <nav mat-tab-nav-bar class="tabs" aria-label="Information" [tabPanel]="tabPanel" mat-stretch-tabs="false">
         @for (tab of tabs; track tab.id) {
-          <button
-            class="btn"
-            type="button"
-            role="tab"
-            aria-controls="info-panel"
-            [id]="'tab-' + tab.id"
-            [class.btn--active]="activeTab() === tab.id"
-            [attr.aria-selected]="activeTab() === tab.id"
-            [tabindex]="activeTab() === tab.id ? 0 : -1"
-            (click)="activeTab.set(tab.id)"
-            (keydown)="onTabKeydown($event, $index)">
+          <button mat-tab-link type="button" [active]="activeTab() === tab.id" (click)="activeTab.set(tab.id)">
             {{ tab.label }}
           </button>
         }
-      </div>
+      </nav>
 
-      <div
-        #infoPanel
-        id="info-panel"
-        class="info__panel panel"
-        role="tabpanel"
-        tabindex="0"
-        [attr.aria-labelledby]="'tab-' + activeTab()">
+      <mat-tab-nav-panel #tabPanel class="info__panel panel" tabindex="0">
         @if (activeText(); as text) {
           @for (line of text; track $index) {
             <p>{{ line }}</p>
@@ -111,16 +95,21 @@
             </tbody>
           </table>
         }
-      </div>
+      </mat-tab-nav-panel>
 
       <div class="info__actions">
         @if (speech.isSupported && activeText(); as text) {
-          <button class="btn" type="button" (click)="toggleReading(text)">
+          <button matButton="tonal" type="button" (click)="toggleReading(text)">
+            <mat-icon [svgIcon]="speech.isSpeaking() ? 'stop' : 'volume_up'" />
             {{ speech.isSpeaking() ? 'Stop reading' : 'Read aloud' }}
           </button>
         }
-        <button class="btn" type="button" (click)="galleryOpen.set(true)">View images</button>
-        <a class="btn" routerLink="/missions" [queryParams]="{ body: p.name }">Space missions</a>
+        <button matButton="tonal" type="button" (click)="galleryOpen.set(true)">
+          <mat-icon svgIcon="photo_library" />View images
+        </button>
+        <a matButton="tonal" routerLink="/missions" [queryParams]="{ body: p.name }">
+          <mat-icon svgIcon="rocket_launch" />Space missions</a
+        >
       </div>
 
       <div class="info__extras">

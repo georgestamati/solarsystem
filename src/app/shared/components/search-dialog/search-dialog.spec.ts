@@ -14,7 +14,6 @@ const PLANETS: BodyFixture[] = [
 
 describe('SearchDialog', () => {
   let fixture: ComponentFixture<SearchDialog>;
-  let host: HTMLElement;
   const searchOpen = signal(false);
   const navigate = vi.fn().mockResolvedValue(true);
 
@@ -30,10 +29,10 @@ describe('SearchDialog', () => {
     });
     fixture = TestBed.createComponent(SearchDialog);
     fixture.detectChanges();
-    host = fixture.nativeElement as HTMLElement;
   });
 
-  const input = () => host.querySelector('input')!;
+  const dialog = () => document.querySelector<HTMLElement>('mat-dialog-container')!;
+  const input = () => dialog().querySelector('input')!;
   const type = (text: string) => {
     input().value = text;
     input().dispatchEvent(new Event('input'));
@@ -44,10 +43,10 @@ describe('SearchDialog', () => {
     fixture.detectChanges();
   };
   const results = () =>
-    [...host.querySelectorAll('[role="option"]')].map((option) =>
+    [...dialog().querySelectorAll('[role="option"]')].map((option) =>
       option.textContent.trim().replace(/\s+/g, ' '),
     );
-  const active = () => host.querySelector('[aria-selected="true"]');
+  const active = () => dialog().querySelector('[aria-selected="true"]');
 
   it('lists the planets before anything is typed', () => {
     expect(results()).toEqual(['Sun', 'Mars', 'Jupiter']);
@@ -71,7 +70,7 @@ describe('SearchDialog', () => {
   it('says so when nothing matches', () => {
     type('pluto');
     expect(results()).toEqual([]);
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('No results');
+    expect(dialog().querySelector('[role="status"]')?.textContent).toContain('No results');
     expect(input().getAttribute('aria-expanded')).toBe('false');
 
     press('ArrowDown');
@@ -101,7 +100,7 @@ describe('SearchDialog', () => {
       isLoading: WritableSignal<boolean>;
       error: WritableSignal<Error | undefined>;
     };
-    const status = () => host.querySelector('[role="status"]')?.textContent;
+    const status = () => dialog().querySelector('[role="status"]')?.textContent;
     data.planets.set([]);
     data.isLoading.set(true);
     fixture.detectChanges();
@@ -115,7 +114,7 @@ describe('SearchDialog', () => {
   it('goes back to the first result when the results change', () => {
     press('ArrowDown');
     type('i');
-    expect(active()).toBe(host.querySelector('[role="option"]'));
+    expect(active()).toBe(dialog().querySelector('[role="option"]'));
   });
 
   it('opens the active result on Enter and closes', () => {
@@ -129,7 +128,7 @@ describe('SearchDialog', () => {
   });
 
   it('opens a result on click, after highlighting it on hover', () => {
-    const option = host.querySelectorAll<HTMLElement>('[role="option"]')[1]!;
+    const option = dialog().querySelectorAll<HTMLElement>('[role="option"]')[1]!;
     // The list scrolls under a pointer that rests.
     option.dispatchEvent(new MouseEvent('mousemove'));
     fixture.detectChanges();
@@ -144,10 +143,11 @@ describe('SearchDialog', () => {
     expect(navigate).toHaveBeenCalledWith(['/mars'], expect.objectContaining({ queryParams: {} }));
   });
 
-  it('starts empty each time it opens', () => {
+  it('starts empty each time it opens', async () => {
     type('io');
     searchOpen.set(false);
     fixture.detectChanges();
+    await vi.waitFor(() => expect(dialog()).toBeNull());
     searchOpen.set(true);
     fixture.detectChanges();
     expect(input().value).toBe('');

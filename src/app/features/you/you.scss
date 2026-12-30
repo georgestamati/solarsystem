@@ -7,20 +7,7 @@
   }
 
   &__field {
-    display: grid;
-    align-content: start;
-    gap: var(--space-1);
-    width: 14rem;
-    font-size: var(--text-sm);
-
-    .field {
-      width: 100%;
-
-      &[aria-invalid='true'] {
-        border-color: currentColor;
-        border-style: dashed;
-      }
-    }
+    width: 16rem;
   }
 
   &__planets {

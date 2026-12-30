@@ -19,7 +19,7 @@ const states: Record<string, (page: Page) => Promise<unknown>> = {
   },
   comparison: async (page) => {
     await page.goto('/compare');
-    await page.getByRole('button', { name: 'Sun', exact: true }).click();
+    await page.getByRole('option', { name: 'Sun' }).click();
     await expect(page.getByRole('table')).toContainText('1,391,400 km');
   },
   discover: (page) => page.goto('/discover'),
@@ -56,7 +56,7 @@ for (const colorScheme of ['dark', 'light'] as const) {
       // Without animations, which would be measured halfway.
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await open(page);
-      await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+      await expect(page.locator('h1')).toBeAttached(); // Hidden from screen readers below a dialog
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
     });

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatCard } from '@angular/material/card';
 import { nextAlignments } from '../../core/utils/alignments';
 import { titleCase } from '../../core/utils/planet-names';
 import { TexturePipe } from '../../shared/pipes/texture-pipe';
@@ -26,7 +27,7 @@ const describe = (planet: string, isInner: boolean): string => {
 /** When the planets line up with the Earth, from today on. */
 @Component({
   selector: 'app-events',
-  imports: [DatePipe, RouterLink, TexturePipe, TitleCasePipe],
+  imports: [DatePipe, MatCard, RouterLink, TexturePipe, TitleCasePipe],
   templateUrl: './events.html',
   styleUrl: './events.scss',
 })

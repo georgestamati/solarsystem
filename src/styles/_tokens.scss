@@ -13,6 +13,10 @@
   --color-hover: rgba(255, 255, 255, 0.1);
   --color-border: rgba(255, 255, 255, 0.28);
   --color-backdrop: rgba(0, 0, 0, 0.7);
+  --color-outline: #8a94a3;
+  --color-selected: #00505a;
+  --color-on-selected: #d8fbff;
+  --color-error: #ffb4ab;
 
   // Scene
   --color-orbit: rgba(255, 255, 255, 0.35);
@@ -41,7 +45,8 @@
 
   // Shape
   --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
   --control-size: 2.5rem;
 
   // Motion
@@ -58,7 +63,7 @@
     --duration-enter: 0s;
   }
 
-  // Layers. Dialogs use the browser's top layer and need no z-index.
+  // Layers. Dialogs and tooltips use the browser's top layer and need no z-index.
   --z-raised: 1;
   --z-header: 10;
   --z-banner: 20;
@@ -76,6 +81,10 @@
   --color-hover: rgba(20, 32, 46, 0.08);
   --color-border: rgba(20, 32, 46, 0.3);
   --color-backdrop: rgba(20, 32, 46, 0.5);
+  --color-outline: #5b6b7e;
+  --color-selected: #c5dbf5;
+  --color-on-selected: #0b2c4d;
+  --color-error: #ba1a1a;
 
   --color-orbit: rgba(20, 32, 46, 0.35);
   --color-belt: rgba(90, 75, 50, 0.18);

@@ -52,9 +52,13 @@ for (const viewport of [{ width: 320, height: 256 }, { width: 390, height: 844 }
     await page.goto('/galaxy');
     const sky = await page.locator('.sky').boundingBox();
     expect(sky?.height).toBeGreaterThan(150);
-    for (const name of ['Today', 'Stop', 'Year']) {
-      await page.getByRole('button', { name }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    for (const control of [
+      page.getByRole('button', { name: 'Today' }),
+      page.getByRole('radio', { name: 'Stop' }),
+      page.getByRole('radio', { name: 'Year' }),
+    ]) {
+      await control.scrollIntoViewIfNeeded();
+      await expect(control).toBeInViewport({ ratio: 1 });
     }
 
     await page.goto('/mars');
@@ -117,7 +121,7 @@ test('prints the galaxy without its controls', async ({ page }) => {
   const mars = page.getByRole('link', { name: 'Open Mars details' });
   await expect(mars).toBeAttached();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('group', { name: 'Time per second' })).toBeHidden();
+  await expect(page.getByRole('radiogroup', { name: 'Time per second' })).toBeHidden();
   const sky = await page.locator('.sky').boundingBox();
   expect(sky?.height).toBeGreaterThan(300);
   await expect(mars).toBeInViewport();

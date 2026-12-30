@@ -3,64 +3,60 @@
   <p class="page-intro">Your weight and your age on the other planets. What you enter stays on this page.</p>
 
   <form class="you__form" (submit)="$event.preventDefault()">
-    <label class="you__field">
-      Weight on Earth (kg)
+    <mat-form-field appearance="outline" class="you__field">
+      <mat-label>Weight on Earth (kg)</mat-label>
       <input
         #weightField
-        class="field"
+        matInput
         type="number"
         inputmode="decimal"
         [min]="minWeight"
         step="any"
         [max]="maxWeight"
         [attr.value]="example.weight"
-        [attr.aria-invalid]="!weight()"
-        [attr.aria-describedby]="weight() ? null : 'weight-error'"
+        [appInvalid]="!weight()"
         (input)="readFields()" />
-      @if (!weight()) {
-        <span id="weight-error" class="you__error">Enter a weight from {{ minWeight }} to {{ maxWeight }} kg.</span>
-      }
-    </label>
-    <label class="you__field">
-      Date of birth
+      <mat-error>Enter a weight from {{ minWeight }} to {{ maxWeight }} kg.</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="you__field">
+      <mat-label>Date of birth</mat-label>
       <input
         #birthDateField
-        class="field"
+        matInput
         type="date"
         autocomplete="bday"
         [min]="minBirthDate"
         [max]="maxBirthDate()"
         [attr.value]="example.birthDate"
-        [attr.aria-invalid]="!birthDate()"
-        [attr.aria-describedby]="birthDate() ? null : 'birth-date-error'"
+        [appInvalid]="!birthDate()"
         (input)="readFields()" />
-      @if (!birthDate()) {
-        <span id="birth-date-error" class="you__error">Enter a day from 1900 until today.</span>
-      }
-    </label>
+      <mat-error>Enter a day from 1900 until today.</mat-error>
+    </mat-form-field>
   </form>
 
   <ul class="you__planets">
     @for (planet of results(); track planet.name) {
-      <li class="you__planet panel">
-        <span class="you__disc" [style.backgroundImage]="planet.name | texture"></span>
-        <h2 class="you__name">
-          <a [routerLink]="['/', planet.name]">{{ planet.name | titlecase }}</a>
-        </h2>
-        <dl class="you__figures">
-          <div>
-            <dt>Weight</dt>
-            <dd>{{ planet.weight ? (planet.weight | number: '1.0-1') + ' kg' : '—' }}</dd>
-          </div>
-          <div>
-            <dt>Age</dt>
-            <dd>{{ planet.age === undefined ? '—' : (planet.age | number: '1.1-1') + ' years' }}</dd>
-          </div>
-          <div>
-            <dt>Next birthday</dt>
-            <dd>{{ planet.nextBirthday ? (planet.nextBirthday | date: 'd MMM y' : 'UTC') : '—' }}</dd>
-          </div>
-        </dl>
+      <li>
+        <mat-card appearance="outlined" class="you__planet">
+          <span class="you__disc" [style.backgroundImage]="planet.name | texture"></span>
+          <h2 class="you__name">
+            <a [routerLink]="['/', planet.name]">{{ planet.name | titlecase }}</a>
+          </h2>
+          <dl class="you__figures">
+            <div>
+              <dt>Weight</dt>
+              <dd>{{ planet.weight ? (planet.weight | number: '1.0-1') + ' kg' : '—' }}</dd>
+            </div>
+            <div>
+              <dt>Age</dt>
+              <dd>{{ planet.age === undefined ? '—' : (planet.age | number: '1.1-1') + ' years' }}</dd>
+            </div>
+            <div>
+              <dt>Next birthday</dt>
+              <dd>{{ planet.nextBirthday ? (planet.nextBirthday | date: 'd MMM y' : 'UTC') : '—' }}</dd>
+            </div>
+          </dl>
+        </mat-card>
       </li>
     }
   </ul>

@@ -6,17 +6,6 @@
   @include visually-hidden;
 }
 
-.field {
-  min-height: var(--control-size);
-  padding: var(--space-1) var(--space-3);
-  font: inherit;
-  font-size: var(--text-sm);
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
 .panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -40,61 +29,6 @@
   color: var(--color-text-muted);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--control-size);
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  color: var(--color-accent);
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease;
-
-  &:hover:not(:disabled) {
-    background: var(--color-hover);
-  }
-
-  // aria-disabled is for buttons that must not lose the focus.
-  &:disabled,
-  &[aria-disabled='true'] {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  &--quiet {
-    color: var(--color-text);
-    border-color: var(--color-border);
-  }
-
-  &--icon {
-    width: var(--control-size);
-    padding: 0;
-    color: var(--color-text);
-    border-color: transparent;
-  }
-
-  &--active,
-  &--active:hover:not(:disabled) {
-    color: var(--color-on-accent);
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-
-    @media (forced-colors: active) {
-      color: HighlightText;
-      background: Highlight;
-      forced-color-adjust: none;
-    }
-  }
-}
-
 // A body in a comparison of sizes
 .disc {
   // --size is in pixels at the usual text size, or less where a page has no room.
@@ -116,6 +50,7 @@
   top: 0;
   left: 0;
   z-index: var(--z-banner);
+  padding: var(--space-2) var(--space-4);
   background: var(--color-bg);
 
   &:not(:focus) {

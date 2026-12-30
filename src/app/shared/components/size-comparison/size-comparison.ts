@@ -1,12 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
+import { MatCard } from '@angular/material/card';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
 import { TINY_PX, toScale } from '../../../core/utils/scale';
 import { TexturePipe } from '../../pipes/texture-pipe';
 
 @Component({
   selector: 'app-size-comparison',
-  imports: [DecimalPipe, TexturePipe, TitleCasePipe],
+  imports: [DecimalPipe, MatCard, TexturePipe, TitleCasePipe],
   templateUrl: './size-comparison.html',
   styleUrl: './size-comparison.scss',
 })

@@ -31,7 +31,7 @@ export class KeyboardService {
   }
 
   isDialogOpen(): boolean {
-    return this.doc.querySelector('dialog[open]') !== null;
+    return this.doc.querySelector('mat-dialog-container') !== null;
   }
 
   toggleSingleKeys(): void {
@@ -78,7 +78,7 @@ export class KeyboardService {
     if (e.key === '?' && this.singleKeys()) {
       this.helpOpen.update((open) => !open && !dialogOpen);
     } else if (dialogOpen) {
-      // An open dialog has the keyboard to itself; the browser closes it on Escape.
+      // An open dialog has the keyboard to itself; it closes itself on Escape.
     } else if (e.key === 'Escape') {
       void this.router.navigateByUrl('/galaxy');
     } else if (e.key.toLowerCase() === 'f' && this.singleKeys()) {

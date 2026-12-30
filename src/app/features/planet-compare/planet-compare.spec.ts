@@ -60,7 +60,7 @@ describe('PlanetCompare', () => {
   it('compares the picked planets in the order in which they were picked', () => {
     pick('Mars', 'Earth');
     expect(cells('thead th')).toEqual(['Property', 'Mars', 'Earth']);
-    expect(button('Mars').getAttribute('aria-pressed')).toBe('true');
+    expect(button('Mars').getAttribute('aria-selected')).toBe('true');
   });
 
   it('has a row for every property that any of the planets has', () => {
@@ -91,9 +91,9 @@ describe('PlanetCompare', () => {
 
   it('allows three planets at most, and dropping one again', () => {
     pick('Sun', 'Earth', 'Mars');
-    expect(button('Venus').disabled).toBe(true);
+    expect(button('Venus').ariaDisabled).toBe('true');
     pick('Sun');
-    expect(button('Venus').disabled).toBe(false);
+    expect(button('Venus').ariaDisabled).toBe('false');
     expect(cells('thead th')).toEqual(['Property', 'Earth', 'Mars']);
   });
 });

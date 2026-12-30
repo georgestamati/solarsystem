@@ -1,11 +1,8 @@
-<app-dialog
-  [label]="label()"
-  [wide]="true"
-  [(open)]="open"
-  (keydown.arrowleft)="step(-1)"
-  (keydown.arrowright)="step(1)">
+<app-dialog [label]="label()" [wide]="true" [(open)]="open">
   @if (open() && current(); as image) {
-    <figure class="gallery">
+    <!-- The keys are pressed on the buttons inside. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+    <figure class="gallery" (keydown.arrowleft)="step(-1)" (keydown.arrowright)="step(1)">
       <div class="gallery__frame">
         <!-- A new element for each image, or the previous one would stay until the next has loaded. -->
         @for (src of [image.src]; track src) {
@@ -30,17 +27,17 @@
         </div>
       </div>
       <figcaption class="gallery__bar">
-        <button class="btn btn--icon" type="button" aria-label="Previous image" (click)="step(-1)">
-          <app-icon name="previous" />
+        <button matIconButton type="button" aria-label="Previous image" (click)="step(-1)">
+          <mat-icon svgIcon="chevron_left" />
         </button>
         <span class="gallery__caption" aria-live="polite">
           {{ image.caption }} ({{ index() + 1 }} of {{ images().length }})
         </span>
-        <button class="btn btn--icon" type="button" aria-label="Next image" (click)="step(1)">
-          <app-icon name="next" />
+        <button matIconButton type="button" aria-label="Next image" (click)="step(1)">
+          <mat-icon svgIcon="chevron_right" />
         </button>
-        <button class="btn btn--icon" type="button" aria-label="Close gallery" (click)="open.set(false)">
-          <app-icon name="close" />
+        <button matIconButton type="button" aria-label="Close gallery" (click)="open.set(false)">
+          <mat-icon svgIcon="close" />
         </button>
       </figcaption>
     </figure>

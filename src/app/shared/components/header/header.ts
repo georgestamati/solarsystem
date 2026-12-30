@@ -10,6 +10,9 @@ import { Location } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TitleCasePipe } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { filter, map } from 'rxjs';
 import { AudioService } from '../../../core/services/audio.service';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
@@ -20,12 +23,11 @@ import { VoiceService } from '../../../core/services/voice.service';
 import { DISCOVER_PAGES } from '../../../core/utils/pages';
 import { PLANET_NAMES } from '../../../core/utils/planet-names';
 import { urlPath } from '../../../core/utils/url';
-import { Icon } from '../icon/icon';
 
 /** Navigation and global controls, present on every page. */
 @Component({
   selector: 'app-header',
-  imports: [Icon, RouterLink, TitleCasePipe],
+  imports: [MatIcon, MatIconButton, MatTooltip, RouterLink, TitleCasePipe],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

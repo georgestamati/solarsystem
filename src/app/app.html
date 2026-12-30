@@ -1,10 +1,13 @@
 <div class="app">
-  <a class="skip-link btn" href="#main" (click)="skipToMain($event)">Skip to content</a>
+  <a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
   <app-header />
   <main #main id="main" class="app__main" tabindex="-1">
     <router-outlet />
   </main>
   <app-status />
-  <app-search-dialog />
-  <app-keyboard-help />
+  <!-- Not needed for the first page. One that is opened earlier appears as soon as it is there. -->
+  @defer (on idle) {
+    <app-search-dialog />
+    <app-keyboard-help />
+  }
 </div>

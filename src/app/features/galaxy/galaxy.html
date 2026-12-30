@@ -1,41 +1,32 @@
 <h1 class="visually-hidden">The solar system</h1>
 
 <div class="controls panel">
-  <div class="controls__group">
-    <label class="controls__label" for="date">The planets on</label>
-    <div class="controls__row">
+  <div class="controls__row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="controls__date">
+      <mat-label>The planets on</mat-label>
       <input
         #dateField
-        id="date"
-        class="field"
+        matInput
         type="date"
         autocomplete="off"
-        [attr.aria-invalid]="isDateInvalid()"
-        [attr.aria-describedby]="isDateInvalid() ? 'date-error' : null"
+        [appInvalid]="isDateInvalid()"
         (change)="onDateChange($event)"
         (focus)="isEditing.set(true)"
         (blur)="onDateBlur()" />
-      <button type="button" class="btn btn--quiet" (click)="showToday()">Today</button>
-    </div>
-    <p id="date-error" class="controls__error" role="status">
-      {{ isDateInvalid() ? 'Pick a day from 1600 to 3000.' : '' }}
-    </p>
+      <mat-error>Pick a day from 1600 to 3000.</mat-error>
+    </mat-form-field>
+    <button matIconButton type="button" aria-label="Today" matTooltip="Today" (click)="showToday()">
+      <mat-icon svgIcon="today" />
+    </button>
   </div>
   @if (!isMotionReduced()) {
-    <div class="controls__group controls__group--speed" role="group" aria-labelledby="speed-label">
+    <div class="controls__speed">
       <span id="speed-label" class="controls__label">Time per second</span>
-      <div class="controls__row">
+      <mat-button-toggle-group aria-labelledby="speed-label" hideSingleSelectionIndicator [value]="speed()">
         @for (option of speeds; track option.id) {
-          <button
-            type="button"
-            class="btn btn--quiet"
-            [class.btn--active]="speed() === option.id"
-            [attr.aria-pressed]="speed() === option.id"
-            (click)="setSpeed(option.id)">
-            {{ option.label }}
-          </button>
+          <mat-button-toggle [value]="option.id" (change)="setSpeed(option.id)">{{ option.label }}</mat-button-toggle>
         }
-      </div>
+      </mat-button-toggle-group>
     </div>
   }
 </div>

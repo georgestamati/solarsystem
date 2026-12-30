@@ -3,6 +3,7 @@ import { Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
+import { MatButton } from '@angular/material/button';
 import { PlanetDataService } from '../../../core/services/planet-data.service';
 import { VoiceService } from '../../../core/services/voice.service';
 
@@ -12,27 +13,28 @@ import { VoiceService } from '../../../core/services/voice.service';
  */
 @Component({
   selector: 'app-status',
+  imports: [MatButton],
   template: `
     @if (failedUrl(); as url) {
       <div class="status status--error panel" role="alert">
         <p>This page could not be loaded.</p>
         <div class="status__actions">
-          <button type="button" class="btn" (click)="open(url)">Try again</button>
-          <button type="button" class="btn btn--quiet" (click)="close()">Close</button>
+          <button type="button" matButton="filled" (click)="open(url)">Try again</button>
+          <button type="button" matButton (click)="close()">Close</button>
         </div>
       </div>
     } @else if (data.error()) {
       <div class="status status--error panel" role="alert">
         <p>The planet data could not be loaded.</p>
-        <button type="button" class="btn" (click)="reloadData()">Try again</button>
+        <button type="button" matButton="filled" (click)="reloadData()">Try again</button>
       </div>
     }
     @if (update(); as message) {
       <div class="status status--update panel" role="alert">
         <p>{{ message }}</p>
         <div class="status__actions">
-          <button type="button" class="btn" (click)="reload()">Reload</button>
-          <button type="button" class="btn btn--quiet" (click)="update.set(undefined); focusPage()">
+          <button type="button" matButton="filled" (click)="reload()">Reload</button>
+          <button type="button" matButton (click)="update.set(undefined); focusPage()">
             Later
           </button>
         </div>
@@ -41,11 +43,7 @@ import { VoiceService } from '../../../core/services/voice.service';
       <div class="status status--update panel" role="alert">
         <p>{{ message }}</p>
         <div class="status__actions">
-          <button
-            type="button"
-            class="btn btn--quiet"
-            (click)="voice.failure.set(undefined); focusPage()"
-          >
+          <button type="button" matButton (click)="voice.failure.set(undefined); focusPage()">
             Close
           </button>
         </div>
