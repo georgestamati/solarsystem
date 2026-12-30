@@ -53,6 +53,19 @@ export class App {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => (this.main().nativeElement.scrollTop = 0));
+      .subscribe(({ id }) => {
+        const main = this.main().nativeElement;
+        main.scrollTop = 0;
+        // Lets keyboard and screen reader users start with the new page, not after the first load.
+        if (id > 1) {
+          main.focus();
+        }
+      });
+  }
+
+  protected skipToMain(event: Event): void {
+    // The plain link would resolve against <base href> and leave the page.
+    event.preventDefault();
+    this.main().nativeElement.focus();
   }
 }

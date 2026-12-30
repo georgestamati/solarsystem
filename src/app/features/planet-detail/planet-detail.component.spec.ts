@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { MotionService } from '../../core/services/motion.service';
 import { type Moon, type Planet } from '../../core/services/planet-data.service';
 import { providePlanets } from '../../core/services/testing';
 import { SpeechService } from '../../core/services/speech.service';
@@ -55,6 +56,7 @@ describe('PlanetDetailComponent', () => {
         providePlanets(PLANETS),
         { provide: VoiceService, useValue: { commands$ } },
         { provide: SpeechService, useValue: speech },
+        { provide: MotionService, useValue: { isReduced: signal(true) } },
       ],
     });
     navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

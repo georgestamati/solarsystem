@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { MotionService } from '../../core/services/motion.service';
 import { ParallaxDirective } from './parallax.directive';
 
 @Component({
@@ -14,6 +15,7 @@ describe('ParallaxDirective', () => {
   let fixture: ComponentFixture<HostComponent>;
   let divEl: HTMLElement;
   let mouseMoveListener: (e: MouseEvent) => void;
+  const isReduced = signal(false);
 
   beforeEach(async () => {
     jest.spyOn(window, 'addEventListener').mockImplementation((type, handler) => {
@@ -30,6 +32,7 @@ describe('ParallaxDirective', () => {
 
     await TestBed.configureTestingModule({
       imports: [HostComponent],
+      providers: [{ provide: MotionService, useValue: { isReduced } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HostComponent);
@@ -61,6 +64,12 @@ describe('ParallaxDirective', () => {
 
     expect(divEl.style.getPropertyValue('--parallax-x')).toBe(x);
     expect(divEl.style.getPropertyValue('--parallax-z')).toBe(z);
+  });
+
+  it('stays still for users who prefer less motion', () => {
+    isReduced.set(true);
+    mouseMoveListener({ clientX: 0, clientY: 0 } as MouseEvent);
+    expect(divEl.style.getPropertyValue('--parallax-x')).toBe('');
   });
 
   it('should remove the mousemove listener on destroy', () => {

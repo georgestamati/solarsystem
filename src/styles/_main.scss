@@ -61,7 +61,15 @@ a {
   animation-timing-function: ease;
 }
 
+// Less motion: endless animations hold still, one-off ones are skipped by their owners.
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-play-state: paused !important;
+    transition: none !important;
+  }
+
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;

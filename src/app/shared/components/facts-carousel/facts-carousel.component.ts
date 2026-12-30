@@ -2,13 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
+  effect,
   inject,
   input,
   linkedSignal,
   signal,
 } from '@angular/core';
+import { MotionService } from '../../../core/services/motion.service';
 import { IconComponent } from '../icon/icon.component';
+
+const INTERVAL_MS = 5000;
 
 @Component({
   selector: 'app-facts-carousel',
@@ -21,40 +24,30 @@ export class FactsCarouselComponent {
   readonly facts = input<string[]>([]);
 
   /** Starts over with the facts of another planet. */
-  readonly currentIndex = linkedSignal({ source: this.facts, computation: () => 0 });
-  readonly isPaused = signal(false);
+  protected readonly index = linkedSignal({ source: this.facts, computation: () => 0 });
 
-  readonly currentFact = computed(() => {
-    const f = this.facts();
-    if (!f.length) {
-      return '';
-    }
-    return f[this.currentIndex() % f.length];
-  });
+  /** The user's choice; starts off for those who prefer less motion. */
+  protected readonly isPlaying = signal(!inject(MotionService).isReduced());
+  /** The pointer or the keyboard focus is on the card, so someone may be reading it. */
+  protected readonly isHovered = signal(false);
+  protected readonly isFocused = signal(false);
+
+  protected readonly isRotating = computed(
+    () => this.isPlaying() && !this.isHovered() && !this.isFocused() && this.facts().length > 1,
+  );
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    const id = setInterval(() => {
-      if (!this.isPaused() && this.facts().length > 1) {
-        this.currentIndex.update((i) => (i + 1) % this.facts().length);
+    effect((onCleanup) => {
+      if (this.isRotating()) {
+        this.index(); // every fact gets the full time, also after a manual change
+        const timer = setTimeout(() => this.step(1), INTERVAL_MS);
+        onCleanup(() => clearTimeout(timer));
       }
-    }, 5000);
-    destroyRef.onDestroy(() => clearInterval(id));
+    });
   }
 
-  prev(): void {
-    const len = this.facts().length;
-    if (!len) {
-      return;
-    }
-    this.currentIndex.update((i) => (i - 1 + len) % len);
-  }
-
-  next(): void {
-    const len = this.facts().length;
-    if (!len) {
-      return;
-    }
-    this.currentIndex.update((i) => (i + 1) % len);
+  protected step(offset: 1 | -1): void {
+    const { length } = this.facts();
+    this.index.update((index) => (index + offset + length) % length);
   }
 }
