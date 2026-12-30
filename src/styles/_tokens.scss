@@ -48,6 +48,13 @@
   --duration-fast: 0.2s;
   --duration-slow: 0.4s;
 
+  // Endless animations use this as their play state, so that they can all be paused.
+  --endless: running;
+
+  @media (prefers-reduced-motion: reduce) {
+    --endless: paused;
+  }
+
   // Layers. Dialogs use the browser's top layer and need no z-index.
   --z-raised: 1;
   --z-header: 10;
@@ -71,4 +78,19 @@
   --color-belt: rgba(90, 75, 50, 0.18);
   --image-stars: none;
   --image-star-mask: none;
+}
+
+[data-motion-paused] {
+  --endless: paused;
+}
+
+// High contrast themes replace colours by a few of the system's. These draw shapes, and would vanish.
+@media (forced-colors: active) {
+  :root,
+  [data-theme='light'] {
+    --color-orbit: CanvasText;
+    --color-belt: color-mix(in srgb, CanvasText 30%, transparent);
+    --image-stars: none;
+    --image-star-mask: none;
+  }
 }

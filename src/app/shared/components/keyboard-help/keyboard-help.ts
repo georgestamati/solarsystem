@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { Dialog } from '../dialog/dialog';
 import { Icon } from '../icon/icon';
@@ -13,7 +14,6 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ['\u2190', '\u2192'], description: 'Previous or next planet' },
   { keys: ['Esc'], description: 'Close a dialog, or go to the galaxy' },
   { keys: ['?'], description: 'Show or hide this help' },
-  { keys: ['F'], description: 'Toggle fullscreen' },
 ];
 
 @Component({
@@ -23,6 +23,9 @@ const SHORTCUTS: Shortcut[] = [
   styleUrl: './keyboard-help.scss',
 })
 export class KeyboardHelp {
-  protected readonly isOpen = inject(KeyboardService).helpOpen;
-  protected readonly shortcuts = SHORTCUTS;
+  protected readonly keyboard = inject(KeyboardService);
+  protected readonly isOpen = this.keyboard.helpOpen;
+  protected readonly shortcuts = inject(FullscreenService).isSupported
+    ? [...SHORTCUTS, { keys: ['F'], description: 'Toggle fullscreen' }]
+    : SHORTCUTS;
 }

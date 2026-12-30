@@ -121,15 +121,14 @@ export class VoiceService {
   }
 
   private handleTranscript(text: string): void {
-    const command = KEYWORDS.find(([keyword]) => text.includes(keyword))?.[1];
+    const words = new Set(text.split(/\W+/));
+    // Planets go first: "back to Mars" is about Mars.
+    const planet = this.planets().find(({ name }) => words.has(name));
+    const command = planet
+      ? ({ type: 'navigate', planet: planet.name } as const)
+      : KEYWORDS.find(([keyword]) => words.has(keyword))?.[1];
     if (command) {
       this.commands.next(command);
-      return;
-    }
-    const words = text.split(/\W+/);
-    const planet = this.planets().find(({ name }) => words.includes(name));
-    if (planet) {
-      this.commands.next({ type: 'navigate', planet: planet.name });
     }
   }
 }

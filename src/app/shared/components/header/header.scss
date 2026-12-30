@@ -32,6 +32,11 @@
     border-bottom: 2px solid transparent;
     transition: color var(--duration-fast) ease;
 
+    // High contrast themes would show the transparent border of every link.
+    @media (forced-colors: active) {
+      border-bottom-color: Canvas;
+    }
+
     &:hover {
       color: var(--color-text);
     }
@@ -43,6 +48,10 @@
     &--active {
       color: var(--color-accent);
       border-bottom-color: currentColor;
+
+      @media (forced-colors: active) {
+        border-bottom-color: Highlight;
+      }
     }
   }
 

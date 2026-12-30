@@ -12,6 +12,7 @@ import {
 import { TitleCasePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { KeyboardService } from '../../core/services/keyboard.service';
 import { PlanetDataService, type StagePosition } from '../../core/services/planet-data.service';
 import { SpeechService } from '../../core/services/speech.service';
 import { VoiceService } from '../../core/services/voice.service';
@@ -49,9 +50,11 @@ interface Satellite {
   imports: [FactsCarousel, ImageGallery, RouterLink, SizeComparison, TexturePipe, TitleCasePipe],
   templateUrl: './planet-detail.html',
   styleUrl: './planet-detail.scss',
+  host: { '(document:keydown.escape)': 'closeCard($event)' },
 })
 export class PlanetDetail {
   private readonly data = inject(PlanetDataService);
+  private readonly keyboard = inject(KeyboardService);
   protected readonly speech = inject(SpeechService);
 
   /** Route param `:planetName`, bound by the router via withComponentInputBinding(). */
@@ -126,6 +129,18 @@ export class PlanetDetail {
 
   protected readonly cssUrl = cssUrl;
 
+  // An element that disappears under the pointer reports no mouseleave, hence the reset.
+  protected readonly hoveredMoon = linkedSignal<unknown, string | undefined>({
+    source: this.planet,
+    computation: () => undefined,
+  });
+  protected readonly focusedMoon = linkedSignal<unknown, string | undefined>({
+    source: this.planet,
+    computation: () => undefined,
+  });
+  /** The moon whose card is open. The pointer wins over the keyboard focus. */
+  protected readonly openMoon = computed(() => this.hoveredMoon() ?? this.focusedMoon());
+
   private readonly infoPanel = viewChild<ElementRef<HTMLElement>>('infoPanel');
 
   constructor() {
@@ -157,14 +172,24 @@ export class PlanetDetail {
       });
   }
 
+  /** Escape closes the card of a moon, wherever the focus is, instead of leaving the page. */
+  protected closeCard(event: Event): void {
+    // An open dialog closes on Escape too, and is above the card.
+    if (this.openMoon() && !this.keyboard.isDialogOpen()) {
+      event.preventDefault();
+      this.hoveredMoon.set(undefined);
+      this.focusedMoon.set(undefined);
+    }
+  }
+
   protected onTabKeydown(event: KeyboardEvent, index: number): void {
-    const offset = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    const tab = offset && this.tabs.at((index + offset) % this.tabs.length);
+    const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: -1 }[event.key];
+    const tab = target === undefined ? undefined : this.tabs.at(target % this.tabs.length);
     if (!tab) {
       return;
     }
-    // Keep the arrow keys from also switching to another planet.
-    event.stopPropagation();
+    // Keeps the arrow keys from also switching to another planet.
+    event.preventDefault();
     this.activeTab.set(tab.id);
     (event.currentTarget as HTMLElement).parentElement
       ?.querySelector<HTMLElement>(`#tab-${tab.id}`)

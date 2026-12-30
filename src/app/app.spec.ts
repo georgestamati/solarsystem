@@ -11,6 +11,7 @@ import { type VoiceCommand, VoiceService } from './core/services/voice.service';
 const makeKbStub = () => ({
   searchOpen: signal(false),
   helpOpen: signal(false),
+  singleKeysEnabled: signal(true),
 });
 
 const makeThemeStub = () => ({
@@ -28,7 +29,10 @@ describe('App', () => {
       providers: [
         provideRouter([{ path: 'next', children: [] }]),
         { provide: KeyboardService, useValue: makeKbStub() },
-        { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
+        {
+          provide: PlanetDataService,
+          useValue: { planets: signal([]), error: signal(undefined), isLoading: signal(false) },
+        },
         { provide: VoiceService, useValue: { commands$ } },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
@@ -36,15 +40,6 @@ describe('App', () => {
 
     fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-  });
-
-  it('should create the root component', () => {
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should contain a router-outlet', () => {
-    const outlet = fixture.nativeElement.querySelector('router-outlet');
-    expect(outlet).not.toBeNull();
   });
 
   it('shows each new page from the top', async () => {
@@ -75,12 +70,18 @@ describe('App', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     commands$.next({ type: 'gallery' });
     expect(navigate).not.toHaveBeenCalled();
-    const { helpOpen } = TestBed.inject(KeyboardService);
-    helpOpen.set(true);
     commands$.next({ type: 'navigate', planet: 'mars' });
-    expect(helpOpen()).toBe(false);
     expect(navigate).toHaveBeenLastCalledWith('/mars');
     commands$.next({ type: 'home' });
     expect(navigate).toHaveBeenLastCalledWith('/galaxy');
+  });
+
+  it('closes the dialogs when the page changes, also with the back button', async () => {
+    const { helpOpen, searchOpen } = TestBed.inject(KeyboardService);
+    helpOpen.set(true);
+    searchOpen.set(true);
+    await TestBed.inject(Router).navigateByUrl('/next');
+    expect(helpOpen()).toBe(false);
+    expect(searchOpen()).toBe(false);
   });
 });

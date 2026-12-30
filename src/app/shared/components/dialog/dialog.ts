@@ -2,10 +2,12 @@ import {
   afterRenderEffect,
   Component,
   type ElementRef,
+  inject,
   input,
   model,
   viewChild,
 } from '@angular/core';
+import { PageTransitionService } from '../../../core/services/page-transition.service';
 
 /**
  * Modal window on top of the native `<dialog>`, which traps focus, closes on Escape
@@ -38,10 +40,14 @@ export class Dialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
+    const pageTransition = inject(PageTransitionService);
+
     // After render, so that the content exists when the browser looks for what to focus.
     afterRenderEffect(() => {
       const dialog = this.dialog().nativeElement;
       if (this.open() && !dialog.open) {
+        // It would hide the dialog until it ends.
+        pageTransition.skip();
         dialog.showModal();
       } else if (!this.open() && dialog.open) {
         dialog.close();

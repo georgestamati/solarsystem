@@ -37,6 +37,16 @@
     &--active {
       background: var(--color-hover);
       box-shadow: inset 3px 0 var(--color-accent);
+
+      @media (forced-colors: active) {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
     }
   }
 

@@ -21,10 +21,15 @@
           @for (moon of satellites(); track moon.name) {
             <li
               class="moon"
+              [class.moon--open]="openMoon() === moon.name"
               [class.moon--flip]="moon.pos.left > 200"
               [style.--top]="moon.pos.top"
               [style.--left]="moon.pos.left"
-              [style.--scale]="moon.pos.scale">
+              [style.--scale]="moon.pos.scale"
+              (mouseenter)="hoveredMoon.set(moon.name)"
+              (mouseleave)="hoveredMoon.set(undefined)"
+              (focusin)="focusedMoon.set(moon.name)"
+              (focusout)="focusedMoon.set(undefined)">
               @if (moon.hasPage) {
                 <a
                   class="moon__disc"

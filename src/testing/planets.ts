@@ -8,6 +8,8 @@ export const providePlanets = (planets: Planet[]) => {
     provide: PlanetDataService,
     useValue: {
       planets: list,
+      isLoading: signal(false),
+      error: signal<Error | undefined>(undefined),
       getPlanet: (name: string) => list().find((planet) => planet.name === name),
     },
   };

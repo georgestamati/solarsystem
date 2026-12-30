@@ -91,6 +91,8 @@ $bodies: (
   position: relative;
   width: 100%;
   height: 100%;
+  // The bodies and orbits are drawn with colours that high contrast themes would drop.
+  forced-color-adjust: none;
   // Neptune's orbit spans 156em plus the planet: scale the scene so that it always fits.
   font-size: min(100cqw / 166, 100cqh / 66);
   animation: scene-in 1s ease both;
@@ -171,13 +173,13 @@ $bodies: (
   height: 12em;
   margin: -6em 0 0 -6em;
   transform-style: preserve-3d;
-  animation: orbit var(--period) linear infinite;
+  animation: orbit var(--period) linear infinite var(--endless);
 }
 
 .planet-wrap {
   position: absolute;
   transform-style: preserve-3d;
-  animation: face-viewer var(--period) linear infinite;
+  animation: face-viewer var(--period) linear infinite var(--endless);
 }
 
 .planet {
@@ -189,6 +191,14 @@ $bodies: (
   transform: rotateZ(var(--axis));
   transform-style: preserve-3d;
   pointer-events: auto;
+
+  // On phones most planets are too small to hit with a finger.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, (1em - 28px) / 2);
+    border-radius: 50%;
+  }
 
   &__surface {
     position: absolute;
@@ -228,7 +238,7 @@ $bodies: (
 
   .planet__surface {
     box-shadow: 0 0 0.12em 0.05em var(--color-sun-glow);
-    animation: glow 5s ease-in-out infinite;
+    animation: glow 5s ease-in-out infinite var(--endless);
 
     &::after {
       box-shadow: inset 0 0 0.4em 0.05em var(--color-sun-glow);

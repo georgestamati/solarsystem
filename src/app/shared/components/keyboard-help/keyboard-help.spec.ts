@@ -1,24 +1,53 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
 import { KeyboardHelp } from './keyboard-help';
 
 describe('KeyboardHelp', () => {
-  it('lists the shortcuts and closes from its button', () => {
-    const helpOpen = signal(true);
+  const setup = (isSupported = true) => {
+    const keyboard = {
+      helpOpen: signal(true),
+      singleKeysEnabled: signal(true),
+      toggleSingleKeys: vi.fn(),
+    };
     TestBed.configureTestingModule({
-      providers: [{ provide: KeyboardService, useValue: { helpOpen } }],
+      providers: [
+        { provide: KeyboardService, useValue: keyboard },
+        { provide: FullscreenService, useValue: { isSupported } },
+      ],
     });
     const fixture = TestBed.createComponent(KeyboardHelp);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    const keys = [...host.querySelectorAll('tr')].map((row) =>
+      [...row.querySelectorAll('kbd')].map((key) => key.textContent).join('+'),
+    );
+    return { fixture, host, keyboard, keys };
+  };
 
+  it('lists the shortcuts', () => {
+    expect(setup().keys).toEqual(['Ctrl+K', '←+→', 'Esc', '?', 'F']);
+  });
+
+  it('leaves out fullscreen where the browser does not support it', () => {
+    expect(setup(false).keys).not.toContain('F');
+  });
+
+  it('closes from its button', () => {
+    const { fixture, host, keyboard } = setup();
     expect(host.querySelector('dialog')?.open).toBe(true);
-    expect(host.querySelectorAll('tr')).toHaveLength(5);
-
     host.querySelector<HTMLElement>('[aria-label="Close"]')!.click();
     fixture.detectChanges();
-    expect(helpOpen()).toBe(false);
+    expect(keyboard.helpOpen()).toBe(false);
     expect(host.querySelector('dialog')?.open).toBe(false);
+  });
+
+  it('switches the single character shortcuts off', () => {
+    const { host, keyboard } = setup();
+    const checkbox = host.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    expect(checkbox.checked).toBe(true);
+    checkbox.click();
+    expect(keyboard.toggleSingleKeys).toHaveBeenCalledTimes(1);
   });
 });

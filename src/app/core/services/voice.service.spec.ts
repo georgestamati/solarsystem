@@ -141,6 +141,7 @@ describe('VoiceService', () => {
     ['open gallery', { type: 'gallery' }],
     ['go back', { type: 'home' }],
     ['go to Mars', { type: 'navigate', planet: 'mars' }],
+    ['back to Mars', { type: 'navigate', planet: 'mars' }],
     ['sun', { type: 'navigate', planet: 'sun' }],
   ])('understands "%s"', (transcript, command) => {
     listen();
@@ -152,6 +153,7 @@ describe('VoiceService', () => {
     listen();
     say('hello there');
     say('see you on sunday');
+    say('the background of homes');
     expect(commands).toEqual([]);
   });
 
