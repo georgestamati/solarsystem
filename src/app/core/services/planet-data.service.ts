@@ -29,6 +29,8 @@ interface Texts {
 }
 
 export interface Moon extends OrbitingBody {
+  /** No spacecraft has seen its north, which is dark on the map. */
+  hasPartialMap?: boolean;
   pos: StagePosition;
 }
 

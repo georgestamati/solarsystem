@@ -39,7 +39,10 @@
   }
 
   &__keys {
-    display: flex;
-    gap: var(--space-1);
+    white-space: nowrap;
+
+    kbd + kbd {
+      margin-left: var(--space-1);
+    }
   }
 }

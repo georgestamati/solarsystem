@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { type BodyFixture, providePlanets } from '../../../testing/planets';
 import { PlanetCompare } from './planet-compare';
@@ -16,6 +17,7 @@ describe('PlanetCompare', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [providePlanets(PLANETS)] });
     fixture = TestBed.createComponent(PlanetCompare);
+    fixture.componentRef.setInput('planets', '');
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
   });
@@ -31,8 +33,28 @@ describe('PlanetCompare', () => {
   const cells = (selector: string) =>
     [...host.querySelectorAll(selector)].map((cell) => cell.textContent.trim());
 
-  it('shows no comparison until a planet is picked', () => {
+  it('asks for a planet while none is picked', () => {
     expect(host.querySelector('table')).toBeNull();
+    expect(host.textContent).toContain('Pick a planet');
+  });
+
+  it.each([
+    [undefined, ['Earth', 'Mars']],
+    ['sun,venus', ['Sun', 'Venus']],
+    ['pluto,mars,mars', ['Mars']],
+    ['sun,earth,mars,venus', ['Sun', 'Earth', 'Mars']],
+  ])('starts with the planets of the address (%s)', (planets, names) => {
+    fixture.componentRef.setInput('planets', planets);
+    fixture.detectChanges();
+    expect(cells('thead th').slice(1)).toEqual(names);
+  });
+
+  it('keeps the selection in the address', () => {
+    const location = TestBed.inject(Location);
+    pick('Mars', 'Sun');
+    expect(location.path()).toBe('/compare?planets=mars,sun');
+    pick('Mars', 'Sun');
+    expect(location.path()).toBe('/compare?planets=');
   });
 
   it('compares the picked planets in the order in which they were picked', () => {

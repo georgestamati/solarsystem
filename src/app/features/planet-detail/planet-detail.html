@@ -42,6 +42,7 @@
                 <button
                   #moonDisc
                   class="moon__disc"
+                  [class.moon__disc--partial]="moon.isPartial"
                   type="button"
                   [style.backgroundImage]="cssUrl(moon.texture)"
                   [attr.aria-label]="moon.name | titlecase"

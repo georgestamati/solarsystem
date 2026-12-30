@@ -470,6 +470,7 @@
       "moons": [
         {
           "name": "ariel",
+          "hasPartialMap": true,
           "diameterKm": 1158,
           "rotationHours": 60.48,
           "distanceKm": 191020,
@@ -483,6 +484,7 @@
         },
         {
           "name": "miranda",
+          "hasPartialMap": true,
           "diameterKm": 472,
           "rotationHours": 33.84,
           "distanceKm": 129390,
@@ -496,6 +498,7 @@
         },
         {
           "name": "oberon",
+          "hasPartialMap": true,
           "diameterKm": 1523,
           "rotationHours": 323.04,
           "distanceKm": 583520,
@@ -509,6 +512,7 @@
         },
         {
           "name": "titania",
+          "hasPartialMap": true,
           "diameterKm": 1578,
           "rotationHours": 209.04,
           "distanceKm": 435910,
@@ -522,6 +526,7 @@
         },
         {
           "name": "umbriel",
+          "hasPartialMap": true,
           "diameterKm": 1170,
           "rotationHours": 99.36,
           "distanceKm": 266300,
@@ -567,6 +572,7 @@
       "moons": [
         {
           "name": "triton",
+          "hasPartialMap": true,
           "diameterKm": 2707,
           "rotationHours": 140.88,
           "distanceKm": 354759,
