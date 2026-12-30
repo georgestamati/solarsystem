@@ -6,8 +6,7 @@
         <div
           class="disc"
           [class.disc--tiny]="body.size < TINY_PX"
-          [style.width.px]="body.size"
-          [style.height.px]="body.size"
+          [style.--size]="body.size"
           [style.backgroundImage]="body.name | texture"></div>
         {{ body.name | titlecase }}
       </div>

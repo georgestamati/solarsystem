@@ -47,9 +47,8 @@
   }
 
   &__disc {
-    // One unit is a pixel, or less where three planets would not fit side by side
-    width: calc(var(--size) * min(1px, 0.25vw));
-    aspect-ratio: 1;
+    --disc-unit: min(0.0625rem, 0.25vw); // Three planets have to fit side by side.
+
     transition: width var(--duration-slow) ease;
   }
 

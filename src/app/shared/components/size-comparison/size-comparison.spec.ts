@@ -9,14 +9,16 @@ const render = (planetName: string, diameterKm: number) => {
   const host = fixture.nativeElement as HTMLElement;
   return {
     text: host.textContent,
-    sizes: [...host.querySelectorAll<HTMLElement>('.disc')].map((disc) => disc.style.width),
+    sizes: [...host.querySelectorAll<HTMLElement>('.disc')].map((disc) =>
+      disc.style.getPropertyValue('--size'),
+    ),
   };
 };
 
 describe('SizeComparison', () => {
   it('draws a larger planet at full size and Earth in proportion', () => {
     const { sizes, text } = render('jupiter', 142_984);
-    expect(sizes).toEqual(['9px', '96px']);
+    expect(sizes).toEqual(['9', '96']);
     expect(text).toContain('11.2× as wide as Earth');
     expect(text).toContain('142,984 km');
   });
@@ -35,7 +37,7 @@ describe('SizeComparison', () => {
 
   it('draws Earth at full size next to a smaller planet', () => {
     const { sizes, text } = render('mars', 6_792);
-    expect(sizes).toEqual(['96px', '51px']);
+    expect(sizes).toEqual(['96', '51']);
     expect(text).toContain('53% as wide as Earth');
   });
 });

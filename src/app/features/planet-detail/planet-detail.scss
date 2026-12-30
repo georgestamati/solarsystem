@@ -1,6 +1,10 @@
 @use '../../../styles/variables' as *;
 @use '../../../styles/mixins' as *;
 
+// The height is that of the page without the header.
+$short: 420px;
+$stacked: '(max-width: #{$bp-lg}) and (min-height: #{$short})';
+
 :host {
   display: block;
   height: 100%;
@@ -17,10 +21,15 @@
   gap: var(--space-8);
   height: 100%;
 
-  @container (max-width: #{$bp-lg}) {
+  @container #{$stacked} {
     --u: min(100cqw / 830, 60cqh / 800);
 
     display: block;
+    height: auto;
+  }
+
+  // The text does not fit, and scrolls past the planet.
+  @container (max-height: #{$short - 0.02px}) {
     height: auto;
   }
 }
@@ -28,6 +37,11 @@
 .stage {
   position: relative;
   height: calc(800 * var(--u));
+
+  @container (max-height: #{$short - 0.02px}) {
+    position: sticky;
+    top: 0;
+  }
 
   &__sky {
     // Wider than the stage, so that rings may reach behind the text without causing a scrollbar
@@ -38,7 +52,7 @@
     height: 100cqh;
     overflow: hidden;
 
-    @container (max-width: #{$bp-lg}) {
+    @container #{$stacked} {
       height: 100%;
     }
   }
@@ -175,7 +189,7 @@
     font-weight: normal;
   }
 
-  @container (max-width: #{$bp-lg}) {
+  @container #{$stacked} {
     &__card {
       position: fixed;
       inset: auto var(--space-4) var(--space-4);
@@ -207,6 +221,10 @@
   &__panel {
     flex: 0 1 auto;
     min-height: 7.5rem;
+
+    @container (max-height: #{$short - 0.02px}) {
+      flex-shrink: 0;
+    }
     padding: var(--space-4);
     overflow-y: auto;
 
@@ -236,7 +254,7 @@
     }
   }
 
-  @container (max-width: #{$bp-lg}) {
+  @container #{$stacked} {
     max-width: none;
     padding: var(--space-4);
   }

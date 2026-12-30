@@ -39,6 +39,7 @@ $uranusRingsBackground: radial-gradient(
   rgba(78, 73, 75, 1) 66%
 );
 
-// Breakpoints: header and planet page stack below $bp-lg, details tighten below $bp-md
+// Breakpoints. Below $bp-lg the header and the planet page stack their parts, unless there
+// is less height than $bp-short, as on a phone on its side.
 $bp-lg: 1100px;
-$bp-short: 480px; // height
+$bp-short: 480px;
