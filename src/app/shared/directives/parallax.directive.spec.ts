@@ -23,6 +23,11 @@ describe('ParallaxDirective', () => {
     });
     jest.spyOn(window, 'removeEventListener').mockImplementation(() => {});
 
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0);
+      return 1;
+    });
+
     await TestBed.configureTestingModule({
       imports: [HostComponent],
     }).compileComponents();
@@ -44,28 +49,18 @@ describe('ParallaxDirective', () => {
     });
   });
 
-  it('should apply a CSS transform on mousemove', () => {
+  it.each([
+    { name: 'centre', clientX: 500, clientY: 400, x: '0deg', z: '0deg' },
+    { name: 'top left', clientX: 0, clientY: 0, x: '-2deg', z: '-3deg' },
+    { name: 'bottom right', clientX: 1000, clientY: 800, x: '2deg', z: '3deg' },
+  ])('exposes the angles for the pointer at the $name', ({ clientX, clientY, x, z }) => {
     Object.defineProperty(window, 'innerWidth', { writable: true, value: 1000 });
     Object.defineProperty(window, 'innerHeight', { writable: true, value: 800 });
 
-    mouseMoveListener({ clientX: 500, clientY: 400 } as MouseEvent);
+    mouseMoveListener({ clientX, clientY } as MouseEvent);
 
-    // At centre: x = 0, y = 0 → rotateX(70) rotateZ(0) scale3d(1,1,1)
-    expect(divEl.style.transform).toContain('rotateX(');
-    expect(divEl.style.transform).toContain('rotateZ(');
-    expect(divEl.style.transform).toContain('scale3d(');
-  });
-
-  it('should compute correct rotateX for top-left corner', () => {
-    Object.defineProperty(window, 'innerWidth', { writable: true, value: 1000 });
-    Object.defineProperty(window, 'innerHeight', { writable: true, value: 1000 });
-
-    mouseMoveListener({ clientX: 0, clientY: 0 } as MouseEvent);
-
-    // x = (0/1000 - 0.5) * 6 = -3 → rotateZ(-3deg)
-    // y = (0/1000 - 0.5) * 4 = -2 → rotateX(72deg)
-    expect(divEl.style.transform).toContain('rotateX(72deg)');
-    expect(divEl.style.transform).toContain('rotateZ(-3deg)');
+    expect(divEl.style.getPropertyValue('--parallax-x')).toBe(x);
+    expect(divEl.style.getPropertyValue('--parallax-z')).toBe(z);
   });
 
   it('should remove the mousemove listener on destroy', () => {

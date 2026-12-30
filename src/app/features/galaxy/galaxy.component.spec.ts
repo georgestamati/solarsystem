@@ -1,170 +1,145 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Router } from '@angular/router';
 import { signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { GalaxyComponent } from './galaxy.component';
-import { PlanetDataService, type Planet } from '../../core/services/planet-data.service';
-import { VoiceService, type VoiceCommand } from '../../core/services/voice.service';
-import { SessionService } from '../../core/services/session.service';
-import { FullscreenService } from '../../core/services/fullscreen.service';
 import { AudioService } from '../../core/services/audio.service';
+import { FullscreenService } from '../../core/services/fullscreen.service';
+import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
+import { GalaxyComponent } from './galaxy.component';
 
-const PLANETS: Planet[] = [{ name: 'sun' }, { name: 'earth' }, { name: 'mars' }];
+const PLANETS: Planet[] = [
+  { name: 'sun' },
+  { name: 'earth' },
+  { name: 'mars' },
+  { name: 'saturn', rings: '.rings' },
+];
+
+const ORBIT_MS = 40_000;
 
 const makeStubs = () => ({
   data: { planets: signal(PLANETS) },
-  voice: { commands$: new Subject<VoiceCommand>(), start: jest.fn(), stop: jest.fn() },
-  session: { introSeen: signal(false), markIntroSeen: jest.fn() },
+  voice: { commands$: new Subject<VoiceCommand>() },
   fullscreen: { isFullscreen: signal(false), toggle: jest.fn() },
-  audio: {
-    isMuted: signal(false),
-    volume: signal(0.3),
-    playClick: jest.fn(),
-    playWhoosh: jest.fn(),
-    toggleMute: jest.fn(),
-    setVolume: jest.fn(),
-  },
-  theme: { theme: signal('dark'), toggle: jest.fn() },
+  audio: { isMuted: signal(false), playClick: jest.fn(), toggleMute: jest.fn() },
+  theme: { theme: signal<'dark' | 'light'>('dark'), toggle: jest.fn() },
 });
 
 describe('GalaxyComponent', () => {
   let fixture: ComponentFixture<GalaxyComponent>;
   let comp: GalaxyComponent;
-  let router: Router;
+  let host: HTMLElement;
+  let navigate: jest.SpyInstance;
   let stubs: ReturnType<typeof makeStubs>;
+  const updatePlaybackRate = jest.fn();
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    updatePlaybackRate.mockReset();
+    // jsdom has no Web Animations: give every orbit one animation.
+    Element.prototype.getAnimations = () => [
+      {
+        effect: { getTiming: () => ({ duration: ORBIT_MS }) },
+        updatePlaybackRate,
+      } as unknown as Animation,
+    ];
+
     stubs = makeStubs();
-    await TestBed.configureTestingModule({
-      imports: [GalaxyComponent],
+    TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: PlanetDataService, useValue: stubs.data },
         { provide: VoiceService, useValue: stubs.voice },
-        { provide: SessionService, useValue: stubs.session },
         { provide: FullscreenService, useValue: stubs.fullscreen },
         { provide: AudioService, useValue: stubs.audio },
         { provide: ThemeService, useValue: stubs.theme },
       ],
-    }).compileComponents();
+    });
+    navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(GalaxyComponent);
     comp = fixture.componentInstance;
-    router = TestBed.inject(Router);
+    host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
   });
 
-  it('should create', () => expect(comp).toBeTruthy());
-
-  it('calls markIntroSeen on construction', () => {
-    expect(stubs.session.markIntroSeen).toHaveBeenCalled();
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
   });
 
-  it('planets signal reflects data service', () => {
-    expect(comp.planets()).toEqual(PLANETS);
+  const buttonLabelled = (label: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>('.speed-control__btn')].find((button) =>
+      button.textContent.includes(label),
+    )!;
+
+  it('renders every body as a link to its page', () => {
+    const links = [...host.querySelectorAll('a.planet')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/sun',
+      '/earth',
+      '/mars',
+      '/saturn',
+    ]);
+    expect(links[1]?.getAttribute('aria-label')).toBe('Open Earth details');
   });
 
-  it('orbitPlanets excludes the sun', () => {
-    const names = comp.orbitPlanets().map((p) => p.name);
-    expect(names).not.toContain('sun');
-    expect(names).toContain('earth');
+  it('draws rings only around the planets that have them', () => {
+    expect(host.querySelectorAll('.planet__rings')).toHaveLength(1);
+    expect(host.querySelector('.orbit--saturn .planet__rings')).not.toBeNull();
   });
 
-  it('speedMode defaults to "real"', () => {
-    expect(comp.speedMode()).toBe('real');
-  });
-
-  it('customSpeed defaults to 1', () => {
-    expect(comp.customSpeed()).toBe(1);
-  });
-
-  it('setSpeedMode() updates speedMode signal', () => {
-    comp.setSpeedMode('uniform');
-    expect(comp.speedMode()).toBe('uniform');
-    comp.setSpeedMode('custom');
-    expect(comp.speedMode()).toBe('custom');
-  });
-
-  it('onCustomSpeedChange() updates customSpeed for valid input', () => {
-    const event = { target: { value: '2.5' } } as unknown as Event;
-    comp.onCustomSpeedChange(event);
-    expect(comp.customSpeed()).toBe(2.5);
-  });
-
-  it('onCustomSpeedChange() ignores NaN input', () => {
-    comp.onCustomSpeedChange({ target: { value: 'abc' } } as unknown as Event);
-    expect(comp.customSpeed()).toBe(1);
-  });
-
-  it('onCustomSpeedChange() ignores zero', () => {
-    comp.onCustomSpeedChange({ target: { value: '0' } } as unknown as Event);
-    expect(comp.customSpeed()).toBe(1);
-  });
-
-  it('onCustomSpeedChange() ignores negative values', () => {
-    comp.onCustomSpeedChange({ target: { value: '-1' } } as unknown as Event);
-    expect(comp.customSpeed()).toBe(1);
-  });
-
-  it('navigate() calls playClick and navigates', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    comp.navigate('mars');
+  it('plays a click when a planet is opened', () => {
+    host.querySelector<HTMLElement>('.orbit--mars a')!.click();
     expect(stubs.audio.playClick).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith('/mars');
   });
 
-  it('voice navigate command triggers router navigation', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    stubs.voice.commands$.next({ type: 'navigate', payload: 'jupiter' });
-    expect(spy).toHaveBeenCalledWith('/jupiter');
+  it('runs at real speed by default', () => {
+    expect(comp.speedMode()).toBe('real');
+    expect(updatePlaybackRate).toHaveBeenLastCalledWith(1);
   });
 
-  it('voice non-navigate command does not navigate', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    stubs.voice.commands$.next({ type: 'home' });
-    expect(spy).not.toHaveBeenCalled();
+  it('gives every orbit the same period in uniform mode', () => {
+    buttonLabelled('Uniform').click();
+    fixture.detectChanges();
+    expect(updatePlaybackRate).toHaveBeenLastCalledWith(ORBIT_MS / 10_000);
   });
 
-  it('voice navigate command without payload does not navigate', () => {
-    const spy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    stubs.voice.commands$.next({ type: 'navigate' }); // no payload
-    expect(spy).not.toHaveBeenCalled();
+  it('switches to custom mode, at exactly that speed, when the slider moves', () => {
+    const slider = host.querySelector<HTMLInputElement>('.speed-control__slider')!;
+    slider.value = '50';
+    slider.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(comp.speedMode()).toBe('custom');
+    expect(updatePlaybackRate).toHaveBeenLastCalledWith(50);
   });
 
-  it('setSpeedMode to "uniform" updates speedMode signal', () => {
-    comp.setSpeedMode('uniform');
-    expect(comp.speedMode()).toBe('uniform');
-  });
-
-  it('setSpeedMode to "custom" updates speedMode signal', () => {
-    comp.setSpeedMode('custom');
+  it('enables custom mode from its button', () => {
+    buttonLabelled('×').click();
     expect(comp.speedMode()).toBe('custom');
   });
 
-  it('setSpeedMode back to "real" updates speedMode signal', () => {
-    comp.setSpeedMode('uniform');
-    comp.setSpeedMode('real');
+  it.each(['abc', '0', '-1'])('ignores the invalid speed %s', (value) => {
+    comp.onCustomSpeedChange({ target: { value } } as unknown as Event);
+    expect(comp.customSpeed()).toBe(1);
     expect(comp.speedMode()).toBe('real');
   });
 
-  it('customSpeed can be updated independently', () => {
-    comp.customSpeed.set(3);
-    expect(comp.customSpeed()).toBe(3);
+  it('applies the current speed to planets that load later', () => {
+    comp.onCustomSpeedChange({ target: { value: '3' } } as unknown as Event);
+    fixture.detectChanges();
+    updatePlaybackRate.mockReset();
+
+    stubs.data.planets.set([...PLANETS, { name: 'venus' }]);
+    fixture.detectChanges();
+    expect(updatePlaybackRate).toHaveBeenCalledWith(3);
   });
 
-  it('effect runs without throwing when mode changes to uniform', () => {
-    expect(() => {
-      comp.setSpeedMode('uniform');
-      fixture.detectChanges();
-    }).not.toThrow();
-  });
+  it('navigates on a voice command that names a planet', () => {
+    stubs.voice.commands$.next({ type: 'home' });
+    stubs.voice.commands$.next({ type: 'navigate' });
+    expect(navigate).not.toHaveBeenCalled();
 
-  it('effect runs without throwing when mode changes to custom', () => {
-    expect(() => {
-      comp.setSpeedMode('custom');
-      comp.customSpeed.set(2);
-      fixture.detectChanges();
-    }).not.toThrow();
+    stubs.voice.commands$.next({ type: 'navigate', payload: 'jupiter' });
+    expect(navigate).toHaveBeenCalledWith('/jupiter');
   });
 });

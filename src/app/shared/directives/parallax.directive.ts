@@ -1,12 +1,8 @@
 import { Directive, DestroyRef, ElementRef, inject } from '@angular/core';
 
-/**
- * Applies a subtle parallax tilt to the galaxy view based on mouse position.
- * Uses GPU-composited transform — no layout reflow.
- */
+/** Exposes the pointer position as the angles `--parallax-x` and `--parallax-z`. */
 @Directive({
   selector: '[appParallax]',
-  standalone: true,
 })
 export class ParallaxDirective {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -14,14 +10,23 @@ export class ParallaxDirective {
   constructor() {
     const destroyRef = inject(DestroyRef);
 
+    let frame = 0;
+
     const onMouseMove = (e: MouseEvent): void => {
-      const { innerWidth: w, innerHeight: h } = window;
-      const x = (e.clientX / w - 0.5) * 6;
-      const y = (e.clientY / h - 0.5) * 4;
-      this.el.nativeElement.style.transform = `rotateX(${70 - y}deg) rotateZ(${x}deg) scale3d(1,1,1)`;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 6;
+        const y = (e.clientY / window.innerHeight - 0.5) * 4;
+        const { style } = this.el.nativeElement;
+        style.setProperty('--parallax-x', `${y}deg`);
+        style.setProperty('--parallax-z', `${x}deg`);
+      });
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
-    destroyRef.onDestroy(() => window.removeEventListener('mousemove', onMouseMove));
+    destroyRef.onDestroy(() => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('mousemove', onMouseMove);
+    });
   }
 }

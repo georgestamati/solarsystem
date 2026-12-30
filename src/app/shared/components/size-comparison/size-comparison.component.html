@@ -17,7 +17,7 @@
         class="size-comp__circle"
         [style.width.px]="relativeSize()"
         [style.height.px]="relativeSize()"
-        [style.backgroundImage]="'url(assets/img/' + planetName() + '.jpg)'"
+        [style.backgroundImage]="planetName() | texture"
         [attr.aria-label]="planetName()"></div>
       <span class="size-comp__label">{{ planetName() | titlecase }}</span>
     </div>

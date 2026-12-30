@@ -16,9 +16,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TitleCasePipe, KeyValuePipe } from '@angular/common';
 import { PlanetDataService, type Planet, type Moon } from '../../core/services/planet-data.service';
 import { VoiceService } from '../../core/services/voice.service';
+import { cssUrl, moonTexture, planetTexture } from '../../core/utils/textures';
 import { MenuComponent } from '../../shared/components/menu/menu.component';
 import { FactsCarouselComponent } from '../../shared/components/facts-carousel/facts-carousel.component';
 import { SizeComparisonComponent } from '../../shared/components/size-comparison/size-comparison.component';
+import { TexturePipe } from '../../shared/pipes/texture.pipe';
 
 type SidebarTab = 'profile' | 'intro' | 'description' | null;
 
@@ -31,6 +33,7 @@ type SidebarTab = 'profile' | 'intro' | 'description' | null;
     KeyValuePipe,
     FactsCarouselComponent,
     SizeComparisonComponent,
+    TexturePipe,
   ],
   templateUrl: './planet-detail.component.html',
   styleUrl: './planet-detail.component.scss',
@@ -133,12 +136,11 @@ export class PlanetDetailComponent {
     this.hoveredMoon.set(moon);
   }
 
+  /** The Sun's "moons" are the planets themselves, which have their own maps. */
   moonImageUrl(planetName: string, moonName: string): string {
-    // Only earth's moon has a dedicated image; others use the planet texture as fallback
-    if (moonName === 'moon') {
-      return `url(assets/img/moon.jpg)`;
-    }
-    return `url(assets/img/${planetName}.jpg)`;
+    return cssUrl(
+      planetName === 'sun' ? planetTexture(moonName) : moonTexture(planetName, moonName),
+    );
   }
 
   openGallery(): void {
@@ -146,7 +148,7 @@ export class PlanetDetailComponent {
     if (!p) {
       return;
     }
-    this.galleryImages.set([`assets/img/${p.name}.jpg`]);
+    this.galleryImages.set([planetTexture(p.name, 'hd')]);
     this.modalOpen.set(true);
     setTimeout(() => this.closeButton()?.nativeElement.focus(), 50);
   }
