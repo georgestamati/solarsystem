@@ -7,7 +7,9 @@ const test = base.extend<{ problems: string[] }>({
       const problems: string[] = [];
       page.on('pageerror', (error) => problems.push(error.message));
       page.on('console', (message) => {
-        if (message.type() === 'error') {
+        // Navigating again during the animation between two pages cuts it short, which is fine.
+        const isTransition = /Transition was (skipped|aborted)/.test(message.text());
+        if (message.type() === 'error' && !isTransition) {
           problems.push(message.text());
         }
       });

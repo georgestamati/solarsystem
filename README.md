@@ -61,4 +61,4 @@ src/
 
 ## Hosting
 
-The app uses real paths such as `/mars`, so the server has to answer unknown paths with `index.html`. The production build includes a service worker: after the first visit the app also works offline, with the images that were already shown. A new version is downloaded in the background and used from the next visit on.
+The app uses real paths such as `/mars`, so the server has to answer unknown paths with `index.html`. The production build includes a service worker: after the first visit the app also works offline. The large images on the planet pages are stored as they are viewed. A new version is downloaded in the background and used from the next visit on.

@@ -25,7 +25,7 @@ export class KeyboardService {
     const dialogOpen = this.doc.querySelector('dialog[open]') !== null;
 
     // Works inside the search field too, where it closes the dialog again.
-    if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) {
+    if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
       e.preventDefault();
       this.searchOpen.update((open) => !open && !dialogOpen);
       return;

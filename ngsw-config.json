@@ -12,12 +12,16 @@
           "/*.css",
           "/*.js",
           "/data/**",
-          "/fonts/**"
+          "/fonts/**",
+          "/img/*.png",
+          "/img/planets/*.jpg",
+          "!/img/planets/*-hd.jpg",
+          "/img/moons/earth/*.jpg"
         ]
       }
     },
     {
-      "name": "images",
+      "name": "more-images",
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
