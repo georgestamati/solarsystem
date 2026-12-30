@@ -22,6 +22,11 @@ const states: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('button', { name: 'Sun', exact: true }).click();
     await expect(page.getByRole('table')).toContainText('1,391,400 km');
   },
+  discover: (page) => page.goto('/discover'),
+  events: (page) => page.goto('/events'),
+  missions: (page) => page.goto('/missions?body=mars'),
+  distances: (page) => page.goto('/distances'),
+  'travel time': (page) => page.goto('/travel'),
   'you in space': async (page) => {
     await page.goto('/you');
     await page.getByLabel('Weight on Earth').fill('');

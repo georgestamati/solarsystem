@@ -1,5 +1,5 @@
-<div class="quiz">
-  <h1 class="quiz__title">Quiz</h1>
+<div class="page-content quiz">
+  <h1 class="page-title">Quiz</h1>
 
   @if (question(); as q) {
     <p class="quiz__progress">Question {{ index() + 1 }} of {{ questions().length }} · Score {{ score() }}</p>
@@ -47,10 +47,10 @@
     </div>
   } @else if (isFinished()) {
     <h2 #heading class="quiz__question" tabindex="-1">You got {{ score() }} of {{ questions().length }} right</h2>
-    <p class="quiz__intro">Your best result so far: {{ best() }} of {{ questions().length }}.</p>
+    <p class="page-intro quiz__intro">Your best result so far: {{ best() }} of {{ questions().length }}.</p>
     <button type="button" class="btn" (click)="start()">Play again</button>
   } @else {
-    <p class="quiz__intro">
+    <p class="page-intro quiz__intro">
       Ten questions about the planets and their moons, in a different mix every time. All the answers are on the pages
       of this app.
     </p>

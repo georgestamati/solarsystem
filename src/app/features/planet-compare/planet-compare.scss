@@ -1,16 +1,6 @@
 .compare {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
-
-  &__title {
-    font-size: var(--text-xl);
-    line-height: 1.2;
-  }
-
   &__hint {
-    margin: var(--space-2) 0 var(--space-4);
-    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
   }
 
   &__selector {

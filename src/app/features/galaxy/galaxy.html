@@ -2,50 +2,42 @@
 
 <div class="controls panel">
   <div class="controls__group">
-    <label class="controls__label" for="date">See the planets on a date</label>
+    <label class="controls__label" for="date">The planets on</label>
     <div class="controls__row">
       <input
         #dateField
         id="date"
         class="field"
         type="date"
+        autocomplete="off"
         [min]="minDate"
         [max]="maxDate"
         [attr.aria-invalid]="isDateInvalid()"
         [attr.aria-describedby]="isDateInvalid() ? 'date-error' : null"
         (change)="onDateChange($event)"
-        (blur)="checkDate()" />
+        (focus)="isEditing.set(true)"
+        (blur)="onDateBlur()" />
       <button type="button" class="btn btn--quiet" (click)="showToday()">Today</button>
     </div>
     <p id="date-error" class="controls__error" role="status">
-      {{ isDateInvalid() ? 'Pick a day from 1800 to 2050.' : '' }}
+      {{ isDateInvalid() ? 'Pick a day from 1600 to 3000.' : '' }}
     </p>
   </div>
   @if (!isMotionReduced()) {
     <div class="controls__group controls__group--speed" role="group" aria-labelledby="speed-label">
-      <span id="speed-label" class="controls__label">Orbit speed</span>
+      <span id="speed-label" class="controls__label">Time per second</span>
       <div class="controls__row">
-        @for (mode of speedModes; track mode.id) {
+        @for (option of speeds; track option.id) {
           <button
             type="button"
             class="btn btn--quiet"
-            [class.btn--active]="isActive(mode.id)"
-            [attr.aria-pressed]="isActive(mode.id)"
-            [title]="mode.title"
-            (click)="setSpeedMode(mode.id)">
-            {{ mode.label ?? customSpeed() + '×' }}
+            [class.btn--active]="speed() === option.id"
+            [attr.aria-pressed]="speed() === option.id"
+            (click)="setSpeed(option.id)">
+            {{ option.label }}
           </button>
         }
       </div>
-      <input
-        class="controls__slider"
-        type="range"
-        min="1"
-        max="200"
-        step="1"
-        [value]="customSpeed()"
-        (input)="onCustomSpeedChange($event)"
-        aria-label="Speed multiplier" />
     </div>
   }
 </div>
@@ -57,11 +49,7 @@
     <div class="orbit-lines"></div>
     <div class="galaxy" #galaxyRef>
       @for (planet of planets(); track planet.name) {
-        <div
-          class="orbit orbit--{{ planet.name }}"
-          [style.--axis]="axis(planet)"
-          [style.--period]="period(planet)"
-          [style.--phase]="phase(planet)">
+        <div class="orbit orbit--{{ planet.name }}" [style.--axis]="axis(planet)" [style.--angle]="angle(planet)">
           <div class="planet-wrap">
             <a
               class="planet"
@@ -76,7 +64,7 @@
                 <span class="planet__rings"></span>
               }
               @if (planet.name === 'earth') {
-                <span class="orbit orbit--moon">
+                <span class="orbit orbit--moon" [style.--angle]="moonAngle()">
                   <span class="planet-wrap">
                     <span class="planet"><span class="planet__surface" [style.--texture]="moonTexture"></span></span>
                   </span>

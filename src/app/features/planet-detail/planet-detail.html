@@ -120,6 +120,7 @@
           </button>
         }
         <button class="btn" type="button" (click)="galleryOpen.set(true)">View images</button>
+        <a class="btn" routerLink="/missions" [queryParams]="{ body: p.name }">Space missions</a>
       </div>
 
       <div class="info__extras">

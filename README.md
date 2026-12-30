@@ -1,6 +1,6 @@
 # Solar System
 
-An interactive 3D model of our solar system, built with Angular. Fly through the galaxy, open a planet to read about it and its moons, or compare up to three planets side by side. See where the planets are on any day from 1800 to 2050, find out your weight and age on other planets, and test what you know in a quiz.
+An interactive 3D model of our solar system, built with Angular. Fly through the galaxy, open a planet to read about it and its moons, or compare up to three planets side by side. Let time pass and see where the planets are on any day from 1600 to 3000, look up the next alignments, follow the space missions, scroll from the Sun to Neptune to scale, find out how long the trip takes and what you would weigh there, and test what you know in a quiz.
 
 ## Getting started
 
@@ -59,6 +59,8 @@ src/
 
 - **Colours, type sizes and spacing** are custom properties in `src/styles/_tokens.scss`, with a dark and a light theme.
 - **Figures** are stored as plain numbers in `src/assets/data/solar-system.json`. `src/app/core/utils/profile.ts` adds the units.
+- **The pages behind “Discover”** are listed in `src/app/core/utils/pages.ts`. The missions are in `src/app/features/missions/mission-list.ts`.
+- **The positions of the planets** are calculated in `src/app/core/utils/orbits.ts`, from the orbits that NASA's Jet Propulsion Laboratory publishes.
 - **A new planet** needs an entry in `solar-system.json`, a place among the `companions` of the Sun there, its name in `planet-names.ts`, two textures and an orbit in `src/app/features/galaxy/_scene.scss`. The unit tests report whatever is missing.
 
 ## Hosting

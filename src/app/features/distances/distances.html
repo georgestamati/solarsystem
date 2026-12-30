@@ -1,0 +1,42 @@
+<div class="page-content distances__intro">
+  <h1 class="page-title">Distances</h1>
+  <p class="page-intro">
+    The solar system to scale: every pixel is {{ kmPerPx | number }} km. At this scale the Sun is as small as a letter,
+    and most planets are too small to see. Scroll down to travel from the Sun to Neptune.
+  </p>
+</div>
+
+<div class="distances">
+  <ol #track class="distances__track" [style.--length]="length()">
+    @for (stop of stops(); track stop.name) {
+      <li class="distances__stop" [style.--top]="stop.top">
+        <span #marker class="distances__body" [class.distances__body--sun]="$first" [style.--size]="stop.size"></span>
+        <div class="distances__label">
+          <h2 class="distances__name">
+            <a [routerLink]="['/', stop.name]">{{ stop.name | titlecase }}</a>
+          </h2>
+          @if (!$first) {
+            <p>{{ stop.distanceKm / 1000000 | number: '1.0-1' }} million km from the Sun</p>
+            <p>Sunlight takes {{ stop.light }}</p>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+
+  <div class="distances__panel panel">
+    <p class="distances__position">
+      <strong>{{ positionKm() / 1000000 | number: '1.0-0' }} million km</strong> from the Sun
+      <span class="distances__light">Light takes {{ light() }}</span>
+    </p>
+    <div class="distances__buttons">
+      <button type="button" class="btn btn--quiet" [disabled]="!previous()" (click)="jumpTo(previous()?.name ?? 'sun')">
+        ↑ {{ previous()?.name ?? 'sun' | titlecase }}
+      </button>
+      <button type="button" class="btn btn--quiet" [disabled]="!next()" (click)="jumpTo(next()?.name ?? 'neptune')">
+        ↓ {{ next()?.name ?? 'neptune' | titlecase }}
+      </button>
+    </div>
+    <p class="visually-hidden" role="status">{{ arrival() }}</p>
+  </div>
+</div>

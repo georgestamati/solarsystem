@@ -50,23 +50,26 @@ describe('Header', () => {
 
   it('links to every page, without waiting for the data', () => {
     const links = [...host.querySelectorAll('nav a')].map((link) => link.getAttribute('href'));
-    expect(links).toEqual([
-      '/galaxy',
-      ...PLANET_NAMES.map((name) => `/${name}`),
-      '/compare',
-      '/you',
-      '/quiz',
-    ]);
+    expect(links).toEqual(['/galaxy', ...PLANET_NAMES.map((name) => `/${name}`), '/discover']);
   });
 
   it('marks the current page', async () => {
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockClear();
-    await TestBed.inject(Router).navigateByUrl('/mars');
-    await fixture.whenStable();
-    const current = host.querySelectorAll('[aria-current="page"]');
-    expect([...current].map((link) => link.textContent.trim())).toEqual(['Mars']);
+    const open = async (url: string) => {
+      await TestBed.inject(Router).navigateByUrl(url);
+      await fixture.whenStable();
+      return [...host.querySelectorAll('[aria-current]')].map((link) => [
+        link.textContent.trim(),
+        link.getAttribute('aria-current'),
+      ]);
+    };
+    expect(await open('/mars')).toEqual([['Mars', 'page']]);
     expect(scroll).toHaveBeenCalledTimes(1);
-    expect(scroll.mock.contexts[0]).toBe(current[0]);
+    expect(scroll.mock.contexts[0]).toBe(host.querySelector('[aria-current]'));
+    expect(await open('/discover')).toEqual([['Discover', 'page']]);
+    // Pages without a link of their own
+    expect(await open('/compare?planets=mars')).toEqual([['Discover', 'true']]);
+    expect(await open('/')).toEqual([]);
   });
 
   it('opens search and help', () => {

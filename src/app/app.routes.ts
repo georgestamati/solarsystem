@@ -22,8 +22,41 @@ export const routes: Routes = [
   {
     path: 'galaxy',
     title: 'Galaxy – Solar System',
-    data: { description: 'Watch the planets orbit the Sun in 3D, at their real relative speeds.' },
+    data: { description: 'Watch the planets orbit the Sun in 3D, where they are on any day.' },
     loadComponent: () => import('./features/galaxy/galaxy').then((m) => m.Galaxy),
+  },
+  {
+    path: 'discover',
+    title: 'Discover – Solar System',
+    data: { description: 'Events, missions, distances and more to explore in the solar system.' },
+    loadComponent: () => import('./features/discover/discover').then((m) => m.Discover),
+  },
+  {
+    path: 'events',
+    title: 'Events – Solar System',
+    data: { description: 'When the planets line up with the Earth and the Sun, from today on.' },
+    loadComponent: () => import('./features/events/events').then((m) => m.Events),
+  },
+  {
+    path: 'missions',
+    title: 'Space missions – Solar System',
+    data: { description: 'The spacecraft that went to the Sun, the planets and their moons.' },
+    loadComponent: () => import('./features/missions/missions').then((m) => m.Missions),
+  },
+  {
+    path: 'distances',
+    title: 'Distances – Solar System',
+    data: { description: 'Scroll through the solar system from the Sun to Neptune, to scale.' },
+    loadComponent: () => import('./features/distances/distances').then((m) => m.Distances),
+  },
+  {
+    path: 'travel',
+    title: 'Travel time – Solar System',
+    data: {
+      description:
+        'How long it takes to reach the planets by car, by plane or at the speed of light.',
+    },
+    loadComponent: () => import('./features/travel/travel').then((m) => m.Travel),
   },
   {
     path: 'compare',
