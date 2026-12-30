@@ -1,14 +1,6 @@
-import {
-  afterRenderEffect,
-  Component,
-  computed,
-  type ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AudioService } from '../../../core/services/audio.service';
 import { FullscreenService } from '../../../core/services/fullscreen.service';
 import { KeyboardService } from '../../../core/services/keyboard.service';
@@ -34,20 +26,6 @@ export class Header {
   protected readonly fullscreen = inject(FullscreenService);
   protected readonly voice = inject(VoiceService);
 
-  private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
-  private readonly navigation = toSignal(inject(Router).events);
-
-  constructor() {
-    // On phones the links do not all fit.
-    afterRenderEffect(() => {
-      this.navigation();
-      this.planets();
-      this.nav()
-        .nativeElement.querySelector('[aria-current=page]')
-        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    });
-  }
-
   protected readonly themeLabel = computed(() =>
     this.theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
   );
@@ -60,4 +38,9 @@ export class Header {
   protected readonly fullscreenLabel = computed(() =>
     this.fullscreen.isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen',
   );
+
+  /** On phones the links do not all fit. */
+  protected reveal(link: HTMLElement): void {
+    link.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }

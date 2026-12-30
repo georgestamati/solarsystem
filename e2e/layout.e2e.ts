@@ -1,0 +1,58 @@
+import { expect, test } from './fixtures';
+
+const SIDEWAYS = { width: 740, height: 340 };
+
+test('brings the link of the current page into view on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/neptune');
+  const nav = page.getByRole('navigation');
+  await expect(nav.getByRole('link', { name: 'Neptune' })).toBeInViewport({ ratio: 1 });
+  await nav.getByRole('link', { name: 'Uranus' }).click();
+  await expect(nav.getByRole('link', { name: 'Uranus' })).toBeInViewport({ ratio: 1 });
+});
+
+test('fits a card on the screen of a phone on its side, above the text', async ({ page }) => {
+  await page.setViewportSize(SIDEWAYS);
+  await page.goto('/mars?moon=deimos');
+  const card = page.getByRole('tooltip', { name: 'Deimos' });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  const isOnTop = await card.evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+  });
+  expect(isOnTop).toBe(true);
+});
+
+for (const viewport of [{ width: 320, height: 256 }, { width: 390, height: 844 }, SIDEWAYS]) {
+  test(`has room for everything at ${viewport.width}×${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/galaxy');
+    const slider = await page.getByRole('slider').boundingBox();
+    expect(slider?.width).toBeGreaterThan(150);
+
+    await page.goto('/mars');
+    const panel = await page.getByRole('tabpanel').boundingBox();
+    expect(panel?.width).toBeGreaterThan(250);
+    const nav = await page.getByRole('navigation').boundingBox();
+    expect(nav?.width).toBeGreaterThan(250);
+    // Nothing sticks out at the side.
+    const overflow = await page
+      .getByRole('main')
+      .evaluate((main) => main.scrollWidth - main.clientWidth);
+    expect(overflow).toBe(0);
+  });
+}
+
+test('shows a saved theme before the app has started', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.route(/main.*\.js/, (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name=theme-color]').first()).toHaveAttribute(
+    'content',
+    '#e9eff7',
+  );
+});

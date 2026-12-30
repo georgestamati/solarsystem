@@ -12,7 +12,8 @@
 
 html {
   // Everything is measured in rem, so it grows along on very large screens.
-  font-size: clamp(100%, min(0.95vw, 1.75vh), 200%);
+  // The fixed half keeps browser zoom working, which makes the viewport smaller.
+  font-size: clamp(100%, 50% + min(0.5vw, 0.92vh), 200%);
 }
 
 html,

@@ -39,7 +39,7 @@
   }
 
   // On a phone on its side the panel would cover the planets, so it becomes a bar below them.
-  @media (max-height: $bp-short) {
+  @media (max-height: $bp-short) and (min-width: $bp-sm) {
     position: static;
     grid-row: 2;
     grid-template-columns: auto auto 1fr;
