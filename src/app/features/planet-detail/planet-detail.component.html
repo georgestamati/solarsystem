@@ -107,8 +107,10 @@
       </div>
 
       <div class="info__actions">
-        @if (activeText()) {
-          <button class="btn" type="button" (click)="readActiveText()">Read aloud</button>
+        @if (speech.isSupported && activeText(); as text) {
+          <button class="btn" type="button" (click)="toggleReading(text.content)">
+            {{ speech.isSpeaking() ? 'Stop reading' : 'Read aloud' }}
+          </button>
         }
         <button class="btn" type="button" (click)="galleryOpen.set(true)">View images</button>
       </div>

@@ -1,17 +1,16 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { App } from './app';
 import { KeyboardService } from './core/services/keyboard.service';
 import { PlanetDataService } from './core/services/planet-data.service';
 import { ThemeService } from './core/services/theme.service';
+import { type VoiceCommand, VoiceService } from './core/services/voice.service';
 
 const makeKbStub = () => ({
   searchOpen: signal(false),
   helpOpen: signal(false),
-  currentPlanet: signal(null as string | null),
-  navigatePrev: jest.fn(),
-  navigateNext: jest.fn(),
 });
 
 const makeThemeStub = () => ({
@@ -21,6 +20,7 @@ const makeThemeStub = () => ({
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
+  const commands$ = new Subject<VoiceCommand>();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -29,6 +29,7 @@ describe('App', () => {
         provideRouter([{ path: 'next', children: [] }]),
         { provide: KeyboardService, useValue: makeKbStub() },
         { provide: PlanetDataService, useValue: { planets: signal([]), error: signal(undefined) } },
+        { provide: VoiceService, useValue: { commands$ } },
         { provide: ThemeService, useValue: makeThemeStub() },
       ],
     }).compileComponents();
@@ -51,5 +52,15 @@ describe('App', () => {
     main.scrollTop = 300;
     await TestBed.inject(Router).navigateByUrl('/next');
     expect(main.scrollTop).toBe(0);
+  });
+
+  it('navigates by voice', () => {
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    commands$.next({ type: 'gallery' });
+    expect(navigate).not.toHaveBeenCalled();
+    commands$.next({ type: 'navigate', planet: 'mars' });
+    expect(navigate).toHaveBeenLastCalledWith('/mars');
+    commands$.next({ type: 'home' });
+    expect(navigate).toHaveBeenLastCalledWith('/galaxy');
   });
 });

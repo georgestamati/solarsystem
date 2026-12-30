@@ -1,43 +1,19 @@
 import { inject, Injectable, signal, DOCUMENT } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter, map } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { FullscreenService } from './fullscreen.service';
-
-const PLANET_ORDER = [
-  'sun',
-  'mercury',
-  'venus',
-  'earth',
-  'mars',
-  'jupiter',
-  'saturn',
-  'uranus',
-  'neptune',
-];
+import { PlanetDataService } from './planet-data.service';
 
 @Injectable({ providedIn: 'root' })
 export class KeyboardService {
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly fullscreen = inject(FullscreenService);
+  private readonly planets = inject(PlanetDataService).planets;
 
   /** Whether the search dialog is open. */
   readonly searchOpen = signal(false);
   /** Whether the keyboard help dialog is open. */
   readonly helpOpen = signal(false);
-
-  /** The current planet name extracted from the URL, or null. */
-  readonly currentPlanet = toSignal(
-    this.router.events.pipe(
-      filter((e) => e instanceof NavigationEnd),
-      map((e) => {
-        const url = e.urlAfterRedirects.slice(1);
-        return PLANET_ORDER.includes(url) ? url : null;
-      }),
-    ),
-    { initialValue: null as string | null },
-  );
 
   constructor() {
     this.doc.addEventListener('keydown', (e: KeyboardEvent) => this.handleKey(e));
@@ -66,7 +42,8 @@ export class KeyboardService {
     }
 
     // An open dialog has the keyboard to itself; the browser closes it on Escape.
-    if (dialogOpen) {
+    // Combinations such as Alt+Left belong to the browser.
+    if (dialogOpen || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
       return;
     }
 
@@ -74,41 +51,24 @@ export class KeyboardService {
       case 'Escape':
         void this.router.navigateByUrl('/galaxy');
         break;
-
       case 'ArrowLeft':
-        this.navigatePrev();
+        this.openNeighbour(-1);
         break;
-
       case 'ArrowRight':
-        this.navigateNext();
+        this.openNeighbour(1);
         break;
-
       case 'f':
-      case 'F':
-        if (!e.ctrlKey && !e.metaKey) {
-          this.fullscreen.toggle();
-        }
+        this.fullscreen.toggle();
         break;
     }
   }
 
-  navigatePrev(): void {
-    const cur = this.currentPlanet();
-    if (!cur) {
-      return;
+  /** On a planet's page, goes to the previous or next planet, wrapping around. */
+  private openNeighbour(offset: 1 | -1): void {
+    const names = this.planets().map(({ name }) => name);
+    const index = names.indexOf(this.router.url.slice(1));
+    if (index !== -1) {
+      void this.router.navigateByUrl(`/${names.at((index + offset) % names.length)}`);
     }
-    const idx = PLANET_ORDER.indexOf(cur);
-    const prev = PLANET_ORDER[idx > 0 ? idx - 1 : PLANET_ORDER.length - 1];
-    void this.router.navigateByUrl(`/${prev}`);
-  }
-
-  navigateNext(): void {
-    const cur = this.currentPlanet();
-    if (!cur) {
-      return;
-    }
-    const idx = PLANET_ORDER.indexOf(cur);
-    const next = PLANET_ORDER[(idx + 1) % PLANET_ORDER.length];
-    void this.router.navigateByUrl(`/${next}`);
   }
 }

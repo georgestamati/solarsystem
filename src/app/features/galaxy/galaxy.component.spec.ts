@@ -1,10 +1,8 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { type Planet, PlanetDataService } from '../../core/services/planet-data.service';
-import { type VoiceCommand, VoiceService } from '../../core/services/voice.service';
 import { GalaxyComponent } from './galaxy.component';
 
 const PLANETS: Planet[] = [
@@ -18,7 +16,6 @@ const ORBIT_MS = 40_000;
 
 const makeStubs = () => ({
   data: { planets: signal(PLANETS) },
-  voice: { commands$: new Subject<VoiceCommand>() },
   audio: { playClick: jest.fn() },
 });
 
@@ -26,7 +23,6 @@ describe('GalaxyComponent', () => {
   let fixture: ComponentFixture<GalaxyComponent>;
   let comp: GalaxyComponent;
   let host: HTMLElement;
-  let navigate: jest.SpyInstance;
   let stubs: ReturnType<typeof makeStubs>;
   const updatePlaybackRate = jest.fn();
 
@@ -43,13 +39,11 @@ describe('GalaxyComponent', () => {
     stubs = makeStubs();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         { provide: PlanetDataService, useValue: stubs.data },
-        { provide: VoiceService, useValue: stubs.voice },
         { provide: AudioService, useValue: stubs.audio },
       ],
     });
-    navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(GalaxyComponent);
     comp = fixture.componentInstance;
     host = fixture.nativeElement as HTMLElement;
@@ -126,14 +120,5 @@ describe('GalaxyComponent', () => {
     stubs.data.planets.set([...PLANETS, { name: 'venus' }]);
     fixture.detectChanges();
     expect(updatePlaybackRate).toHaveBeenCalledWith(3);
-  });
-
-  it('navigates on a voice command that names a planet', () => {
-    stubs.voice.commands$.next({ type: 'home' });
-    stubs.voice.commands$.next({ type: 'navigate' });
-    expect(navigate).not.toHaveBeenCalled();
-
-    stubs.voice.commands$.next({ type: 'navigate', payload: 'jupiter' });
-    expect(navigate).toHaveBeenCalledWith('/jupiter');
   });
 });

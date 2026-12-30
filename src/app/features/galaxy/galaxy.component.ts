@@ -8,11 +8,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AudioService } from '../../core/services/audio.service';
 import { PlanetDataService } from '../../core/services/planet-data.service';
-import { VoiceService } from '../../core/services/voice.service';
 import { cssUrl, moonTexture } from '../../core/utils/textures';
 import { ParallaxDirective } from '../../shared/directives/parallax.directive';
 import { TexturePipe } from '../../shared/pipes/texture.pipe';
@@ -30,8 +28,6 @@ const UNIFORM_ORBIT_MS = 10_000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GalaxyComponent {
-  private readonly voice = inject(VoiceService);
-  private readonly router = inject(Router);
   protected readonly audio = inject(AudioService);
 
   readonly planets = inject(PlanetDataService).planets;
@@ -46,12 +42,6 @@ export class GalaxyComponent {
     afterRenderEffect(() => {
       this.planets(); // re-apply once the orbits have been rendered
       this.applySpeed(this.speedMode(), this.customSpeed());
-    });
-
-    this.voice.commands$.pipe(takeUntilDestroyed()).subscribe((cmd) => {
-      if (cmd.type === 'navigate' && cmd.payload) {
-        void this.router.navigateByUrl(`/${cmd.payload}`);
-      }
     });
   }
 
