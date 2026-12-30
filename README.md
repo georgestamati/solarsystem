@@ -23,6 +23,7 @@ The app runs at <http://localhost:4200>.
 | `npm run test:coverage` | Runs the unit tests and checks the coverage thresholds |
 | `npm run e2e`           | Runs the browser tests; starts the app if necessary    |
 | `npm run lint`          | Checks TypeScript and templates                        |
+| `npm run typecheck`     | Checks the types of the tests and configuration files  |
 | `npm run format`        | Formats all files                                      |
 | `npm run ci`            | Runs all of the checks above, except the browser tests |
 

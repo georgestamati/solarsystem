@@ -69,3 +69,27 @@ test('explains that a page does not exist', async ({ page }) => {
   await page.goto('/pluto');
   await expect(page.getByRole('heading', { name: 'Lost in space' })).toBeVisible();
 });
+
+test('changes pages without animation for those who prefer less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/saturn');
+  await expect(page.getByRole('heading', { name: 'Saturn', level: 1 })).toBeVisible();
+
+  // Notes the animations of the page change at the moment they would start.
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      void transition.ready.then(() => {
+        document.body.dataset['animations'] = document
+          .getAnimations()
+          .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
+          .filter((name) => name.startsWith('::view-transition'))
+          .join();
+      });
+      return transition;
+    };
+  });
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('body')).toHaveAttribute('data-animations', '');
+});

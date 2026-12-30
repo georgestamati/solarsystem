@@ -70,8 +70,12 @@ a {
     transition: none !important;
   }
 
+  // `root` is listed because the rules above are more specific than `*`.
+  ::view-transition-group(*),
   ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-new(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
   }
 }
