@@ -2,6 +2,7 @@ import { computed, effect, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { PLANET_NAMES } from '../utils/planet-names';
+import { isPrerendering } from '../utils/prerendering';
 import { urlPath } from '../utils/url';
 import { SpeechService } from './speech.service';
 
@@ -20,7 +21,7 @@ interface SpeechRecognitionLike {
   abort(): void;
 }
 
-type SpeechWindow = Window & {
+type SpeechGlobal = typeof globalThis & {
   SpeechRecognition?: new () => SpeechRecognitionLike;
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 };
@@ -48,7 +49,7 @@ export class VoiceService {
   private aborting = false;
 
   readonly commands$ = this.commands.asObservable();
-  readonly isSupported = this.recognition !== null;
+  readonly isSupported = this.recognition !== null || isPrerendering();
   readonly isListening = this.listening.asReadonly();
 
   constructor() {
@@ -84,7 +85,7 @@ export class VoiceService {
   }
 
   private createRecognition(): SpeechRecognitionLike | null {
-    const { SpeechRecognition, webkitSpeechRecognition } = window as SpeechWindow;
+    const { SpeechRecognition, webkitSpeechRecognition } = globalThis as SpeechGlobal;
     const Recognition = SpeechRecognition ?? webkitSpeechRecognition;
     if (!Recognition) {
       return null;

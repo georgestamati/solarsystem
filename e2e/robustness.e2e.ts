@@ -1,5 +1,4 @@
-import { test as base } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, testWithErrors } from './fixtures';
 
 test('Escape closes the card of a moon before it leaves the page', async ({ page }) => {
   await page.goto('/saturn');
@@ -66,8 +65,7 @@ test.describe('on a phone', () => {
   });
 });
 
-// These provoke errors, so they do without the check that there are none.
-base('says that a page could not be loaded, and tries again', async ({ page }) => {
+testWithErrors('says that a page could not be loaded, and tries again', async ({ page }) => {
   await page.goto('/galaxy');
   await expect(page.getByRole('link', { name: 'Open Mars details' })).toBeAttached();
   await page.route(/(planet-detail|chunk).*\.js/, (route) => route.abort());
@@ -81,19 +79,22 @@ base('says that a page could not be loaded, and tries again', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
 });
 
-base('says that the planets are loading, or could not be loaded', async ({ page }) => {
+testWithErrors('says that the planets are loading, or could not be loaded', async ({ page }) => {
   let respond: () => void = () => undefined;
   const held = new Promise<void>((resolve) => (respond = resolve));
   await page.route('**/data/solar-system.json', async (route) => {
     await held;
     await route.fulfill({ status: 404 });
   });
-  await page.goto('/mars');
+  // The planets' own pages come with the data.
+  await page.goto('/pluto');
   await expect(page.getByRole('status')).toContainText('Loading');
   respond();
   await expect(page.getByRole('alert')).toContainText('could not be loaded');
 
   await page.unrouteAll();
   await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('alert')).toBeHidden();
+  await page.getByRole('link', { name: 'Mars' }).click();
   await expect(page.getByRole('heading', { name: 'Mars', level: 1 })).toBeVisible();
 });

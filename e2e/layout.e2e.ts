@@ -51,14 +51,18 @@ for (const viewport of [{ width: 320, height: 256 }, { width: 390, height: 844 }
   });
 }
 
-test('shows a saved theme before the app has started', async ({ page }) => {
+test('applies the saved preferences before the app has started', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.addInitScript(() => {
+    localStorage.setItem('theme', 'light');
+    localStorage.setItem('motion', 'paused');
+  });
   await page.route(/main.*\.js/, (route) =>
     route.fulfill({ contentType: 'text/javascript', body: '' }),
   );
-  await page.goto('/');
+  await page.goto('/pluto');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-motion-paused', '');
   await expect(page.locator('meta[name=theme-color]').first()).toHaveAttribute(
     'content',
     '#e9eff7',

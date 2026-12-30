@@ -31,7 +31,16 @@ describe('PageMetaStrategy', () => {
     await TestBed.inject(Router).navigateByUrl(url);
     expect(document.title).toBe(title);
     expect(content('property="og:title"')).toBe(title);
+    expect(content('name=robots')).toBe(url === '/pluto' ? 'noindex' : undefined);
     expect(content('name=description')).toContain(words);
     expect(content('property="og:description"')).toBe(content('name=description'));
+  });
+
+  it('lists pages again after a mistyped address', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/pluto');
+    expect(content('name=robots')).toBe('noindex');
+    await router.navigateByUrl('/mars');
+    expect(content('name=robots')).toBeUndefined();
   });
 });

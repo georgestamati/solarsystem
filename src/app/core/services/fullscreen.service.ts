@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, Service, signal } from '@angular/core';
+import { isPrerendering } from '../utils/prerendering';
 
 @Service()
 export class FullscreenService {
@@ -6,7 +7,8 @@ export class FullscreenService {
   private readonly state = signal(this.isActive());
 
   // Safari on iPhones does not know the property, whatever the type says.
-  readonly isSupported = (this.doc.fullscreenEnabled as boolean | undefined) ?? false;
+  readonly isSupported =
+    isPrerendering() || ((this.doc as Partial<Document>).fullscreenEnabled ?? false);
   readonly isFullscreen = this.state.asReadonly();
 
   constructor() {

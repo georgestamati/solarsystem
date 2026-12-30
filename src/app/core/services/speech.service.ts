@@ -4,7 +4,8 @@ import { Service, signal } from '@angular/core';
 @Service()
 export class SpeechService {
   /** Missing in some browsers and web views. */
-  private readonly synthesis = (window as Partial<Window>).speechSynthesis;
+  private readonly synthesis = (globalThis as Partial<Pick<Window, 'speechSynthesis'>>)
+    .speechSynthesis;
   private readonly speaking = signal(false);
   /** Identifies the current text; late events of a cancelled one are ignored. */
   private session: object | null = null;

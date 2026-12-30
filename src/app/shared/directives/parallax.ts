@@ -1,4 +1,4 @@
-import { Directive, DestroyRef, ElementRef, inject } from '@angular/core';
+import { afterNextRender, Directive, DestroyRef, ElementRef, inject } from '@angular/core';
 import { MotionService } from '../../core/services/motion.service';
 
 /** Exposes the pointer position as the angles `--parallax-x` and `--parallax-z`. */
@@ -28,10 +28,12 @@ export class Parallax {
       });
     };
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    destroyRef.onDestroy(() => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('mousemove', onMouseMove);
+    afterNextRender(() => {
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+      destroyRef.onDestroy(() => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('mousemove', onMouseMove);
+      });
     });
   }
 }

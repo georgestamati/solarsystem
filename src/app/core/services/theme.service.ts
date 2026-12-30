@@ -1,4 +1,5 @@
-import { DOCUMENT, effect, inject, Service, signal } from '@angular/core';
+import { afterRenderEffect, DOCUMENT, inject, Service, signal } from '@angular/core';
+import { mediaQuery } from '../utils/media-query';
 import { readPreference, writePreference } from '../utils/storage';
 
 export type Theme = 'dark' | 'light';
@@ -16,7 +17,8 @@ export class ThemeService {
 
   constructor() {
     const doc = inject(DOCUMENT);
-    effect(() => {
+    // Not in prerendered pages, where preferences.js and the system setting decide.
+    afterRenderEffect(() => {
       const theme = this.current();
       doc.documentElement.setAttribute('data-theme', theme);
       // One for each system setting; the choice made here goes for both.
@@ -37,6 +39,6 @@ export class ThemeService {
     if (stored === 'dark' || stored === 'light') {
       return stored;
     }
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return mediaQuery('(prefers-color-scheme: light)')?.matches ? 'light' : 'dark';
   }
 }

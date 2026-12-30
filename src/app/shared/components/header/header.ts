@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AudioService } from '../../../core/services/audio.service';
@@ -18,6 +18,7 @@ import { Icon } from '../icon/icon';
   styleUrl: './header.scss',
 })
 export class Header {
+  private readonly injector = inject(Injector);
   protected readonly planets = PLANET_NAMES;
   protected readonly keyboard = inject(KeyboardService);
   protected readonly theme = inject(ThemeService);
@@ -41,6 +42,8 @@ export class Header {
 
   /** On phones the links do not all fit. */
   protected reveal(link: HTMLElement): void {
-    link.scrollIntoView({ block: 'nearest', inline: 'center' });
+    afterNextRender(() => link.scrollIntoView({ block: 'nearest', inline: 'center' }), {
+      injector: this.injector,
+    });
   }
 }
