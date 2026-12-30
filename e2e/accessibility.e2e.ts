@@ -2,9 +2,15 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
+const openGalaxy = async (page: Page) => {
+  await page.goto('/galaxy');
+  // The planets come with the data.
+  await expect(page.getByRole('link', { name: 'Open Mars details' })).toBeAttached();
+};
+
 const states: Record<string, (page: Page) => Promise<unknown>> = {
   welcome: (page) => page.goto('/'),
-  galaxy: (page) => page.goto('/galaxy'),
+  galaxy: openGalaxy,
   planet: (page) => page.goto('/saturn'),
   'card of a moon': (page) => page.goto('/saturn?moon=titan'),
   gallery: async (page) => {
@@ -17,12 +23,12 @@ const states: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('button', { name: 'Mars', exact: true }).click();
   },
   search: async (page) => {
-    await page.goto('/galaxy');
+    await openGalaxy(page);
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('combobox').fill('ti');
   },
   help: async (page) => {
-    await page.goto('/galaxy');
+    await openGalaxy(page);
     await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
   },
   'unknown page': (page) => page.goto('/pluto'),

@@ -58,8 +58,13 @@ export class Galaxy {
     });
   }
 
+  /** Upside down, the axis of a planet looks the same, but its shadow would change sides. */
   protected axis(body: Star | Planet): string {
-    return isStar(body) ? '0deg' : `${body.axialTiltDeg}deg`;
+    if (isStar(body)) {
+      return '0deg';
+    }
+    const tilt = body.axialTiltDeg;
+    return `${tilt > 90 ? tilt - 180 : tilt}deg`;
   }
 
   protected period(body: Star | Planet): string {

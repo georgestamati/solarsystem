@@ -12,6 +12,7 @@ const PLANETS = [
   aBody({ name: 'earth', orbitDays: 365.25, axialTiltDeg: 23.44 }),
   aBody({ name: 'mars', orbitDays: 730.5, axialTiltDeg: 25.19 }),
   aBody({ name: 'saturn', hasRings: true }),
+  aBody({ name: 'uranus', orbitDays: 3652.5, axialTiltDeg: 100 }),
 ];
 
 const ORBIT_MS = 40_000;
@@ -70,6 +71,7 @@ describe('Galaxy', () => {
       '/earth',
       '/mars',
       '/saturn',
+      '/uranus',
     ]);
     expect(links[1]?.getAttribute('aria-label')).toBe('Open Earth details');
   });
@@ -151,7 +153,7 @@ describe('Galaxy', () => {
   });
 
   it('turns and tilts each body as the data says', () => {
-    const styles = ['sun', 'earth', 'mars'].map((name) => {
+    const styles = ['sun', 'earth', 'mars', 'uranus'].map((name) => {
       const { style } = host.querySelector<HTMLElement>(`.orbit--${name}`)!;
       return [style.getPropertyValue('--period'), style.getPropertyValue('--axis')];
     });
@@ -159,6 +161,7 @@ describe('Galaxy', () => {
       ['0s', '0deg'],
       ['10s', '23.44deg'],
       ['20s', '25.19deg'],
+      ['100s', '-80deg'],
     ]);
     expect(host.querySelectorAll('.orbit--saturn [class*=ring]').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('.orbit--mars [class*=ring]')).toHaveLength(0);

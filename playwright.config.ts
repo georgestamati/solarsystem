@@ -19,6 +19,8 @@ export default defineConfig({
   webServer: {
     // The app as it is published, never an older build.
     command: 'npm run build && sirv dist/browser --single --port 4300 --quiet',
+    // sirv prefers a PORT from outside to the option.
+    env: { PORT: '4300' },
     url: 'http://localhost:4300',
     reuseExistingServer: false,
     timeout: 120_000,

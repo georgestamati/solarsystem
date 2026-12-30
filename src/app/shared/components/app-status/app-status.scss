@@ -37,6 +37,12 @@
   }
 }
 
+@media print {
+  .status {
+    display: none;
+  }
+}
+
 @keyframes appear {
   from {
     visibility: hidden;
